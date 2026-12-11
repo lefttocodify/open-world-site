@@ -165,6 +165,7 @@
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
+  max-width: 21rem;
   font-family: var(--mono);
   font-size: 0.75rem;
   color: var(--ink-3);
@@ -172,6 +173,16 @@
 
 .card-state .state-words {
   white-space: nowrap;
+}
+
+/* Each badge is an item of the row, so that a third one goes to a second line
+   and the question beside it keeps its width. */
+.card-state .badges {
+  display: contents;
+}
+
+.card-state .badge {
+  margin-left: 0;
 }
 
 .card-act {
@@ -1165,6 +1176,10 @@ mark.is-on {
     grid-row: auto;
     justify-self: start;
     text-align: left;
+  }
+
+  .card-state {
+    justify-content: flex-start;
   }
 
   .card-note {

@@ -32,6 +32,15 @@ BADGE_NOTES = {
     "provisional": "The topic’s definition may still change.",
     "dual-model": "A second model checked it, not a second person.",
 }
+REVIEW_NOTES = {
+    "cross-read": "An account that did not write the cell read it. A level comes from the "
+    "ledger alone.",
+    "dual-model": "A second model read the cell, run from its author’s own account. That is "
+    "not a second reader, and it gives no level.",
+}
+"""What each kind of review is, in the contract's words. Neither is said to give a level."""
+NO_REVIEW = "No review of this cell is merged yet."
+ANY_REVISION = "A review is listed once it is merged, whichever revision of the cell it read."
 TIERS = {
     "official": "Official text",
     "official-transcribed": "Official scan, typed out and read again",
@@ -63,8 +72,26 @@ def answer(cell: Mapping[str, Any], context: Context) -> Markup:
     )
 
 
+def reviews(cell: Mapping[str, Any]) -> list[Markup]:
+    """Return each review of the cell with what its kind means, or say that it has none.
+
+    A review is a badge and a sentence beside the flags and the marks. It is never
+    the cell's state: a level is the ledger's, and a dual-model reading gives none.
+    """
+    if not cell["reviews"]:
+        return [h("li", NO_REVIEW)]
+    return [
+        h(
+            "li",
+            h("span", dots.REVIEW_LABELS[review["kind"]], cls=f"badge review-{review['kind']}"),
+            f" Review {review['number']}. {REVIEW_NOTES[review['kind']]}",
+        )
+        for review in cell["reviews"]
+    ]
+
+
 def trust(cell: Mapping[str, Any]) -> Markup:
-    """Return where the cell stands: its level, and each flag and mark with what it means."""
+    """Return where the cell stands: its level, each flag and mark, and each review."""
     record = cell["trust"]
     state = parts.trust_state(record)
     notes = [
@@ -76,6 +103,7 @@ def trust(cell: Mapping[str, Any]) -> Markup:
         )
         for name in [*record["flags"], *record["marks"]]
     ]
+    notes += reviews(cell)
     facts = []
     if record["source_tier"] is not None:
         facts.append(("Lowest source tier", TIERS[record["source_tier"]]))
@@ -93,7 +121,8 @@ def trust(cell: Mapping[str, Any]) -> Markup:
             cls=f"trust-level state-{state}",
         ),
         h("p", LEVEL_NOTES[state]),
-        h("ul", notes, cls="badge-notes") if notes else None,
+        h("ul", notes, cls="badge-notes"),
+        h("p", ANY_REVISION, cls="caption") if cell["reviews"] else None,
         h("dl", [h("div", h("dt", name), h("dd", fact)) for name, fact in facts], cls="facts"),
     )
 
