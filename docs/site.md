@@ -128,14 +128,13 @@ Nothing loops. A visitor who asks for reduced motion gets every page at rest, wi
 
 A deploy uploads the whole built folder: the pages, one stylesheet, the scripts, the fonts, and the copy of the export under `data/`, which the pages link to and which a researcher can download. Nothing is left out, and nothing is built at the host.
 
-| Built from | Pages | Files | Size | Of which `data/` |
-| --- | --- | --- | --- | --- |
-| The export today, with only Zedland's 47 cells merged | 339 | 462 | 23 MB | 7 MB |
-| Made-up data with 64 places given cells, about 970 cells | 1,306 | 2,396 | 84 MB | 47 MB |
+The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export today, with only Zedland's 47 cells merged, builds to fewer than 500 files and about 23 MB, of which `data/` is 7 MB. Made-up data with about 970 cells builds to about 2,400 files and 84 MB, of which `data/` is 47 MB.
 
 The largest file is `data/board.json`, at 4.6 MB. Each merged cell adds two files, its page and its data file, and about 60 kB between them in the made-up build. If every one of the 10,535 cells were merged at that size, the folder would hold about 21,500 files and about 700 MB. That is an estimate from made-up cells, which are copies of Zedland's, and real cells may be larger or smaller.
 
 Cloudflare Pages takes at most 20,000 files for a site on its free plan and 100,000 on a paid plan, and no file over 25 MiB, by its [limits page](https://developers.cloudflare.com/pages/platform/limits/) as read on 10 December 2026. So the deploy fits the free plan until about 9,800 cells are merged. `deploy_site.py` refuses a folder with more files than that, or with a file over the size, before it sends anything, and CI's `site` job runs the same check on every pull request.
+
+Cloudflare's own tool leaves some names out of a site: `functions`, `_worker.js`, `_redirects`, `_routes.json` and `.wrangler` at the root, and `node_modules` and `.git` at any depth. A file left out in silence would be a broken link, so `deploy_site.py` refuses a folder that holds one of them and names it. Deeper than the root, the first five are names like any other and are uploaded.
 
 ## How it is deployed
 

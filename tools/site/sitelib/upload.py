@@ -57,9 +57,19 @@ REFUSED = (401, 403)
 NOT_ALLOWED = 405
 OK = 200
 
-# What Pages treats as its own settings and not as files of the site.
-NOT_FILES = frozenset({"_worker.js", "_redirects", "_headers", "_routes.json"})
-NOT_FOLDERS = frozenset({"functions", "node_modules", ".git", ".wrangler"})
+# What Cloudflare's own tool leaves out of a site, by the list in its source
+# (`packages/wrangler/src/pages/validate.ts` of cloudflare/workers-sdk, as read on
+# 11 December 2026). Pages may treat these names as its own, so a folder that
+# holds one is refused whole: a file left out in silence is a broken link that
+# nobody is told about.
+ROOT_ONLY = frozenset({"_worker.js", "_redirects", "_routes.json", "functions", ".wrangler"})
+"""Left out when it is at the root of the site. Deeper, the name is a file like any other."""
+ANY_DEPTH = frozenset({"node_modules", ".git"})
+"""Left out wherever it is."""
+SETTINGS = frozenset({"_headers"})
+"""At the root, a setting of the deployment and not a file of the site."""
+DROPPED = frozenset({".DS_Store"})
+"""What a computer leaves in a folder by itself. It is left out, and nothing links to it."""
 
 TYPES = {
     ".html": "text/html",
@@ -120,8 +130,9 @@ def assets(site: Path, most_files: int = MOST_FILES, most_bytes: int = MOST_BYTE
     """Return every file of a built site, in the order of their paths.
 
     Raises:
-        UploadError: the folder holds no first page, a link in place of a file,
-            more files than Pages takes, or a file larger than Pages takes.
+        UploadError: the folder holds no first page, a link in place of a file, a
+            name that Cloudflare's tool would leave out, more files than Pages
+            takes, or a file larger than Pages takes.
     """
     if not (site / "index.html").is_file():
         raise UploadError(f"{site} holds no index.html, so it is not a built site")
@@ -130,9 +141,14 @@ def assets(site: Path, most_files: int = MOST_FILES, most_bytes: int = MOST_BYTE
         parts = file.relative_to(site).parts
         if file.is_symlink():
             raise UploadError(f"{file} is a link, and only files are uploaded")
-        if not file.is_file() or file.name == ".DS_Store" or NOT_FOLDERS.intersection(parts):
+        if parts[0] in ROOT_ONLY or ANY_DEPTH.intersection(parts):
+            raise UploadError(
+                f"{file} would be left out of the site, since Cloudflare's tool keeps "
+                "its name for something else: the build must not write it"
+            )
+        if not file.is_file() or file.name in DROPPED:
             continue
-        if len(parts) == 1 and file.name in NOT_FILES:
+        if len(parts) == 1 and file.name in SETTINGS:
             continue
         size = file.stat().st_size
         if size > most_bytes:
