@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 from sitelib import dots, parts, values
@@ -84,6 +85,19 @@ def scale() -> Markup:
             style += ";" + dots.lit_style(0.1 + 0.8 * share, 0.9 - 0.7 * share, 0.05)
         steps.append(h("i", cls="on" if index else None, style=style))
     return h("span", steps, cls="legend-scale", aria_hidden="true")
+
+
+def stage_count(places: Mapping[str, Any]) -> str:
+    """Return the export's counts of places, for the line under the map.
+
+    A board that counts the places with merged cells has that count said first.
+    A board written before that count was added says the other two.
+    """
+    merged = places.get("with_merged_cells")
+    said = [] if merged is None else [f"{values.number(merged)} with merged cells"]
+    said.append(f"{values.number(places['started'])} started")
+    said.append(f"{values.number(places['completed'])} complete")
+    return " · ".join(said)
 
 
 def numbers(totals: dict[str, Any]) -> Markup:
@@ -172,8 +186,7 @@ def page(site: Site) -> Page:
             "prompt": parts.prompt(site.base_url, site.export, None, picker=True),
             "world": dots.world_map(on_map(site), site.tiles, root, "map"),
             "scale": scale(),
-            "started": values.number(totals["jurisdictions"]["started"]),
-            "completed": values.number(totals["jurisdictions"]["completed"]),
+            "stage_count": stage_count(totals["jurisdictions"]),
             "mark": live_mark(done, cells),
             "numbers": numbers(totals),
             "unknown_note": h(

@@ -16,7 +16,7 @@ from pathlib import Path
 from sitelib import export as exports
 from sitelib import join as joins
 from sitelib import landmap, shell, tilemap
-from sitelib.pages import about, cell, compare, home, join, jurisdiction
+from sitelib.pages import about, cell, compare, home, join, jurisdiction, leaderboard
 
 STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css", "more.css")
 """The style sheets, in the order they are joined into one file."""
@@ -62,6 +62,7 @@ def pages(site: shell.Site) -> Iterator[shell.Page]:
     yield from compare.pages(site)
     yield from cell.pages(site)
     yield join.page(site)
+    yield leaderboard.page(site)
     yield about.page(site)
 
 
