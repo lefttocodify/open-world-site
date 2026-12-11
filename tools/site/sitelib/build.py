@@ -3,6 +3,11 @@
 The built folder holds the pages, the styles and scripts, the fonts, the brand
 files, and a copy of the export under `data/`, so that every view can link to the
 data behind it. Nothing in it is fetched from anywhere else when a page loads.
+
+The styles, the scripts and the land are written under `assets/<version>/`, and
+the fonts under `fonts/<version>/`, where each version is a hash of what the
+folder holds. A file under such a folder never changes, so a browser may keep
+it for as long as it likes: a build with other content has another address.
 """
 
 from __future__ import annotations
@@ -21,6 +26,8 @@ from sitelib.pages import about, cell, compare, home, join, jurisdiction, leader
 STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css", "more.css")
 """The style sheets, in the order they are joined into one file."""
 VERSION_LENGTH = 10
+FONTS_FROM_STYLES = 'url("../fonts/'
+"""How a style sheet in `site/assets/css/` names a font, beside it in `site/fonts/`."""
 
 
 class BuildError(Exception):
@@ -40,18 +47,24 @@ def read_templates(folder: Path) -> dict[str, str]:
     return {path.stem: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.html"))}
 
 
-def joined_styles(folder: Path) -> str:
-    """Return the style sheets joined into one, in order."""
-    return "\n".join((folder / name).read_text(encoding="utf-8") for name in STYLES)
+def joined_styles(folder: Path, fonts: str) -> str:
+    """Return the style sheets joined into one, in order, naming each font in its folder.
+
+    The joined sheet is served two folders below the root, at
+    `assets/<version>/site.css`, and the fonts at `fonts/<fonts>/`.
+    """
+    joined = "\n".join((folder / name).read_text(encoding="utf-8") for name in STYLES)
+    return joined.replace(FONTS_FROM_STYLES, f'url("../../fonts/{fonts}/')
 
 
-def version_of(source: Path) -> str:
-    """Return a short hash of the styles and scripts."""
+def version_of(*folders: Path) -> str:
+    """Return a short hash of every file in the folders, by its name and its content."""
     digest = hashlib.sha256()
-    for path in sorted((source / "assets").rglob("*")):
-        if path.is_file():
-            digest.update(path.relative_to(source).as_posix().encode())
-            digest.update(path.read_bytes())
+    for folder in folders:
+        for path in sorted(folder.rglob("*")):
+            if path.is_file():
+                digest.update(path.relative_to(folder.parent).as_posix().encode())
+                digest.update(path.read_bytes())
     return digest.hexdigest()[:VERSION_LENGTH]
 
 
@@ -97,7 +110,8 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
             export=export,
             tiles=tiles,
             templates=read_templates(source / "templates"),
-            version=version_of(source),
+            version=version_of(source / "assets", source / "fonts"),
+            fonts=version_of(source / "fonts"),
             base_url=base_url.rstrip("/"),
             join=joins.read(source / "join"),
         )
@@ -110,13 +124,14 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
             written += 1
     except (exports.ExportError, tilemap.TileError, landmap.LandError, joins.JoinError) as error:
         raise BuildError(str(error)) from error
+    assets = out / "assets" / site.version
     files = copy_tree(source / "static", out)
-    files += copy_tree(source / "fonts", out / "fonts")
-    files += copy_tree(source / "assets" / "js", out / "assets")
-    (out / "assets" / "site.css").write_text(
-        joined_styles(source / "assets" / "css"), encoding="utf-8"
+    files += copy_tree(source / "fonts", out / "fonts" / site.fonts)
+    files += copy_tree(source / "assets" / "js", assets)
+    (assets / "site.css").write_text(
+        joined_styles(source / "assets" / "css", site.fonts), encoding="utf-8"
     )
-    (out / "assets" / "land.svg").write_text(landmap.drawing(land), encoding="utf-8")
+    (assets / "land.svg").write_text(landmap.drawing(land), encoding="utf-8")
     (out / "join.txt").write_text(join_text, encoding="utf-8")
     files += 3 + copy_tree(data, out / "data")
     return Built(written, written + files)

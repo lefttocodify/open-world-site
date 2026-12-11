@@ -37,7 +37,9 @@ class Site:
     tiles: Tiles
     templates: Mapping[str, str]
     version: str
-    """A short hash of the styles and scripts, so that a new build is fetched again."""
+    """A short hash of the styles, scripts and fonts: the folder under `assets/` they are in."""
+    fonts: str
+    """A short hash of the fonts alone: the folder under `fonts/` they are in."""
     base_url: str
     """Where the site is served, without a slash at the end: for links that must be whole."""
     join: Source
@@ -62,7 +64,7 @@ class Page:
     section: str = ""
     """The menu item the page belongs to, as its path: `` for the map."""
     scripts: Sequence[str] = field(default_factory=tuple)
-    """The page's own scripts, by file name under `assets/`."""
+    """The page's own scripts, by file name in the folder of the scripts."""
     body_class: str = ""
 
 
@@ -119,7 +121,8 @@ def render(site: Site, page: Page) -> str:
     """Return a page's whole HTML document."""
     root = root_of(page.path)
     board = site.export.board
-    scripts = [h("script", type="module", src=f"{root}assets/{name}") for name in page.scripts]
+    assets = f"{root}assets/{site.version}/"
+    scripts = [h("script", type="module", src=assets + name) for name in page.scripts]
     return fill(
         site.template("page"),
         {
@@ -127,7 +130,8 @@ def render(site: Site, page: Page) -> str:
             "description": page.description,
             "root": root,
             "base_url": site.base_url,
-            "version": site.version,
+            "assets": assets,
+            "fonts": f"{root}fonts/{site.fonts}/",
             "scripts": Markup("".join(scripts)),
             "body_class": page.body_class,
             "fixture_banner": fixture_banner(site.export) or Markup(""),

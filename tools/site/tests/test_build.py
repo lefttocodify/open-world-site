@@ -105,7 +105,9 @@ class MadeUp(unittest.TestCase):
             self.assertTrue(title and title[1].startswith("Made-up data · "), page)
 
     def test_the_banner_stays_at_the_top_of_the_window(self) -> None:
-        rule = re.search(r"\.fixture\s*\{[^}]*\}", text(support.demo_site() / "assets/site.css"))
+        rule = re.search(
+            r"\.fixture\s*\{[^}]*\}", text(support.assets(support.demo_site()) / "site.css")
+        )
         self.assertIsNotNone(rule)
         self.assertIn("position: sticky", rule[0] if rule else "")
 
@@ -162,11 +164,57 @@ class Started(unittest.TestCase):
         self.assertIn("started", zedland)
 
 
+class Versions(unittest.TestCase):
+    """Styles, scripts and fonts are served from folders named by a hash of what they hold."""
+
+    def test_a_page_names_its_styles_scripts_and_fonts_in_those_folders(self) -> None:
+        for site in (support.real_site(), support.demo_site()):
+            assets = support.assets(site).name
+            (fonts,) = (path.name for path in (site / "fonts").iterdir())
+            page = text(site / "about" / "index.html")
+            named = re.findall(r'(?:href|src)="\.\./((?:assets|fonts)/[^"]+)"', page)
+            self.assertGreaterEqual(len(named), 5)
+            for name in named:
+                self.assertTrue(name.startswith((f"assets/{assets}/", f"fonts/{fonts}/")), name)
+                self.assertTrue((site / name).is_file(), name)
+
+    def test_the_styles_name_each_font_in_the_fonts_folder(self) -> None:
+        site = support.real_site()
+        styles = support.assets(site) / "site.css"
+        fonts = re.findall(r'url\("([^"]+\.woff2)"\)', text(styles))
+        self.assertGreaterEqual(len(fonts), 9)
+        for font in fonts:
+            self.assertTrue((styles.parent / font).resolve().is_file(), font)
+            self.assertTrue(font.startswith("../../fonts/"), font)
+
+    def test_a_script_imports_only_from_its_own_folder(self) -> None:
+        folder = support.assets(support.real_site())
+        imports = 0
+        for script in folder.glob("*.js"):
+            for name in re.findall(r'from "([^"]+)"', text(script)):
+                self.assertTrue(name.startswith("./"), name)
+                self.assertTrue((folder / name).is_file(), name)
+                imports += 1
+        self.assertGreater(imports, 0)
+
+    def test_a_changed_file_gives_another_folder(self) -> None:
+        folder = support.scratch() / "versions" / "assets"
+        folder.mkdir(parents=True)
+        (folder / "a.css").write_text("a{}", encoding="utf-8")
+        first = build.version_of(folder)
+        self.assertEqual(first, build.version_of(folder))
+        (folder / "a.css").write_text("a{color:red}", encoding="utf-8")
+        second = build.version_of(folder)
+        self.assertNotEqual(first, second)
+        (folder / "a.css").rename(folder / "b.css")
+        self.assertNotEqual(second, build.version_of(folder))
+
+
 class Backdrop(unittest.TestCase):
     def test_the_land_is_a_file_of_the_site_s_own(self) -> None:
         for site in (support.real_site(), support.demo_site()):
-            self.assertTrue((site / "assets/land.svg").is_file())
-            self.assertIn('url("land.svg")', text(site / "assets/site.css"))
+            self.assertTrue((support.assets(site) / "land.svg").is_file())
+            self.assertIn('url("land.svg")', text(support.assets(site) / "site.css"))
             self.assertIn("on-land", text(site / "index.html"))
 
 
