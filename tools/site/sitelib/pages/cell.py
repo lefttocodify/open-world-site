@@ -41,6 +41,14 @@ REVIEW_NOTES = {
 """What each kind of review is, in the contract's words. Neither is said to give a level."""
 NO_REVIEW = "No review of this cell is merged yet."
 ANY_REVISION = "A review is listed once it is merged, whichever revision of the cell it read."
+FIRST_PUBLISHED = (
+    "As first published; the publisher’s record lists no later change naming the provision."
+)
+"""The label of a wording that the text mirror holds as its gazette first published it.
+
+The words are the contract's. Such a wording is not said to be the one in force
+on a day: a change by a norm that does not name the provision is not shown.
+"""
 TIERS = {
     "official": "Official text",
     "official-transcribed": "Official scan, typed out and read again",
@@ -285,7 +293,8 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
     """Return one cited snapshot: what it is, where it came from, and its text with the quotes.
 
     A provision may have no title, as an article of a constitution has none. It is
-    then headed by its id, which is not said a second time under the heading.
+    then headed by its id, which is not said a second time under the heading. A
+    wording held as first published carries its label under where it came from.
     """
     provision = h("span", str(item["provision"]), cls="provision")
     titled = item["title"] is not None
@@ -315,6 +324,9 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
             str(item["publisher"]),
             cls="source-where",
         ),
+        h("p", FIRST_PUBLISHED, cls="caption first-published")
+        if item.get("first_published")
+        else None,
         h("p", " · ".join(facts), cls="caption"),
         h("p", web_link("The official page", item["url"], cls="more", rel="noopener")),
         body,
