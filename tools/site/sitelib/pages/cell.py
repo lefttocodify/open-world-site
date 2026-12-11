@@ -11,7 +11,7 @@ from typing import Any
 
 from sitelib import dots, markdown, parts, show, values
 from sitelib.export import cell_path
-from sitelib.markup import Markup, escape, fill, h
+from sitelib.markup import Markup, escape, fill, h, web_link
 from sitelib.shell import Page, Site
 from sitelib.values import Context
 
@@ -280,7 +280,7 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
             cls="source-where",
         ),
         h("p", " · ".join(facts), cls="caption"),
-        h("p", h("a", "The official page", cls="more", href=item["url"], rel="noopener")),
+        h("p", web_link("The official page", item["url"], cls="more", rel="noopener")),
         body,
         cls="source",
         id="source-" + re.sub(r"[^A-Za-z0-9]+", "-", parts.cite_key(item)),

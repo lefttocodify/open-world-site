@@ -8,6 +8,7 @@ a language, and an `alt` on every image. A full validator can run beside this in
 
 from __future__ import annotations
 
+import re
 import urllib.parse
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -44,6 +45,8 @@ LINKS = {
 }
 WEIGHED = frozenset({"stylesheet", "preload", "modulepreload"})
 OUTSIDE = ("http:", "https:", "mailto:", "data:", "tel:")
+SCHEME = re.compile(r"\s*[A-Za-z][A-Za-z0-9+.-]*:")
+"""How a link begins that names a scheme, such as `javascript:`."""
 
 
 @dataclass
@@ -165,6 +168,9 @@ def check(site: Path, budget: int = PAGE_BUDGET) -> list[str]:
         name = page.relative_to(site).as_posix()
         problems += [f"{name}: {problem}" for problem in found.problems]
         for link in found.links:
+            if SCHEME.match(link) and not link.startswith(OUTSIDE):
+                problems.append(f"{name}: the link {link} is neither a file nor a web address")
+                continue
             target, fragment = resolve(site, page, link)
             if target is None:
                 continue

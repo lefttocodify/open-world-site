@@ -40,6 +40,11 @@ class Broken(unittest.TestCase):
     def test_a_link_to_no_file(self) -> None:
         self.assertIn("leads to no file", problems('<a href="missing/">x</a>')[0])
 
+    def test_a_link_that_runs_a_script(self) -> None:
+        for link in ("javascript:alert(1)", " JavaScript:alert(1)", "vbscript:x", "file:///etc"):
+            with self.subTest(link=link):
+                self.assertIn("neither a file nor", problems(f'<a href="{link}">x</a>')[0])
+
     def test_a_link_to_an_id_the_page_lacks(self) -> None:
         self.assertIn("names an id", problems('<a href="#nowhere">x</a>')[0])
 

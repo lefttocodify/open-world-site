@@ -11,6 +11,8 @@ import re
 from collections.abc import Iterable, Mapping
 
 VOID = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta"})
+WEB = ("https://", "http://")
+"""How a link's target must begin where the target comes from the data."""
 PLACEHOLDER = re.compile(r"\{\{\s*([a-z][a-z0-9_]*)\s*\}\}")
 
 
@@ -71,6 +73,19 @@ def h(tag: str, *children: object, **attributes: object) -> Markup:
     if tag in VOID:
         return Markup(opening)
     return Markup(f"{opening}{flatten(children)}</{tag}>")
+
+
+def web_link(words: str, target: object, **attributes: object) -> Markup:
+    """Return a link to a target that comes from the data, or its words where it is no web address.
+
+    Only a target that starts with `https://` or `http://` becomes a link, so
+    that no value in a data file can write a link that runs a script or opens a
+    file. Any other target is shown as text beside the words.
+    """
+    address = str(target)
+    if address.startswith(WEB):
+        return h("a", words, href=address, **attributes)
+    return h("span", words, ": ", address)
 
 
 def fill(template: str, values: Mapping[str, object]) -> Markup:
