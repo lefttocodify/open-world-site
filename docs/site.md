@@ -26,7 +26,7 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | Parts of an answer | `sitelib/facets.py` | Finds the parts of a topic's answer that can be compared |
 | The dots | `sitelib/dots.py`, `sitelib/tilemap.py`, `sitelib/landmap.py` | The glyph of each state, the lit colour, the map of tiles and the land behind it |
 | The page shell | `sitelib/shell.py`, `site/templates/page.html` | The head, the menu, the footer with the notice |
-| The pages | `sitelib/pages/` | One module for each kind of page |
+| The pages | `sitelib/pages/` | One module for each kind of page, and one for the page of an address with no page |
 | The file an agent reads | `sitelib/join.py`, `refresh_join.py`, `site/join/` | Writes `/join.txt` from copies of the laws repository's prompt and AGENTS.md |
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
 | What the host sends | `sitelib/headers.py` | Writes `_headers`: the content security policy, and long caching for the versioned folders |
@@ -153,7 +153,7 @@ A page may weigh 300 kB, counted as its HTML with the styles, scripts and fonts 
 
 A deploy uploads the whole built folder: the pages, one stylesheet, the scripts, the fonts, and the copy of the export under `data/`, which the pages link to and which a researcher can download. Nothing is left out, and nothing is built at the host.
 
-The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export in the fixture, with Zedland's 47 cells and Spain's 43, builds to 553 files and about 31 MB, of which `data/` is 12 MB. Made-up data with about 940 cells builds to about 2,300 files and 81 MB, of which `data/` is 46 MB.
+The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export in the fixture, with Zedland's 47 cells and Spain's 43, builds to 554 files and about 31 MB, of which `data/` is 12 MB. Made-up data with about 940 cells builds to about 2,300 files and 81 MB, of which `data/` is 46 MB.
 
 The largest file is `data/board.json`, at 4.6 MB. Each merged cell adds two files, its page and its data file, and about 60 kB between them in the made-up build. If every one of the 10,535 cells were merged at that size, the folder would hold about 21,500 files and about 700 MB. That is an estimate from made-up cells, which are copies of Zedland's. Real cells are larger: Spain's 43 add about 190 kB each, which for every cell would be about 2 GB.
 
@@ -170,6 +170,12 @@ The build writes `_headers` at the root of the folder, which Cloudflare Pages re
 
 `tools/site/tests/test_headers.py` holds the file to what Pages takes, which is 100 rules and 2,000 characters a line, and checks that no page of either built site needs what the policy forbids.
 
+## An address with no page
+
+The build writes `404.html` at the root of the folder. Cloudflare Pages answers an address that has no file with that page and the status 404. Without it, Pages takes the site for a single-page application and answers every such address with the first page and the status 200, by its page on [serving Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/) as read on 11 December 2026. The first deploy had no such page, and showed it: an address below the root got the first page without its styles, since that page's links are relative to the root.
+
+The host serves the page at any address, so its links start at the root of the site, with `/`, where every other page's links are relative to the page. It is the one page that does not open from a folder of a file server at another path. It says that nothing is at the address and links to the map, under the same menu and over the same notice as every page.
+
 ## How it is deployed
 
 The workflow `.github/workflows/deploy.yml` runs on each push to `main`, and by hand. It has two jobs, and the split between them is the point:
@@ -181,6 +187,6 @@ While the repository variable `SITE_DEPLOY` is not `on`, the `deploy` job is a d
 
 `sitelib/upload.py` sends a site as Cloudflare's own tool does: it asks the project for a short-lived upload token, asks which files Pages does not hold yet, sends those, records the keys, and creates a deployment from a manifest of path and key. `_headers` is not a file that Pages serves, so it is not in the manifest: it goes with the request that creates the deployment, as a file of the form. A file's key is the first 32 hexadecimal digits of the BLAKE3 hash of its content in base64 followed by its extension. Python has no BLAKE3, so `sitelib/blake3.py` is one, held by a test to the vectors that the BLAKE3 team publishes. It hashes about two megabytes a second, which is 15 seconds for today's site and would be several minutes for a full one.
 
-Pages accepts a wrong key and then serves nothing for it. So the upload never trusts its own success: it deploys first to the branch `check`, which is not production, reads the first page, the largest file and a spread of others back from that deployment's own address, and compares each with what it sent. The first page must also come back with the content security policy that `_headers` gives it, which shows that Pages took the file. Only when they agree does it deploy to the project's production branch, and then it reads back again. A failure at any step fails the job, and production keeps what it had.
+Pages accepts a wrong key and then serves nothing for it. So the upload never trusts its own success: it deploys first to the branch `check`, which is not production, reads the first page, the largest file and a spread of others back from that deployment's own address, and compares each with what it sent. The first page must also come back with the content security policy that `_headers` gives it, which shows that Pages took the file. It then asks for an address that has no file, which must be answered with the site's `404.html` and the status 404. Only when they agree does it deploy to the project's production branch, and then it reads back again. A failure at any step fails the job, and production keeps what it had.
 
-Two things wait. The export's files have no public address yet, so the deploy builds from the fixture, which is the real export at the commit its README names; when the laws repository publishes its data, the `build` job fetches it in place of the fixture. And the upload has run only against a made-up Cloudflare in the tests, since no token existed when it was written: the first real run is the first test against the real service, which is why it goes to `check` first.
+Two things wait. The export's files have no public address yet, so the deploy builds from the fixture, which is the real export at the commit its README names; when the laws repository publishes its data, the `build` job fetches it in place of the fixture. And the upload's question about an address with no file has run only against a made-up Cloudflare in the tests. The upload itself first ran against the real service on 11 December 2026, before that question was added.

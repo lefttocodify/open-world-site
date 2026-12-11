@@ -267,7 +267,8 @@
 
 /* Leaderboard: places by topics done, and the newest records. */
 
-.lead-head {
+.lead-head,
+.missing {
   display: grid;
   gap: 1.5rem;
 }
