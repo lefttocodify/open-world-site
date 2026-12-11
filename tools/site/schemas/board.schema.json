@@ -1,0 +1,1018 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lefttocodify.com/schemas/board/1.schema.json",
+  "title": "board/1",
+  "description": "The board: every jurisdiction and topic, the state of every cell, and every count the site shows. The export generates it from the main repository and the ledger.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "generated_at",
+    "built_from",
+    "notice",
+    "licence",
+    "totals",
+    "topics",
+    "jurisdictions",
+    "corrections"
+  ],
+  "properties": {
+    "schema": {
+      "description": "The contract and its version: always board/1.",
+      "const": "board/1"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/time",
+      "description": "When the export wrote the file."
+    },
+    "built_from": {
+      "$ref": "#/$defs/built_from",
+      "description": "What the file was generated from."
+    },
+    "notice": {
+      "description": "The notice that every data file carries.",
+      "const": "Not legal advice and not an official statement of any law. This project encodes what written texts say. It says nothing about how courts or officials apply them."
+    },
+    "licence": {
+      "$ref": "#/$defs/licence",
+      "description": "The terms of the file."
+    },
+    "fixture": {
+      "description": "Only in a made-up file, such as an example in this repository: says what is made up. The export never writes it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "totals": {
+      "$ref": "#/$defs/totals",
+      "description": "The counts about the whole board."
+    },
+    "topics": {
+      "description": "Every topic, sorted by id.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/board_topic"
+      }
+    },
+    "jurisdictions": {
+      "description": "Every jurisdiction in the registry, sorted by id.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/board_jurisdiction"
+      }
+    },
+    "corrections": {
+      "description": "Every correction, newest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/correction"
+      }
+    }
+  },
+  "$defs": {
+    "account": {
+      "description": "A GitHub account. The numeric id identifies it, because a login can be renamed and reused; the login is for display.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account_id", "login"],
+      "properties": {
+        "account_id": {
+          "description": "GitHub's permanent numeric id for the account.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "login": {
+          "description": "The account's login when the file was generated, or null where its owner asked for it to be removed.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"
+            }
+          ]
+        }
+      }
+    },
+    "audit": {
+      "description": "The latest monthly re-reading, from scratch, of a random sample of L2 cells.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["month", "sampled", "found_wrong", "self_audit"],
+      "properties": {
+        "month": {
+          "description": "The month the sample was drawn, YYYY-MM.",
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "sampled": {
+          "description": "Cells re-read.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "found_wrong": {
+          "description": "Of those, how many were found wrong. Over sampled, this is the audit error rate.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "self_audit": {
+          "description": "Whether only maintainers re-read them, so that the rate is a self-audit.",
+          "type": "boolean"
+        }
+      }
+    },
+    "board_cell": {
+      "description": "One cell: one topic in one jurisdiction, merged or not.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cell",
+        "topic",
+        "state",
+        "scope_known",
+        "in_total",
+        "done",
+        "since",
+        "flags",
+        "marks",
+        "placeholder",
+        "human_points",
+        "claim",
+        "blocked_reason"
+      ],
+      "properties": {
+        "cell": {
+          "$ref": "#/$defs/cell_id",
+          "description": "The cell id."
+        },
+        "topic": {
+          "$ref": "#/$defs/topic_id",
+          "description": "The topic."
+        },
+        "state": {
+          "description": "The one state the board shows: open, blocked, merged, L1, L2 or L3. merged: the cell is merged and the ledger holds no level for it yet.",
+          "enum": ["open", "blocked", "merged", "L1", "L2", "L3"]
+        },
+        "scope_known": {
+          "description": "Whether the cell is known to be in scope: always for an ISO 3166-1 entry, ZZ among them; for any other, once its parent's cell answers delegated or an interaction record says the topic is set or varied at that tier.",
+          "type": "boolean"
+        },
+        "in_total": {
+          "description": "Whether the cell is in the total: its scope is known and its jurisdiction is not invented.",
+          "type": "boolean"
+        },
+        "done": {
+          "description": "Whether the cell is done: at L2 or above, and not partial, disputed or under re-review.",
+          "type": "boolean"
+        },
+        "since": {
+          "description": "For a merged cell, the date it reached its level; null otherwise, and while the ledger holds no entry for the cell.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/date"
+            }
+          ]
+        },
+        "flags": {
+          "description": "A merged cell's flags; empty otherwise.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flag"
+          },
+          "uniqueItems": true
+        },
+        "marks": {
+          "description": "A merged cell's marks; empty otherwise.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mark"
+          },
+          "uniqueItems": true
+        },
+        "placeholder": {
+          "description": "Whether the merged cell answers every question with a gap.",
+          "type": "boolean"
+        },
+        "human_points": {
+          "description": "Human blockers in the merged cell's encoding.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "claim": {
+          "description": "The claim on an open cell, or null: when it has none, and when the export read no claims.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/claim"
+            }
+          ]
+        },
+        "blocked_reason": {
+          "description": "Why the cell is blocked, when its state is blocked; null otherwise.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    },
+    "board_jurisdiction": {
+      "description": "One jurisdiction in the registry, with its cells.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction",
+        "kind",
+        "name",
+        "native_names",
+        "aliases",
+        "wikidata",
+        "invented",
+        "own_law",
+        "blocked_reason",
+        "folder",
+        "source_guide",
+        "publishers",
+        "stewards",
+        "population",
+        "human_points",
+        "progress",
+        "cells"
+      ],
+      "properties": {
+        "jurisdiction": {
+          "$ref": "#/$defs/jurisdiction_id",
+          "description": "The jurisdiction id."
+        },
+        "kind": {
+          "description": "Which kind of id it is: iso-3166-1, iso-3166-2, local (a place below either) or supranational. A fact about codes, never about status.",
+          "enum": ["iso-3166-1", "iso-3166-2", "local", "supranational"]
+        },
+        "name": {
+          "description": "The name in English, as the jurisdiction's own official publisher gives it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "native_names": {
+          "description": "The name in the jurisdiction's own languages.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "aliases": {
+          "description": "Other ids that lead to this one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/jurisdiction_id"
+          },
+          "uniqueItems": true
+        },
+        "wikidata": {
+          "description": "The Wikidata item, such as Q29, or null where none is recorded.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^Q[1-9][0-9]*$"
+            }
+          ]
+        },
+        "invented": {
+          "description": "Whether the jurisdiction and its law are invented, as ZZ is. An invented jurisdiction is never in the total.",
+          "type": "boolean"
+        },
+        "own_law": {
+          "description": "Whether it has law of its own. One without is not shown, has no cells and is outside the total.",
+          "type": "boolean"
+        },
+        "blocked_reason": {
+          "description": "Why no official source can be imported for the jurisdiction as a whole yet, or null.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "folder": {
+          "description": "The jurisdiction's folder in the main repository.",
+          "type": "string",
+          "pattern": "^OWL/World/[A-Za-z0-9/]+$"
+        },
+        "source_guide": {
+          "description": "Whether its source guide, SOURCES.md, is merged. Without one the site shows a needs-a-source-guide badge.",
+          "type": "boolean"
+        },
+        "publishers": {
+          "description": "The approved publishers of its law.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/publisher"
+          }
+        },
+        "stewards": {
+          "description": "Its stewards.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/account"
+          }
+        },
+        "population": {
+          "description": "Its population, or null where the registry records none.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/population"
+            }
+          ]
+        },
+        "human_points": {
+          "description": "Human blockers in its merged cells.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "progress": {
+          "$ref": "#/$defs/count_of",
+          "description": "Its cells that are done, of its cells whose scope is known. This is what its tile and progress ring show."
+        },
+        "cells": {
+          "description": "One per topic, sorted by topic id; empty for a jurisdiction without law of its own.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/board_cell"
+          }
+        }
+      }
+    },
+    "board_topic": {
+      "description": "One topic, with its counts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "topic_version",
+        "topic_status",
+        "title",
+        "question",
+        "launch",
+        "provisional_cap",
+        "merged",
+        "cells",
+        "done",
+        "levels",
+        "partial",
+        "human_points",
+        "population_covered"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "#/$defs/topic_id",
+          "description": "The topic."
+        },
+        "topic_version": {
+          "description": "The version of the topic's definition.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "topic_status": {
+          "$ref": "#/$defs/topic_status",
+          "description": "Whether the topic's definition may still change."
+        },
+        "title": {
+          "description": "The topic's name, for display.",
+          "type": "string",
+          "minLength": 1
+        },
+        "question": {
+          "description": "The topic's standard question, in words, from its definition.",
+          "type": "string",
+          "minLength": 1
+        },
+        "launch": {
+          "description": "Whether the topic is one of the launch topics.",
+          "type": "boolean"
+        },
+        "provisional_cap": {
+          "description": "While the topic is provisional, the most cells it accepts; null once it is stable.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "merged": {
+          "description": "Merged cells of the topic in jurisdictions that are not invented, in the total or not. The provisional cap limits this number.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "cells": {
+          "description": "The topic's cells in the total.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "description": "Of those, how many are done.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "levels": {
+          "$ref": "#/$defs/level_counts",
+          "description": "The topic's merged cells in the total, by level."
+        },
+        "partial": {
+          "description": "Of those, how many are partial.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "human_points": {
+          "description": "Human blockers in the topic's merged cells in the total.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "population_covered": {
+          "$ref": "#/$defs/count_of",
+          "description": "People living where the topic's cell is done, of the people living in every country-tier jurisdiction with a population figure. Where the cell answers delegated, only people whose lower-tier cell is also done count."
+        }
+      }
+    },
+    "built_from": {
+      "description": "What the file was generated from. With these, anyone can generate it again.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "ledger_commit", "texts_pin"],
+      "properties": {
+        "repo": {
+          "description": "The main repository on GitHub, as owner/name.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+$"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit",
+          "description": "The commit of the main repository that the export ran on."
+        },
+        "ledger_commit": {
+          "description": "The commit of the ledger branch that the export read, or null when it read no ledger, as before the branch exists.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/commit"
+            }
+          ]
+        },
+        "texts_pin": {
+          "$ref": "#/$defs/texts_pin",
+          "description": "The text-mirror pin at that commit."
+        }
+      }
+    },
+    "cell_id": {
+      "description": "A cell id: the jurisdiction id, a colon and the topic id, such as ZZ:labor.minimum-wage.",
+      "type": "string",
+      "pattern": "^(?:[A-Z]{2}(?:-[A-Z0-9]{1,3})?(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|INT-[a-z0-9]+(?:-[a-z0-9]+)*):[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*){1,2}$"
+    },
+    "claim": {
+      "description": "A granted claim on an open cell, as the claims file the export read gives it (contract claims/1).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account", "since"],
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/account",
+          "description": "The account that holds it."
+        },
+        "since": {
+          "$ref": "#/$defs/date",
+          "description": "When it was granted."
+        }
+      }
+    },
+    "commit": {
+      "description": "A git commit: 40 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "correction": {
+      "description": "A change to a determined answer after merge, with the reason the ledger records for it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell", "revision", "merged_at", "reason"],
+      "properties": {
+        "cell": {
+          "$ref": "#/$defs/cell_id",
+          "description": "The cell."
+        },
+        "revision": {
+          "description": "The revision that made the change.",
+          "type": "integer",
+          "minimum": 2
+        },
+        "merged_at": {
+          "$ref": "#/$defs/time",
+          "description": "When it was merged."
+        },
+        "reason": {
+          "description": "Why the answer changed.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "count_of": {
+      "description": "A count out of a total, kept as two integers so that no share is rounded.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "of"],
+      "properties": {
+        "count": {
+          "description": "How many.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "of": {
+          "description": "Out of how many.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "date": {
+      "description": "A calendar date, YYYY-MM-DD.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "flag": {
+      "description": "A flag beside the level: partial, stale, disputed, restricted-source, under-re-review or checklist-behind.",
+      "enum": [
+        "partial",
+        "stale",
+        "disputed",
+        "restricted-source",
+        "under-re-review",
+        "checklist-behind"
+      ]
+    },
+    "jurisdiction_id": {
+      "description": "A jurisdiction id: an ISO 3166-1 code such as ZZ; an ISO 3166-2 code such as US-WA; either of those, a slash and a lowercase slug for a place below, such as US-WA/seattle; EU; or INT- and a slug for another supranational body.",
+      "type": "string",
+      "pattern": "^(?:[A-Z]{2}(?:-[A-Z0-9]{1,3})?(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|INT-[a-z0-9]+(?:-[a-z0-9]+)*)$"
+    },
+    "level_counts": {
+      "description": "Merged cells by level.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["l1", "l2", "l3", "unrecorded"],
+      "properties": {
+        "l1": {
+          "description": "Cells at L1.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "l2": {
+          "description": "Cells at L2.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "l3": {
+          "description": "Cells at L3.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "unrecorded": {
+          "description": "Cells whose level the ledger does not record yet: their state is merged.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "licence": {
+      "description": "The terms of the file. They are fixed, so no export can drop them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "attribution", "law_text"],
+      "properties": {
+        "data": {
+          "description": "The licence of the data: Creative Commons Attribution 4.0.",
+          "const": "CC-BY-4.0"
+        },
+        "attribution": {
+          "description": "The credit line that reuse must give.",
+          "const": "Open World Laws contributors, lefttocodify.com"
+        },
+        "law_text": {
+          "description": "Quoted law text is not covered by the licence.",
+          "const": "Law text quoted in this file is excluded from this licence and stays under its publisher's terms."
+        }
+      }
+    },
+    "mark": {
+      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model, a check by a second model and not by a second person.",
+      "enum": ["provisional", "dual-model"]
+    },
+    "name": {
+      "description": "A name in one language.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "name"],
+      "properties": {
+        "language": {
+          "description": "The language, as a BCP 47 tag.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$"
+        },
+        "name": {
+          "description": "The name, in that language's own script.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "population": {
+      "description": "A population figure, from the one public source the registry names.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "source", "as_of"],
+      "properties": {
+        "count": {
+          "description": "The number of people.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "description": "The source of the figure.",
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of": {
+          "$ref": "#/$defs/date",
+          "description": "The date the figure is for."
+        }
+      }
+    },
+    "publisher": {
+      "description": "An approved publisher, from the jurisdiction's registry entry.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "domains", "official"],
+      "properties": {
+        "name": {
+          "description": "The publisher's name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "domains": {
+          "description": "The web domains its pages are on.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "official": {
+          "description": "Whether the publisher is official. False for a secondary source.",
+          "type": "boolean"
+        }
+      }
+    },
+    "sha256": {
+      "description": "A SHA-256: 64 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "texts_pin": {
+      "description": "A text-mirror pin, as texts-pin.toml holds it (contract texts-pin/1), without the time it was moved.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "manifest_sha256"],
+      "properties": {
+        "repo": {
+          "description": "The text mirror on GitHub, as owner/name.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+$"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit",
+          "description": "The mirror commit; all zeros while nothing is pinned."
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "The hash of manifest.json at that commit; all zeros while nothing is pinned."
+        }
+      }
+    },
+    "time": {
+      "description": "A time: RFC 3339 in UTC with Z, to the second.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "topic_id": {
+      "description": "A topic id: lowercase and dotted, a domain, a subject and an optional aspect, such as labor.minimum-wage.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*){1,2}$"
+    },
+    "topic_status": {
+      "description": "provisional while the topic's definition may still change; stable once it may not.",
+      "enum": ["provisional", "stable"]
+    },
+    "totals": {
+      "description": "Every count the site shows about the whole board, computed once, here. Each counts cells in the total unless it says otherwise; a jurisdiction that is invented is never in the total.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cells",
+        "done",
+        "left",
+        "country_tier",
+        "levels",
+        "partial",
+        "placeholder",
+        "open",
+        "claimed",
+        "blocked",
+        "scope_unknown",
+        "jurisdictions",
+        "freshness",
+        "review_backlog",
+        "human_points",
+        "disputes",
+        "corrections",
+        "source_tiers",
+        "audit",
+        "today"
+      ],
+      "properties": {
+        "cells": {
+          "description": "Cells in the total.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "description": "Of those, how many are done.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "left": {
+          "description": "Cells left to codify, the headline: cells minus done.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "country_tier": {
+          "description": "The same count for ISO 3166-1 entries alone.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cells", "done"],
+          "properties": {
+            "cells": {
+              "description": "Country-tier cells in the total.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "done": {
+              "description": "Of those, how many are done.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "levels": {
+          "$ref": "#/$defs/level_counts",
+          "description": "Merged cells, by level."
+        },
+        "partial": {
+          "description": "Merged cells that are partial.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "placeholder": {
+          "description": "Merged cells that are placeholders.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "description": "Cells with nothing merged that are not blocked.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "claimed": {
+          "description": "Of the open cells, how many are claimed; null when the export read no claims, and then every cell's claim is null.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "blocked": {
+          "description": "Cells that are blocked.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope_unknown": {
+          "description": "Cells outside the total because their scope is not known yet: below country tier, or of a supranational body.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "jurisdictions": {
+          "description": "Counts of jurisdictions.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["in_total", "started", "completed", "without_own_law"],
+          "properties": {
+            "in_total": {
+              "description": "Jurisdictions with at least one cell in the total.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "started": {
+              "description": "Of those, how many have at least one cell done.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "completed": {
+              "description": "Of those, how many have the cell of every launch topic done.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "without_own_law": {
+              "description": "Jurisdictions outside the total because they have no law of their own.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "freshness": {
+          "$ref": "#/$defs/count_of",
+          "description": "Merged cells re-checked within their topic's review period, of all merged cells."
+        },
+        "review_backlog": {
+          "description": "Cells waiting for a second reading.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["waiting", "median_wait_days"],
+          "properties": {
+            "waiting": {
+              "description": "Cells at L1, which wait for a cross-read.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "median_wait_days": {
+              "description": "How many days they have waited since reaching L1, the median; null when none waits.",
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            }
+          }
+        },
+        "human_points": {
+          "description": "Human blockers in the encodings of merged cells.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "disputes": {
+          "description": "Disputes, as the ledger records them.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["open", "median_days_to_resolve"],
+          "properties": {
+            "open": {
+              "description": "Disputes checked by a steward or maintainer and not yet resolved.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "median_days_to_resolve": {
+              "description": "Days from a dispute being checked to its resolution, the median; null before the first is resolved.",
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            }
+          }
+        },
+        "corrections": {
+          "description": "Corrections: changes to a determined answer after merge.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["since_release", "last_release"],
+          "properties": {
+            "since_release": {
+              "description": "Corrections recorded since the last data release.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_release": {
+              "description": "The tag of the last data release, data-YYYY.MM, or null before the first.",
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^data-[0-9]{4}\\.[0-9]{2}$"
+                }
+              ]
+            }
+          }
+        },
+        "source_tiers": {
+          "description": "Merged cells by the lowest tier among the snapshots they cite.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["official", "official_transcribed", "secondary"],
+          "properties": {
+            "official": {
+              "description": "Cells that cite official text only.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "official_transcribed": {
+              "description": "Cells whose lowest tier is official-transcribed.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "secondary": {
+              "description": "Cells that cite at least one secondary source.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "audit": {
+          "description": "The latest monthly audit sample, or null before the first.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/audit"
+            }
+          ]
+        },
+        "today": {
+          "description": "The day the file was generated, in UTC.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["date", "landed"],
+          "properties": {
+            "date": {
+              "$ref": "#/$defs/date",
+              "description": "The date of generated_at."
+            },
+            "landed": {
+              "description": "Cells merged for the first time on that date; null when the export read no ledger.",
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
