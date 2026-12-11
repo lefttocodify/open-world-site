@@ -1,0 +1,236 @@
+/* The home page: the invitation, the count, the line to copy and the world of dots. */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 2.25rem clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(1rem, 2.5vw, 2rem);
+}
+
+.hero-copy {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero .tally {
+  justify-self: end;
+  text-align: right;
+}
+
+.hero .prompt {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+
+.steps .lede {
+  margin-top: 1rem;
+}
+
+.stage {
+  position: relative;
+}
+
+main > .stage {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+.stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.stage-count {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+/* The board today: the mark, live, beside the counts. */
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+}
+
+.board-mark {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Three moves. */
+
+.steps-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  margin-top: 2.5rem;
+  counter-reset: step;
+}
+
+.steps-list li {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.step-dots {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: -0.5rem;
+}
+
+.step-dots .glyph {
+  width: 3rem;
+  height: 3rem;
+}
+
+.steps-list h3 {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.steps-list p {
+  color: var(--ink-2);
+}
+
+/* The worked example: set apart, and marked as invented. */
+
+.example {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  border: 1.5px dashed var(--ink);
+  border-radius: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.example-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 0.5rem;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+}
+
+/* Lists of topics, on the home page and on Compare. */
+
+.topic-links {
+  margin-top: 1.5rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.topic-links a {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.topic-links a::after {
+  content: "→";
+  grid-column: 3;
+  grid-row: 1;
+  transition: transform var(--spring-time) var(--spring);
+}
+
+.topic-links a:hover::after {
+  transform: translateX(0.4rem);
+}
+
+.topic-title {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.topic-question {
+  color: var(--ink-2);
+}
+
+.topic-count {
+  grid-column: 2;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.ask .more {
+  display: inline-block;
+  margin-top: 1.5rem;
+}
+
+.ask .lede {
+  margin-top: 1rem;
+}
+
+.compare-list section {
+  margin-top: 3.5rem;
+}
+
+.compare-list header {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (width <= 52rem) {
+  .hero,
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero .tally {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .prompt-row {
+    flex-wrap: wrap;
+    padding: 0.9rem 0.9rem 0.6rem 1.1rem;
+    border-radius: 1.5rem;
+  }
+
+  .prompt-line {
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .copy {
+    margin-left: auto;
+  }
+
+  .topic-links a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .topic-question,
+  .topic-count {
+    grid-column: 1;
+  }
+
+  .topic-links a::after {
+    grid-column: 2;
+  }
+
+  .menu {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}

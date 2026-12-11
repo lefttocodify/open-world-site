@@ -1,0 +1,421 @@
+"""A cell's page: the rule beside the quotes it rests on, rendered from the data alone."""
+
+# The pages' words use the typographic apostrophe, which this rule takes for a slip.
+# ruff: noqa: RUF001
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator, Mapping, Sequence
+from typing import Any
+
+from sitelib import dots, markdown, parts, show, values
+from sitelib.export import cell_path
+from sitelib.markup import Markup, escape, fill, h
+from sitelib.shell import Page, Site
+from sitelib.values import Context
+
+LEVEL_NOTES = {
+    "merged": "Merged. The ledger that records levels is not kept yet, so this cell has no level.",
+    "L1": "Read once. Lean’s kernel checked its cases, and one reader read the text. "
+    "Treat it as a draft.",
+    "L2": "Two readers read the text independently, and Lean’s kernel checked its cases.",
+    "L3": "A named expert in this jurisdiction reviewed it, after two independent readings.",
+}
+BADGE_NOTES = {
+    "partial": "Part of the answer is a gap or a missing fact.",
+    "stale": "Its review period has run out.",
+    "disputed": "A dispute about it is open.",
+    "restricted-source": "A text it cites may not be copied here.",
+    "under-re-review": "It is being read again.",
+    "checklist-behind": "A newer version of its topic is defined.",
+    "provisional": "The topic’s definition may still change.",
+    "dual-model": "A second model checked it, not a second person.",
+}
+TIERS = {
+    "official": "Official text",
+    "official-transcribed": "Official scan, typed out and read again",
+    "secondary": "Secondary source",
+}
+
+
+def in_force(period: Mapping[str, Any]) -> str:
+    """Write a period of dates in words."""
+    start = values.date(period["start"])
+    if period["stop"] is None:
+        return f"from {start}"
+    return f"from {start} to {values.date(period['stop'])}"
+
+
+def covers(period: Mapping[str, Any], day: str) -> bool:
+    """Say whether a period of dates holds a day."""
+    return bool(period["start"] <= day and (period["stop"] is None or day <= period["stop"]))
+
+
+def answer(cell: Mapping[str, Any], context: Context) -> Markup:
+    """Return the cell's answer to the standard question."""
+    given = cell["answer"]
+    return h(
+        "div",
+        show.outcome(given["outcome"], cell["answer_type"], context),
+        cls=f"answer-value answer-{given['outcome']['case']}",
+    )
+
+
+def trust(cell: Mapping[str, Any]) -> Markup:
+    """Return where the cell stands: its level, and each flag and mark with what it means."""
+    record = cell["trust"]
+    state = parts.trust_state(record)
+    notes = [
+        h(
+            "li",
+            h("span", dots.FLAG_LABELS[name], cls=f"badge badge-{name}"),
+            " ",
+            BADGE_NOTES[name],
+        )
+        for name in [*record["flags"], *record["marks"]]
+    ]
+    facts = []
+    if record["source_tier"] is not None:
+        facts.append(("Lowest source tier", TIERS[record["source_tier"]]))
+    if record["last_checked"] is not None:
+        facts.append(("Last checked", values.date(record["last_checked"][:10])))
+    if record["review_due"] is not None:
+        facts.append(("Review due", values.date(record["review_due"])))
+    facts.append(("Covers", in_force(cell["covers"])))
+    return h(
+        "div",
+        h(
+            "p",
+            dots.glyph(state),
+            h("span", dots.STATE_LABELS[state], cls="state-words"),
+            cls=f"trust-level state-{state}",
+        ),
+        h("p", LEVEL_NOTES[state]),
+        h("ul", notes, cls="badge-notes") if notes else None,
+        h("dl", [h("div", h("dt", name), h("dd", fact)) for name, fact in facts], cls="facts"),
+    )
+
+
+def branch(
+    role: str, item: Mapping[str, Any], fired: bool, precedence: Sequence[Mapping[str, Any]]
+) -> Markup:
+    """Return one branch: what it says on the left, and what it rests on on the right."""
+    rests: list[Markup] = [parts.quote(cite) for cite in item["basis"]]
+    if item["searched"]:
+        rests.append(
+            h(
+                "div",
+                h("p", "No text says anything on this. It rests on these searches:", cls="label"),
+                h("ul", [h("li", term) for term in item["searched"]]),
+                cls="searched",
+            )
+        )
+    wins = [
+        h(
+            "p",
+            f"Prevails over “{rule['over']}”, as the text says:",
+            [parts.quote(c) for c in rule["basis"]],
+        )
+        for rule in precedence
+        if rule["prevails"] == item["name"]
+    ]
+    return h(
+        "div",
+        h(
+            "div",
+            h("p", role, cls="label"),
+            h("p", str(item["summary"]), cls="branch-summary"),
+            h("p", h("code", str(item["name"])), cls="branch-name"),
+            h("p", "This branch gave the answer above.", cls="fired") if fired else None,
+            wins,
+            cls="branch-says",
+        ),
+        h("div", rests, cls="branch-rests"),
+        cls="branch fired" if fired else "branch",
+    )
+
+
+def rule(cell: Mapping[str, Any]) -> Markup:
+    """Return the rule: each dated version, its general branch and its exceptions."""
+    asked = cell["answer"]["as_of"]
+    versions = []
+    for version in cell["rule"]:
+        current = covers(version["in_force"], asked)
+        fired = cell["answer"]["branch"] if current else None
+        rows = [
+            branch("The general rule", version["general"], fired == version["general"]["name"], [])
+        ]
+        rows += [
+            branch("Exception", item, fired == item["name"], version["precedence"])
+            for item in version["exceptions"]
+        ]
+        versions.append(
+            h(
+                "section",
+                h(
+                    "h3",
+                    f"In force {in_force(version['in_force'])}",
+                    h("span", "in force on the day of the answer", cls="badge")
+                    if current
+                    else None,
+                    cls="version-title",
+                ),
+                rows,
+                cls="version current" if current else "version",
+            )
+        )
+    return h("div", versions, cls="versions")
+
+
+def human(cell: Mapping[str, Any]) -> Markup:
+    """Return the points the encoding leaves to a person, or nothing when it leaves none."""
+    points = cell["human_points"]
+    if not points:
+        return Markup("")
+    items = [
+        h(
+            "li",
+            h("p", "“", str(point["standard"]), "”", cls="standard"),
+            h("p", str(point["note"])),
+            parts.quote(point["cite"]),
+            h("p", "In the branch ", h("code", str(point["branch"])), cls="caption"),
+        )
+        for point in points
+    ]
+    return h(
+        "section",
+        h("h2", "Left to a person", cls="headline", id="human-title"),
+        h(
+            "p",
+            "The text leaves these points to a person’s judgment. The encoding names each one "
+            "and does not choose a reading.",
+            cls="lede",
+        ),
+        h("ul", items, cls="human-points"),
+        cls="human",
+        aria_labelledby="human-title",
+    )
+
+
+def cases(cell: Mapping[str, Any]) -> Markup:
+    """Return the worked examples: each a theorem the kernel checked."""
+    items = []
+    for case in cell["cases"]:
+        origin = "by the author" if case["origin"] == "author" else f"from review {case['review']}"
+        items.append(
+            h(
+                "li",
+                h("p", str(case["doc"]), cls="case-doc"),
+                h("pre", h("code", str(case["statement"])), tabindex="0"),
+                h(
+                    "p",
+                    h("code", str(case["theorem"]).rsplit(".", 1)[-1]),
+                    f" · {origin}",
+                    cls="caption",
+                ),
+            )
+        )
+    return h("ol", items, cls="case-list")
+
+
+def marked(text: str, quotes: Sequence[str]) -> Markup:
+    """Return a text with each quote marked where it is found, runs of white space apart."""
+    spans: list[tuple[int, int]] = []
+    for quote in quotes:
+        pattern = r"\s+".join(re.escape(word) for word in quote.split())
+        found = re.search(pattern, text) if pattern else None
+        if found:
+            spans.append(found.span())
+    out: list[str] = []
+    last = 0
+    for start, stop in sorted(spans):
+        if start < last:
+            continue
+        out.append(escape(text[last:start]))
+        out.append(h("mark", text[start:stop]))
+        last = stop
+    out.append(escape(text[last:]))
+    return Markup("".join(out))
+
+
+def quotes_of(cell: Mapping[str, Any]) -> dict[str, list[str]]:
+    """Return the quotes the cell's rule and human points cite, by the snapshot they cite."""
+    found: dict[str, list[str]] = {}
+    cites = [point["cite"] for point in cell["human_points"]]
+    for version in cell["rule"]:
+        for item in (version["general"], *version["exceptions"], *version["precedence"]):
+            cites.extend(item["basis"])
+    for cite in cites:
+        found.setdefault(parts.cite_key(cite), []).append(str(cite["quote"]))
+    return found
+
+
+def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
+    """Return one cited snapshot: what it is, where it came from, and its text with the quotes."""
+    facts = [
+        values.label(item["rank"]),
+        values.label(item["status"]),
+        TIERS[item["tier"]],
+        "Authentic text" if item["authentic"] else "Informative text, not authentic",
+        f"Retrieved {values.date(item['retrieved'])}",
+        f"Terms: {item['licence']}",
+    ]
+    if item["text"] is None:
+        body = h("p", "The publisher’s terms do not allow a copy here. Read it at the publisher.")
+    else:
+        body = h(
+            "details",
+            h("summary", "Read the text, with the words relied on marked"),
+            h("div", marked(item["text"], quotes), cls="source-text", lang=item["language"]),
+        )
+    return h(
+        "li",
+        h("h3", str(item["title"])),
+        h(
+            "p",
+            h("span", str(item["provision"]), cls="provision"),
+            f" · in force from {values.date(item['version'])} · {item['language']} · ",
+            str(item["publisher"]),
+            cls="source-where",
+        ),
+        h("p", " · ".join(facts), cls="caption"),
+        h("p", h("a", "The official page", cls="more", href=item["url"], rel="noopener")),
+        body,
+        cls="source",
+        id="source-" + re.sub(r"[^A-Za-z0-9]+", "-", parts.cite_key(item)),
+    )
+
+
+def sources(cell: Mapping[str, Any]) -> Markup:
+    """Return every snapshot the cell cites, or say that it rests on searches alone."""
+    if not cell["sources"]:
+        return h("p", "This cell cites no text: it rests on searches alone.", cls="lede")
+    quotes = quotes_of(cell)
+    return h(
+        "ul",
+        [source(item, quotes.get(parts.cite_key(item), [])) for item in cell["sources"]],
+        cls="source-list",
+    )
+
+
+def notes(cell: Mapping[str, Any]) -> Markup:
+    """Return the author's notes, labelled as the author's, or nothing when there are none."""
+    if cell["notes"] is None:
+        return Markup("")
+    return h(
+        "section",
+        h("h2", "The author’s notes", cls="headline", id="notes-title"),
+        h(
+            "p",
+            "Written by the cell’s author, as reading notes. They are not part of the rule, "
+            "and no check reads them.",
+            cls="lede",
+        ),
+        h("div", markdown.render(cell["notes"]), cls="notes-body"),
+        cls="notes",
+        aria_labelledby="notes-title",
+    )
+
+
+def record(cell: Mapping[str, Any]) -> Markup:
+    """Return the ledger's entries for the cell, or say that none is recorded yet."""
+    if not cell["contributors"]:
+        return h(
+            "p",
+            "Nothing is recorded yet. Credit is kept in the ledger, which starts with the first "
+            "merged cells of real law.",
+            cls="lede",
+        )
+    rows = [
+        h(
+            "tr",
+            h("td", values.label(entry["role"])),
+            h("td", str(entry["account"]["login"] or "removed account")),
+            h("td", " · ".join(str(x) for x in (entry["agent"], entry["model"]) if x) or "—"),
+            h("td", f"revision {entry['revision']}"),
+            h("td", values.date(entry["date"])),
+        )
+        for entry in cell["contributors"]
+    ]
+    head = h(
+        "tr",
+        [
+            h("th", name, scope="col")
+            for name in ("Role", "Account", "Agent and model", "Revision", "Merged")
+        ],
+    )
+    return h("div", h("table", h("thead", head), h("tbody", rows)), cls="table-wrap")
+
+
+def page(site: Site, cell: Mapping[str, Any]) -> Page:
+    """Return the page of one cell."""
+    jurisdiction, topic = str(cell["jurisdiction"]), str(cell["topic"])
+    path = f"cells/{jurisdiction}/{topic}/index.html"
+    root = "../" * path.count("/")
+    place = site.export.jurisdiction(jurisdiction)
+    context = Context.of(cell["currencies"])
+    invented = None
+    if cell["invented"]:
+        invented = h(
+            "p",
+            h("strong", "Invented law. "),
+            f"{place['name']} does not exist, and neither do the texts quoted here. This cell "
+            "is a worked example.",
+            cls="invented",
+            role="note",
+        )
+    given = cell["answer"]
+    content = fill(
+        site.template("cell"),
+        {
+            "place_link": f"{root}jurisdictions/{jurisdiction}/",
+            "place": place["name"],
+            "invented": invented or Markup(""),
+            "cell_id": cell["cell"],
+            "title": cell["title"],
+            "topic_version": cell["topic_version"],
+            "question": cell["question"],
+            "as_of": values.date(given["as_of"]),
+            "answer": answer(cell, context),
+            "asked": (
+                f"Asked with the topic’s standard facts: {show.plain(given['standard_facts'])}."
+            ),
+            "trust": trust(cell),
+            "rule": rule(cell),
+            "human": human(cell),
+            "cases": cases(cell),
+            "sources": sources(cell),
+            "notes": notes(cell),
+            "record": record(cell),
+            "data_note": parts.data_note(
+                site.export,
+                [
+                    (f"{cell['cell']}, the cell", cell_path(str(cell["cell"]))),
+                    (
+                        f"{topic}, every jurisdiction’s answer",
+                        f"matrix/{topic}/{cell['topic_version']}.json",
+                    ),
+                ],
+                root,
+                f"{cell['cell']}, {cell['title']}",
+            ),
+        },
+    )
+    return Page(
+        path=path,
+        title=f"{cell['title']} in {place['name']} · Open World Laws",
+        description=(
+            f"{cell['question']} The rule in {place['name']}, beside the words it rests on."
+        ),
+        content=content,
+        section="",
+        scripts=("cell.js",),
+        body_class="cell-page",
+    )
+
+
+def pages(site: Site) -> Iterator[Page]:
+    """Yield the page of every merged cell."""
+    for cell in site.export.cells.values():
+        yield page(site, cell)

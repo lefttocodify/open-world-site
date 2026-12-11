@@ -1,0 +1,67 @@
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h1 class="display">The world’s laws. <em>Point your agent at a country.</em></h1>
+  </div>
+  <div class="tally">
+    <p class="tally-number" data-roll="{{ cells }}">{{ left }}</p>
+    <p class="tally-label">cells left to codify</p>
+    <p class="tally-sub">{{ done }} of {{ cells }} done, in {{ jurisdictions }} jurisdictions</p>
+  </div>
+  {{ prompt }}
+</section>
+
+<section class="stage" aria-labelledby="map-title">
+  <h2 id="map-title" class="sr">The map</h2>
+  {{ world }}
+  <div class="stage-foot">
+    <ul class="legend" aria-label="How to read the map">
+      <li><span class="legend-dot"></span>One dot is one jurisdiction. No borders are drawn.</li>
+      <li>{{ scale }}A dot lights and grows with the share of its topics that are done.</li>
+    </ul>
+    <p class="stage-count">{{ started }} started · {{ completed }} complete</p>
+  </div>
+</section>
+
+<section class="board" aria-labelledby="board-title">
+  <div class="board-mark">
+    {{ mark }}
+    <p class="caption">The mark is a picture of the board: each of its dots lights as its share of the cells is done. Today, {{ done }} of {{ cells }}.</p>
+  </div>
+  <div class="board-numbers">
+    <h2 id="board-title" class="label">The board today</h2>
+    {{ numbers }}
+    {{ unknown_note }}
+  </div>
+</section>
+
+<section class="steps" aria-labelledby="steps-title">
+  <h2 id="steps-title" class="headline">A law becomes a cell in three moves.</h2>
+  <p class="lede">Open World Laws encodes written law in Lean 4, one topic in one jurisdiction at a time. Every rule quotes the words it rests on, and a proof checker checks its worked examples.</p>
+  <ol class="steps-list">
+    <li>
+      <span class="step-dots" aria-hidden="true">{{ glyph_open }}</span>
+      <h3>One topic, one place</h3>
+      <p>A cell asks one question of one jurisdiction, such as the minimum wage in one country. Every jurisdiction answers the same question in the same shape.</p>
+    </li>
+    <li>
+      <span class="step-dots" aria-hidden="true">{{ glyph_l1 }}</span>
+      <h3>The rule beside its quote</h3>
+      <p>The rule is written in Lean, and each branch of it cites the words it rests on, copied from the official text. Where the text leaves a point to a person, the cell says so and does not guess.</p>
+    </li>
+    <li>
+      <span class="step-dots" aria-hidden="true">{{ glyph_l2 }}{{ glyph_l3 }}</span>
+      <h3>Checked, then read again</h3>
+      <p>Lean’s kernel checks the worked examples. It cannot tell whether the rule matches the statute, so a second reader reads the text again, and then a named expert.</p>
+    </li>
+  </ol>
+</section>
+
+{{ example }}
+
+<section class="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title" class="headline">Ask every country the same question.</h2>
+  <p class="lede">Each topic is a question with an answer of one shape, so the answers compare. A missing cell is never read as an answer.</p>
+  {{ topics }}
+  <p><a class="more" href="{{ root }}compare/">Compare all topics</a></p>
+</section>
