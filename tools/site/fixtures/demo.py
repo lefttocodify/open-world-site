@@ -7,8 +7,8 @@ folder to write, absent or empty. What is written is for design work only, and n
 job publishes it. Every file says so in its field `fixture`, which the contracts
 keep for made-up files and which puts a banner on every page built from it.
 
-What is made up: the levels, the flags, the claims, the accounts, the dates and
-every count. A cell outside Zedland is Zedland's invented cell of the same topic,
+What is made up: the levels, the flags, the claims, the accounts, the reviews, the
+dates and every count. A cell outside Zedland is Zedland's invented cell of the same topic,
 copied under another place's name with the numbers and choices in its answer
 changed, so its rule, its cases and its quotes are still Zedland's invented law.
 A cell of a real place that EXPORT holds is left out, so that no real law stands
@@ -37,7 +37,7 @@ Json = dict[str, Any]
 
 FIXTURE = (
     "Made up for design work by tools/site/fixtures/demo.py. Every level, flag, claim, "
-    "account, date and count is invented. Every cell outside Zedland is Zedland's invented "
+    "account, review, date and count is invented. Every cell outside Zedland is Zedland's invented "
     "cell copied under another place's name, with the numbers and choices in its answer "
     "changed. No law says what this file says."
 )
@@ -65,6 +65,8 @@ STANDARD = "Made-up standard: what is reasonable in the circumstances"
 GAP = "Made up: an act that may matter is not in the mirror"
 NOT_APPLICABLE = "Made up: the text says the institution does not exist here"
 NOT_DONE_FLAGS = frozenset({"partial", "disputed", "under-re-review"})
+REVIEW_NUMBERS = (2, 400)
+"""The least and the most a made-up review's number can be."""
 
 HOURS_IN_MONTH = 170
 PERCENT = 100
@@ -173,7 +175,9 @@ def outcome_for(template: Json, answer_type: Json, rng: random.Random) -> Json:
     return {"case": "not-applicable", "why": NOT_APPLICABLE, "basis": basis[:1]}
 
 
-def trust_for(level: str, marks: Sequence[str], when: datetime.date, rng: random.Random) -> Json:
+def trust_for(
+    level: str, marks: Sequence[str], settles: bool, when: datetime.date, rng: random.Random
+) -> Json:
     """Return a made-up trust record for a cell at a level."""
     flags = []
     if rng.random() < 1 / 14:
@@ -185,6 +189,7 @@ def trust_for(level: str, marks: Sequence[str], when: datetime.date, rng: random
         "flags": flags,
         "marks": sorted({*marks, *extra}),
         "placeholder": False,
+        "settles": settles,
         "revision": 1,
         "texts_commit": commit_of("texts"),
         "last_checked": f"{when.isoformat()}T09:00:00Z",
@@ -193,7 +198,7 @@ def trust_for(level: str, marks: Sequence[str], when: datetime.date, rng: random
     }
 
 
-def people(level: str, when: datetime.date, rng: random.Random) -> list[Json]:
+def people(level: str, commit: str, when: datetime.date, rng: random.Random) -> list[Json]:
     """Return the made-up ledger entries behind a cell at a level."""
     names = rng.sample(ACCOUNTS, 3)
     roles = ["author", "reviewer", "expert"][: LEVELS.index(level) + 1]
@@ -202,12 +207,54 @@ def people(level: str, when: datetime.date, rng: random.Random) -> list[Json]:
             "role": role,
             "account": account(name),
             "revision": 1,
+            "commit": commit,
             "agent": None if role == "expert" else "example-agent",
             "model": None if role == "expert" else rng.choice(MODELS),
             "date": when.isoformat(),
+            "withdrawn": None,
         }
         for role, name in zip(roles, names, strict=False)
     ]
+
+
+def reviews_for(cell: Json, level: str, rng: random.Random) -> list[Json]:
+    """Return the reviews of a cell at a level: its own, and a made-up one where it needs one.
+
+    The cell's own reviews stay, since its cases name their folders. A cell above
+    L1 has been read by a second account, so it gets a cross-read where it has
+    none, and a cell with the dual-model mark gets a dual-model reading.
+    """
+    reviews: list[Json] = copy.deepcopy(cell["reviews"])
+    kinds = {review["kind"] for review in reviews}
+    wanted = []
+    if "dual-model" in cell["trust"]["marks"]:
+        wanted.append("dual-model")
+    if level != "L1":
+        wanted.append("cross-read")
+    taken = {review["number"] for review in reviews}
+    for kind in wanted:
+        if kind in kinds:
+            continue
+        number = rng.randint(*REVIEW_NUMBERS)
+        while number in taken:
+            number += 1
+        taken.add(number)
+        reviews.append({"number": number, "kind": kind})
+    return sorted(reviews, key=lambda review: review["number"])
+
+
+def cited(source: Json) -> Json:
+    """Return a cell's source as a revision of the ledger records a snapshot it cites."""
+    return {
+        "jurisdiction": source["jurisdiction"],
+        "provision": source["provision"],
+        "version": source["version"],
+        "language": source["language"],
+        "publisher": source["publisher"],
+        "tier": source["tier"],
+        "fetched_at": None,
+        "requested_by": None,
+    }
 
 
 class Demo:
@@ -249,16 +296,25 @@ class Demo:
     def _record(self, cell: Json, level: str) -> None:
         """Give a cell file a level, and write the same on the board and in the matrix."""
         when = self._when()
-        cell["trust"] = trust_for(level, cell["trust"]["marks"], when, self.rng)
-        cell["contributors"] = people(level, when, self.rng)
+        commit = commit_of(cell["cell"])
+        settles = bool(cell["trust"].get("settles", True))
+        cell["trust"] = trust_for(level, cell["trust"]["marks"], settles, when, self.rng)
+        cell["contributors"] = people(level, commit, when, self.rng)
+        cell["reviews"] = reviews_for(cell, level, self.rng)
         cell["revisions"] = [
             {
                 "revision": 1,
-                "commit": commit_of(cell["cell"]),
+                "commit": commit,
                 "merged_at": f"{when.isoformat()}T08:00:00Z",
                 "change": "new",
                 "level": level,
                 "correction": None,
+                "sources": sorted(
+                    (cited(source) for source in cell["sources"]),
+                    key=lambda c: (c["jurisdiction"], c["provision"], c["version"], c["language"]),
+                ),
+                "settles": settles,
+                "withdrawn": None,
             }
         ]
         entry = self._entry(cell["jurisdiction"], cell["topic"])

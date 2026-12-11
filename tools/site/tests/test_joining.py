@@ -15,6 +15,8 @@ REPO = "https://github.com/lefttocodify/open-world-laws"
 LINE = f"Read {support.BASE_URL}/join.txt and follow it"
 PAGES = ("index.html", "join/index.html", "jurisdictions/ES/index.html")
 """The pages that hold the line: the home page, Join, and a place."""
+UNWRITTEN = "jurisdictions/PT/index.html"
+"""A place with open cells, where a card offers the line for its cell."""
 
 
 def text(site: Path, page: str) -> str:
@@ -139,7 +141,7 @@ class Open(unittest.TestCase):
                 self.assertNotIn(join.PILOT, words)
                 self.assertNotIn(join.BY_INVITATION, words)
                 self.assertNotIn("Follow the pilot", words)
-        self.assertIn("Copy the line for this cell", text(self.site, "jurisdictions/ES/index.html"))
+        self.assertIn("Copy the line for this cell", text(self.site, UNWRITTEN))
 
     def test_the_file_for_agents_is_the_copied_texts_and_nothing_before_them(self) -> None:
         served = text(self.site, "join.txt")

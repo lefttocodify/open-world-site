@@ -32,6 +32,7 @@
     "rule",
     "human_points",
     "cases",
+    "reviews",
     "sources",
     "notes",
     "contributors",
@@ -172,6 +173,14 @@
         "$ref": "#/$defs/case"
       },
       "minItems": 1
+    },
+    "reviews": {
+      "description": "Every review of the cell on main: one for each folder under its reviews/, sorted by number; empty when it has none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/review"
+      },
+      "uniqueItems": true
     },
     "sources": {
       "description": "Every snapshot the cell cites; empty when it cites none.",
@@ -589,6 +598,72 @@
         }
       }
     },
+    "cited": {
+      "description": "One snapshot a revision cites, as the trusted stage read it in the text mirror at the revision's commit of the mirror.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction",
+        "provision",
+        "version",
+        "language",
+        "publisher",
+        "tier",
+        "fetched_at",
+        "requested_by"
+      ],
+      "properties": {
+        "jurisdiction": {
+          "$ref": "#/$defs/jurisdiction_id",
+          "description": "The jurisdiction whose folder in the mirror holds it."
+        },
+        "provision": {
+          "description": "The provision id.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
+        },
+        "version": {
+          "$ref": "#/$defs/date",
+          "description": "The date this wording came into force."
+        },
+        "language": {
+          "description": "The language of the text, as a BCP 47 tag.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$"
+        },
+        "publisher": {
+          "description": "The publisher the text was taken from, by name, as the mirror records it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier",
+          "description": "How the text was obtained, as the mirror records it."
+        },
+        "fetched_at": {
+          "description": "When the import workflow fetched the page the text was cut from, as the mirror records it, or null for a text a person imported by hand.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/time"
+            }
+          ]
+        },
+        "requested_by": {
+          "description": "The account that asked for the snapshot's import: the login the mirror records, with the numeric id the trusted stage looked up when it recorded the revision; null for the project's own imports.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/account"
+            }
+          ]
+        }
+      }
+    },
     "commit": {
       "description": "A git commit: 40 lowercase hexadecimal characters.",
       "type": "string",
@@ -598,7 +673,16 @@
       "description": "One ledger entry for the cell: an account, a role and the revision it worked on.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["role", "account", "revision", "agent", "model", "date"],
+      "required": [
+        "role",
+        "account",
+        "revision",
+        "commit",
+        "agent",
+        "model",
+        "date",
+        "withdrawn"
+      ],
       "properties": {
         "role": {
           "description": "What the account did: author, reviewer, refresher, fixer, importer, transcriber or expert; second-model for the second model's blind cases on a dual-model cell.",
@@ -621,6 +705,10 @@
           "description": "The revision of the cell the entry is for.",
           "type": "integer",
           "minimum": 1
+        },
+        "commit": {
+          "$ref": "#/$defs/commit",
+          "description": "The commit on main that merged the work."
         },
         "agent": {
           "description": "The agent used, as the account stated it, or null.",
@@ -649,6 +737,17 @@
         "date": {
           "$ref": "#/$defs/date",
           "description": "When the work was merged."
+        },
+        "withdrawn": {
+          "description": "Null, or the withdrawal of the entry after a maintainer reverted the merge that made it.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/withdrawal"
+            }
+          ]
         }
       }
     },
@@ -941,6 +1040,23 @@
         }
       }
     },
+    "review": {
+      "description": "One review of the cell on main: a folder under its reviews/, with the number it is named after and the kind of reading its review.toml gives. The level is the ledger's, in trust: a dual-model reading never gives one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "kind"],
+      "properties": {
+        "number": {
+          "description": "The number the folder is named after: that of the issue that assigned the review.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "description": "The kind of reading, as the review's review.toml gives it: cross-read, by an account that did not write the cell; or dual-model, by a second model run from the author's own account.",
+          "enum": ["cross-read", "dual-model"]
+        }
+      }
+    },
     "revision": {
       "description": "One revision of the cell's content, as the ledger records it.",
       "type": "object",
@@ -951,7 +1067,10 @@
         "merged_at",
         "change",
         "level",
-        "correction"
+        "correction",
+        "sources",
+        "settles",
+        "withdrawn"
       ],
       "properties": {
         "revision": {
@@ -984,6 +1103,28 @@
             {
               "type": "string",
               "minLength": 1
+            }
+          ]
+        },
+        "sources": {
+          "description": "Every snapshot the revision cites, as the trusted stage read it in the text mirror, sorted by jurisdiction, provision, version and language; empty only where the revision cites none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cited"
+          }
+        },
+        "settles": {
+          "description": "Whether the revision settles some answer: some branch of some version of its rule, as the export reads it, gives determined, not-applicable, no-rule or delegated, and not a determined value whose every part is undetermined. Recorded with the revision and again with each review of it.",
+          "type": "boolean"
+        },
+        "withdrawn": {
+          "description": "Null, or the withdrawal of the revision after a maintainer reverted the merge that made it.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/withdrawal"
             }
           ]
         }
@@ -1330,6 +1471,10 @@
               "minLength": 1
             }
           ]
+        },
+        "first_published": {
+          "description": "Given only as true, for a wording that the text mirror holds as its official gazette first published it, not from a consolidated text; absent for every other source, and in a file written before the field. Such a wording is shown as \"as first published; the publisher's record lists no later change naming the provision\", and never as the wording in force on a day: from the norm's first day until the provision's next version in the mirror, the publisher's record of the norm lists no later change that names the provision, and a change by a norm that does not name it is not shown.",
+          "const": true
         }
       }
     },
@@ -1474,6 +1619,10 @@
           "description": "Whether the cell answers every question with a gap. A placeholder is also partial.",
           "type": "boolean"
         },
+        "settles": {
+          "description": "Whether the cell settles some answer: some branch of some version of its rule, read for the standard facts as human_points reads it, gives determined, not-applicable, no-rule or delegated, and not a determined value whose every part is undetermined. The trusted stage records it with each revision in the ledger. A placeholder never settles one.",
+          "type": "boolean"
+        },
         "revision": {
           "description": "The revision of the cell that the level belongs to, or null while the ledger holds no entry for the cell.",
           "anyOf": [
@@ -1585,6 +1734,26 @@
           "items": {
             "$ref": "#/$defs/field"
           }
+        }
+      }
+    },
+    "withdrawal": {
+      "description": "Why an entry of the ledger no longer stands: a maintainer reverted the merge that made it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "commit", "reason"],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/date",
+          "description": "When the entry was withdrawn."
+        },
+        "commit": {
+          "$ref": "#/$defs/commit",
+          "description": "The commit on main that reverted the merge."
+        },
+        "reason": {
+          "description": "Why: invented-source, a source or a search that does not exist; hidden-gap, a gap the work hid; other, any other reason a maintainer reverts a merge.",
+          "enum": ["invented-source", "hidden-gap", "other"]
         }
       }
     }
