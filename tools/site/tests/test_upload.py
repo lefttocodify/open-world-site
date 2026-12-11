@@ -71,9 +71,28 @@ class Listing(unittest.TestCase):
         self.assertEqual(found[1].type, "text/css")
         self.assertEqual(found[3].type, "application/json")
 
-    def test_what_pages_reads_as_settings_is_not_a_file_of_the_site(self) -> None:
-        site = folder(SITE | {"_headers": b"x", "functions/a.js": b"x", ".DS_Store": b"x"})
+    def test_a_setting_and_a_computer_s_own_file_are_not_files_of_the_site(self) -> None:
+        site = folder(SITE | {"_headers": b"x", ".DS_Store": b"x", "a/.DS_Store": b"x"})
         self.assertEqual(len(upload.assets(site)), len(SITE))
+
+    def test_a_name_cloudflare_s_tool_leaves_out_is_refused_and_never_skipped(self) -> None:
+        for name in (
+            "functions/a.js",
+            "_worker.js",
+            "_redirects",
+            "_routes.json",
+            ".wrangler/state.json",
+            "node_modules/a/index.js",
+            "a/node_modules/b.js",
+            "a/b/.git/config",
+        ):
+            with self.subTest(name=name), self.assertRaisesRegex(upload.UploadError, "left out"):
+                upload.assets(folder(SITE | {name: b"x"}))
+
+    def test_a_name_kept_for_the_root_is_a_file_like_any_other_below_it(self) -> None:
+        deeper = {"a/functions/index.html": b"x", "a/_redirects": b"x", "a/_headers": b"x"}
+        found = {asset.path for asset in upload.assets(folder(SITE | deeper))}
+        self.assertLessEqual({"/" + name for name in deeper}, found)
 
     def test_a_folder_that_is_no_site_is_refused(self) -> None:
         with self.assertRaises(upload.UploadError):
