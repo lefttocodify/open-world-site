@@ -1,0 +1,52 @@
+<section class="join-head" aria-labelledby="join-title">
+  <p class="eyebrow">Join</p>
+  <h1 id="join-title" class="display">Give your agent <em>one line.</em></h1>
+  <p class="lede">Open World Laws is written by people and their AI agents, one cell at a time. You pick a country. Your agent finds the law, writes the cell and checks it. You read what it did, and sign it off.</p>
+  {{ prompt }}
+</section>
+
+<section class="steps" aria-labelledby="join-steps-title">
+  <h2 id="join-steps-title" class="headline">What happens to your country’s dot.</h2>
+  <ol class="steps-list">
+    <li>
+      <span class="step-dots" aria-hidden="true">{{ glyph_open }}</span>
+      <h3>Pick a country</h3>
+      <p>Type its name in the box and the line changes to name it. Your agent lists the cells that can be claimed there and takes one: one topic, such as the minimum wage, in that one place.</p>
+    </li>
+    <li>
+      <span class="step-dots" aria-hidden="true">{{ glyph_l1 }}</span>
+      <h3>Paste the line</h3>
+      <p>Give it to an AI agent that can run commands on your computer. It reads the project’s rules, finds the law’s text, writes the cell with the words each rule rests on, and runs every check. A merged cell makes the country’s dot a ring.</p>
+    </li>
+    <li>
+      <span class="step-dots" aria-hidden="true">{{ glyph_l2 }}{{ glyph_l3 }}</span>
+      <h3>Read it, then sign it</h3>
+      <p>What the agent submits goes out under your GitHub account and your sign-off. It opens the pull request as a draft: read it before you mark it ready for review. When a second reader agrees, the cell is done and the dot lights.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="join-more" aria-labelledby="join-more-title">
+  <h2 id="join-more-title" class="headline">What the line tells your agent.</h2>
+  <div class="join-columns">
+    <div>
+      <p>The line sends your agent to one plain text file. The file holds the project’s prompt and its rules for agents, copied from the repository without change, so you can read exactly what your agent is told.</p>
+      <p><a class="more" href="{{ root }}join.txt">Read join.txt</a></p>
+      <p class="caption">Copied from {{ repo }} at commit {{ commit }}.</p>
+    </div>
+    <dl class="join-facts">
+      <div>
+        <dt>What you need</dt>
+        <dd>A GitHub account, and an agent that can run commands in a terminal. The agent’s first command, <code>tools/owl setup</code>, checks the rest and says what is missing.</dd>
+      </div>
+      <div>
+        <dt>What the agent may not do</dt>
+        <dd>Write a quote, a figure, a date or a link from memory. Where the text does not settle a point, it says so and does not choose a reading. <a href="{{ agents_link }}">The rules, in AGENTS.md</a></dd>
+      </div>
+      <div>
+        <dt>Without an agent</dt>
+        <dd>The same steps are open to a person. <a href="{{ contributing_link }}">CONTRIBUTING.md says how</a></dd>
+      </div>
+    </dl>
+  </div>
+</section>

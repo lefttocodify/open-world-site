@@ -27,16 +27,23 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | The dots | `sitelib/dots.py`, `sitelib/tilemap.py`, `sitelib/landmap.py` | The glyph of each state, the lit colour, the map of tiles and the land behind it |
 | The page shell | `sitelib/shell.py`, `site/templates/page.html` | The head, the menu, the footer with the notice |
 | The pages | `sitelib/pages/` | One module for each kind of page |
+| The file an agent reads | `sitelib/join.py`, `refresh_join.py`, `site/join/` | Writes `/join.txt` from copies of the laws repository's prompt and AGENTS.md |
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
 | Deploying | `sitelib/upload.py`, `sitelib/blake3.py`, `deploy_site.py` | Uploads a built folder to Cloudflare Pages and reads it back |
 
-The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages. The scripts in `site/assets/js/` are plain modules, served as they are. No library is used, and nothing is fetched from another site when a page loads.
+The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages, `home.css`, `pages.css` and `more.css`. The scripts in `site/assets/js/` are plain modules, served as they are. No library is used, and nothing is fetched from another site when a page loads.
 
 Every page is whole without its scripts: the counts, the map, the tables and the quotes are in the HTML. The scripts add motion, the copy button, the search for a place, and the sorting and linking on Compare.
 
 A link whose target comes from a data file, such as a source's official page, is written as a link only where the target begins with `https://` or `http://`. Any other target is shown as text. A link in an author's notes follows the same rule.
 
 A site built from made-up data says so on every screen: a banner stays at the top of the window as the page scrolls, and each page's title begins with "Made-up data". The build decides this from the `fixture` field of the data, and a real export has no such field.
+
+## Join, and the file an agent reads
+
+The line a person copies is `Read https://lefttocodify.com/join.txt and follow it`, with a jurisdiction when one is picked. What `/join.txt` says must be what the laws repository says, so the site does not write it. `site/join/` holds copies of that repository's `README.md` and `AGENTS.md` at a commit that `source.json` records with their SHA-256, and `sitelib/join.py` writes the file from them: a few lines that say what the file is, then the prompt from the README, then AGENTS.md, both without change.
+
+Two checks keep it from drifting. The build refuses copies that are not the files the record names. And the workflow `Drift` compares the copies with the laws repository's `main` on each pull request and each day, and fails when they differ. To bring them back in step, run `python3 tools/site/refresh_join.py --laws CHECKOUT --commit SHA` against a checkout, read what changed, and send the new copies as a pull request.
 
 ## The map of tiles
 

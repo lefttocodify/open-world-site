@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from sitelib import dots, values
 from sitelib.export import Export
+from sitelib.join import Source
 from sitelib.markup import Markup, fill, h
 from sitelib.tilemap import Tiles
 
@@ -39,7 +40,9 @@ class Site:
     """A short hash of the styles and scripts, so that a new build is fetched again."""
     base_url: str
     """Where the site is served, without a slash at the end: for links that must be whole."""
-    sections: frozenset[str] = frozenset({"", "compare/"})
+    join: Source
+    """The laws repository's prompt and AGENTS.md, which `/join.txt` is written from."""
+    sections: frozenset[str] = frozenset({"", "compare/", "join/"})
     """The menu items that have a page. The others are shown, and are not links yet."""
 
     def template(self, name: str) -> str:

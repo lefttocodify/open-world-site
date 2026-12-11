@@ -1,0 +1,44 @@
+# Drift: is /join.txt still what the laws repository says?
+#
+# The site serves /join.txt, which is the prompt from the README of
+# lefttocodify/open-world-laws and its AGENTS.md, copied at a commit that
+# site/join/source.json records. The job join compares the copies with that
+# repository's main branch, and fails when they differ: then run
+# tools/site/refresh_join.py, read what changed, and send the new copies as a
+# pull request. It runs on each pull request and each day, since the other
+# repository changes without this one changing. It holds no secret.
+name: Drift
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  join:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out the laws repository's main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lefttocodify/open-world-laws
+          ref: main
+          path: laws
+          persist-credentials: false
+      - name: Compare the copies with it
+        run: python3 tools/site/refresh_join.py --laws laws --check

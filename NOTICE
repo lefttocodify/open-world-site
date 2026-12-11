@@ -78,6 +78,11 @@ tools/site/sitelib/jsonschema.py. Copies of files of
 lefttocodify/open-world-laws, under Apache-2.0, at the commit that
 tools/site/schemas/README.md names.
 
+The prompt and the rules for agents, in site/join/. Copies of README.md
+and AGENTS.md of lefttocodify/open-world-laws, under CC BY 4.0, at the
+commit that site/join/source.json names. The site serves them, without
+change, in /join.txt.
+
 Test data, in tools/site/fixtures/real-export.tar.gz. Data files that
 the export of lefttocodify/open-world-laws wrote, under CC BY 4.0, at
 the commit that tools/site/fixtures/README.md names. Every law in it

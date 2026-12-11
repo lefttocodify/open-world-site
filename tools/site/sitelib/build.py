@@ -14,10 +14,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sitelib import export as exports
+from sitelib import join as joins
 from sitelib import landmap, shell, tilemap
-from sitelib.pages import cell, compare, home, jurisdiction
+from sitelib.pages import cell, compare, home, join, jurisdiction
 
-STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css")
+STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css", "more.css")
 """The style sheets, in the order they are joined into one file."""
 VERSION_LENGTH = 10
 
@@ -60,6 +61,7 @@ def pages(site: shell.Site) -> Iterator[shell.Page]:
     yield from jurisdiction.pages(site)
     yield from compare.pages(site)
     yield from cell.pages(site)
+    yield join.page(site)
 
 
 def copy_tree(source: Path, into: Path) -> int:
@@ -95,14 +97,16 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
             templates=read_templates(source / "templates"),
             version=version_of(source),
             base_url=base_url.rstrip("/"),
+            join=joins.read(source / "join"),
         )
+        join_text = joins.text(site.join)
         written = 0
         for page in pages(site):
             target = out / page.path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(shell.render(site, page), encoding="utf-8")
             written += 1
-    except (exports.ExportError, tilemap.TileError, landmap.LandError) as error:
+    except (exports.ExportError, tilemap.TileError, landmap.LandError, joins.JoinError) as error:
         raise BuildError(str(error)) from error
     files = copy_tree(source / "static", out)
     files += copy_tree(source / "fonts", out / "fonts")
@@ -111,5 +115,6 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
         joined_styles(source / "assets" / "css"), encoding="utf-8"
     )
     (out / "assets" / "land.svg").write_text(landmap.drawing(land), encoding="utf-8")
-    files += 2 + copy_tree(data, out / "data")
+    (out / "join.txt").write_text(join_text, encoding="utf-8")
+    files += 3 + copy_tree(data, out / "data")
     return Built(written, written + files)
