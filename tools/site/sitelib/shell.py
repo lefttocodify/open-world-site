@@ -42,7 +42,7 @@ class Site:
     """Where the site is served, without a slash at the end: for links that must be whole."""
     join: Source
     """The laws repository's prompt and AGENTS.md, which `/join.txt` is written from."""
-    sections: frozenset[str] = frozenset({"", "compare/", "join/"})
+    sections: frozenset[str] = frozenset({"", "compare/", "join/", "about/"})
     """The menu items that have a page. The others are shown, and are not links yet."""
 
     def template(self, name: str) -> str:
