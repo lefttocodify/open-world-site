@@ -99,3 +99,14 @@ repos:
         language: python
         stages: [commit-msg]
   # END style kit 2
+
+  # The site's own hook. Biome formats and lints the site's CSS and JavaScript:
+  # one tool for both languages, at one pinned version, with nothing to
+  # configure but biome.json.
+  - repo: https://github.com/biomejs/pre-commit
+    rev: 53e7cebd064fffb1ad6fe11d5309e5348017ae32  # frozen: v2.6.9
+    hooks:
+      - id: biome-check
+        additional_dependencies: ["@biomejs/biome@2.6.9"]
+        args: [--error-on-warnings]
+        files: ^(site/assets/|biome\.json$)
