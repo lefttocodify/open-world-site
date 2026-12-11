@@ -62,6 +62,17 @@ class Broken(unittest.TestCase):
         self.assertEqual(problems(body, big_js="x" * 500), [])
         self.assertIn("weighs", problems(body, budget=400, big_js="x" * 500)[0])
 
+    def test_a_cell_s_page_has_a_budget_of_its_own(self) -> None:
+        heavy = PAGE.format("x" * 500)
+        self.assertEqual(problems("", budget=400, cells__ZZ__topic__index_html=heavy), [])
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "cells" / "ZZ" / "topic" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text(heavy, encoding="utf-8")
+            (found,) = audit.check(Path(folder), cell_budget=400)
+        self.assertIn("cells/ZZ/topic/index.html: the page weighs", found)
+        self.assertIn("over the 400 allowed", found)
+
     def test_a_folder_with_no_page(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             self.assertIn("holds no page", audit.check(Path(folder))[0])

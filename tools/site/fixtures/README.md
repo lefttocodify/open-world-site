@@ -4,16 +4,18 @@ Nothing in this folder is published by any job.
 
 ## `real-export.tar.gz`
 
-An export folder as the real export of [lefttocodify/open-world-laws](https://github.com/lefttocodify/open-world-laws) wrote it: `board.json`, 49 cell files and 43 matrix files, under the contracts `board/1`, `cell/1` and `matrix/1`. It is packed because the board alone is several megabytes of JSON.
+An export folder as the real export of [lefttocodify/open-world-laws](https://github.com/lefttocodify/open-world-laws) wrote it: `board.json`, 90 cell files and 43 matrix files, under the contracts `board/1`, `cell/1` and `matrix/1`. It is packed because the board alone is several megabytes of JSON.
 
-- Written at the commit `42074c72a8499f304048dc767fcc85ee21383d1c` of that repository, with the text mirror pinned at `f0969ee5be892783924d99e083a30c14e62a50da` and no ledger.
-- Written by `python tools/ci/jobs.py data --out OUT --inputs IN --cache CACHE` in that repository, and packed by `python tools/site/fixtures/pack.py pack OUT` in this one. Packing the same folder again gives the same bytes.
-- 47 of its cells are cells of Zedland or of Harbour City, which are invented. The other two are Spain's, the first of a real jurisdiction: `ES:gov.head-of-state.selection` and `ES:gov.head-of-state.term-limit`. They are merged with no level, since the laws repository keeps no ledger yet, so no topic of Spain's is done and the site draws Spain as a ring.
-- The sources of Spain's two cells are articles of its Constitution, which have no heading, so each has a `title` of `null`.
+- Written at the commit `ee6b4be8408a86db3b4b8f7942860db4e59b6e5e` of that repository, with the text mirror pinned at `9d06deb7375a6e58c9bcb6254e120c0c943ca3bc` and no ledger.
+- Written by that repository's own `data` job, which runs `python tools/ci/jobs.py data` after each merge to its `main`, and kept as the artifact `data` of [the run of its Publish workflow at that commit](https://github.com/lefttocodify/open-world-laws/actions/runs/48893669085). Packed by `python tools/site/fixtures/pack.py pack OUT` in this repository. Packing the same folder again gives the same bytes.
+- 47 of its cells are cells of Zedland or of Harbour City, which are invented. The other 43 are Spain's, the first of a real jurisdiction: one for each topic of the launch. They are merged with no level, since the laws repository keeps no ledger yet, so no topic of Spain's is done and the site draws Spain as a ring.
+- 28 of Spain's cells list a review, and each of those reviews is a dual-model reading: 27 cells list one and `ES:gov.legislature.dissolution` lists two. Zedland's minimum wage lists a cross-read. No other cell lists a review.
+- No source in it is held as first published, since the mirror at that pin marks none. The tests give a source that key themselves.
+- Many of Spain's sources have a `title` of `null`. Every source of `ES:gov.head-of-state.selection` and of `ES:gov.head-of-state.term-limit` is an article of the Constitution, which has no heading.
 
 To read it, unpack it: `python tools/site/fixtures/pack.py unpack FOLDER`.
 
-Replace it when a contract changes or when the export gains something the site should show: run the export at a newer commit, pack it, and change the two commits above. A test fails while they differ from what the files themselves say.
+Replace it when a contract changes or when the export gains something the site should show: take the export of a newer commit, pack it, and change the two commits and the run above. A test fails while they differ from what the files themselves say.
 
 ## `demo.py`
 

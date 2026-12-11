@@ -912,6 +912,10 @@
           "description": "Whether the cell answers every question with a gap. A placeholder is also partial.",
           "type": "boolean"
         },
+        "settles": {
+          "description": "Whether the cell settles some answer: some branch of some version of its rule, read for the standard facts as human_points reads it, gives determined, not-applicable, no-rule or delegated, and not a determined value whose every part is undetermined. The trusted stage records it with each revision in the ledger. A placeholder never settles one.",
+          "type": "boolean"
+        },
         "revision": {
           "description": "The revision of the cell that the level belongs to, or null while the ledger holds no entry for the cell.",
           "anyOf": [

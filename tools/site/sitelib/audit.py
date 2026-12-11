@@ -16,6 +16,16 @@ from pathlib import Path
 
 PAGE_BUDGET = 300_000
 """The most bytes a page may weigh: its HTML with the styles, scripts and fonts it names."""
+CELL_BUDGET = 900_000
+"""The most bytes a cell's page may weigh, counted in the same way.
+
+A cell's page is as long as its law. It shows every dated version of the rule
+beside its quotes, every case and every text the cell cites, and none of that is
+the site's to shorten. The heaviest of Spain's 43 weighs 453 kB, and this is
+twice that. Every other page is the site's own design, and keeps the budget above.
+"""
+CELLS = "cells/"
+"""Where the pages of cells are, in a built site."""
 
 VOID = frozenset(
     {
@@ -158,8 +168,11 @@ def resolve(site: Path, page: Path, link: str) -> tuple[Path | None, str]:
     return target, parts.fragment
 
 
-def check(site: Path, budget: int = PAGE_BUDGET) -> list[str]:
-    """Return every problem of a built site, each as one line that names its page."""
+def check(site: Path, budget: int = PAGE_BUDGET, cell_budget: int = CELL_BUDGET) -> list[str]:
+    """Return every problem of a built site, each as one line that names its page.
+
+    A page may weigh `budget` bytes, and a cell's page `cell_budget`.
+    """
     pages = {path: read(path) for path in sorted(site.rglob("*.html"))}
     problems = []
     if not pages:
@@ -183,6 +196,7 @@ def check(site: Path, budget: int = PAGE_BUDGET) -> list[str]:
             target, _ = resolve(site, page, link)
             if target is not None and target.is_file():
                 weight += target.stat().st_size
-        if weight > budget:
-            problems.append(f"{name}: the page weighs {weight} bytes, over the {budget} allowed")
+        allowed = cell_budget if name.startswith(CELLS) else budget
+        if weight > allowed:
+            problems.append(f"{name}: the page weighs {weight} bytes, over the {allowed} allowed")
     return problems
