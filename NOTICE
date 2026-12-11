@@ -23,3 +23,49 @@ publisher's terms.
 Third-party files that this repository holds, such as fonts and
 browser libraries, are listed below, each with its source and its
 licence.
+
+Fonts, in site/fonts/. Each is served from the site itself, and each is
+under the SIL Open Font License, Version 1.1, whose text is beside the
+files. The files are the Latin and Latin Extended subsets as the
+Fontsource project packages them, unchanged.
+
+  Instrument Serif
+    Copyright 2022 The Instrument Serif Project Authors
+    https://github.com/Instrument/instrument-serif
+    From the package @fontsource/instrument-serif, version 5.3.1.
+    Licence: site/fonts/instrument-serif-LICENSE.txt
+
+  Instrument Sans
+    Copyright 2022 The Instrument Sans Project Authors
+    https://github.com/Instrument/instrument-sans
+    From the package @fontsource-variable/instrument-sans, version 5.3.1.
+    Licence: site/fonts/instrument-sans-LICENSE.txt
+
+  JetBrains Mono
+    Copyright 2020 The JetBrains Mono Project Authors
+    https://github.com/JetBrains/JetBrainsMono
+    From the package @fontsource-variable/jetbrains-mono, version 5.3.1.
+    Licence: site/fonts/jetbrains-mono-LICENSE.txt
+
+The logo, the icons and the link preview, in site/static/. They are
+copies of the files in brand/ of lefttocodify/open-world-laws. They are
+the project's own, and are under neither licence: see TRADEMARKS.md.
+
+Coordinates, in site/map/coordinates.json. One point for each
+jurisdiction, from Wikidata's property "coordinate location" (P625),
+read on 2026-12-10. Wikidata's structured data is dedicated to the
+public domain under CC0 1.0. The tile map in site/map/tiles.json is
+computed from these points by tools/site/make_tiles.py and is this
+project's own work.
+
+Contracts and their validator, in tools/site/schemas/ and
+tools/site/sitelib/jsonschema.py. Copies of files of
+lefttocodify/open-world-laws, under Apache-2.0, at the commit that
+tools/site/schemas/README.md names.
+
+Test data, in tools/site/fixtures/real-export.tar.gz. Data files that
+the export of lefttocodify/open-world-laws wrote, under CC BY 4.0, at
+the commit that tools/site/fixtures/README.md names. Every law in it
+is invented.
+
+No browser library is used: the site's scripts are this project's own.
