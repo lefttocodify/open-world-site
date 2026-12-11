@@ -124,6 +124,8 @@ def feed(site: Site, root: str) -> Markup:
 
     A cell can be merged before the ledger holds an entry for it, so the page tells
     a board with no cell of a real place from one whose cells have no record yet.
+    An entry that was withdrawn, after a maintainer reverted its merge, no longer
+    stands and is not listed: the cell's own page shows it, marked as withdrawn.
     """
     real = [cell for cell in site.export.cells.values() if not cell["invented"]]
     if not real:
@@ -137,7 +139,8 @@ def feed(site: Site, root: str) -> Markup:
     for cell in real:
         place = site.export.jurisdiction(cell["jurisdiction"])
         for entry in cell["contributors"]:
-            events.append((str(entry["date"]), str(cell["cell"]), entry, cell, place))
+            if entry["withdrawn"] is None:
+                events.append((str(entry["date"]), str(cell["cell"]), entry, cell, place))
     if not events:
         return empty(
             NO_RECORD,

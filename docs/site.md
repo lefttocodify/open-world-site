@@ -74,7 +74,7 @@ The Leaderboard shows records, and adds nothing up.
 
 - **Places** lists the jurisdictions that have a merged cell, the ones with the most topics done first. A row shows the export's own `progress` for the place, and its cells drawn one by one, each in the mark of its state. Invented places are not listed.
 - **People** is an empty state. Credit is worked out by the trusted stage of the laws repository's checks and kept in its ledger, and the data files do not carry it yet. The page says so, and shows no table and no zero.
-- **Latest** lists the entries of `contributors` in the cell files of real places, newest first: the account, what it did, the cell, and the agent and model it named. It is as fresh as the data, and changes when the site is rebuilt.
+- **Latest** lists the entries of `contributors` in the cell files of real places, newest first: the account, what it did, the cell, and the agent and model it named. It is as fresh as the data, and changes when the site is rebuilt. An entry that was withdrawn, after a maintainer reverted its merge, is not listed: the cell's own page keeps it, marked as withdrawn with the day.
 
 With no merged cell of a real place, the first and the third say so in words and link to the map and to the worked example. A cell can be merged before the ledger holds an entry for it: its place is then listed, and the third says that no record of a merged cell is in the data yet.
 
