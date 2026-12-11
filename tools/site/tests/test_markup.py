@@ -6,7 +6,7 @@ import unittest
 
 import support  # noqa: F401  (puts the site's modules on the path)
 from sitelib import markdown
-from sitelib.markup import Markup, TemplateError, escape, fill, h
+from sitelib.markup import Markup, TemplateError, escape, fill, h, web_link
 
 
 class Elements(unittest.TestCase):
@@ -23,6 +23,32 @@ class Elements(unittest.TestCase):
 
     def test_none_and_false_children_are_left_out(self) -> None:
         self.assertEqual(h("p", None, False, ["a", [None, "b"]]), "<p>ab</p>")
+
+
+class Links(unittest.TestCase):
+    def test_a_web_address_from_the_data_becomes_a_link(self) -> None:
+        self.assertEqual(
+            web_link("The page", "https://e.org/a?b=1&c=2", rel="noopener"),
+            '<a href="https://e.org/a?b=1&amp;c=2" rel="noopener">The page</a>',
+        )
+        self.assertIn('href="http://e.org"', web_link("The page", "http://e.org"))
+
+    def test_any_other_target_from_the_data_is_shown_as_text(self) -> None:
+        for target in (
+            "javascript:alert(1)",
+            "JAVASCRIPT:alert(1)",
+            " https://e.org",
+            "data:text/html,<script>",
+            "//e.org",
+            "file:///etc/passwd",
+            "",
+        ):
+            with self.subTest(target=target):
+                written = web_link("The page", target, cls="more")
+                self.assertNotIn("<a", written)
+                self.assertNotIn("href", written)
+                self.assertNotIn("<script>", written)
+                self.assertTrue(written.startswith("<span>The page: "))
 
 
 class Templates(unittest.TestCase):
