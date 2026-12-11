@@ -1,11 +1,15 @@
 """Build the Open World Laws website from a folder of exported data files.
 
-    python3 tools/site/build_site.py --data EXPORT --out OUT [--base-url URL]
+    python3 tools/site/build_site.py --data EXPORT --out OUT [--base-url URL] [--joining STATE]
 
 EXPORT is a folder that holds `board.json`, `cells/` and `matrix/`, as the export
 of lefttocodify/open-world-laws writes them. OUT is the folder to write the site
 into, absent or empty. The pages link to each other with relative links, so OUT
 can be served from any folder: `python3 -m http.server --directory OUT`.
+
+STATE says whether a visitor can join: `closed`, `invited` or `open`. Without it
+the site says that joining is closed, which is right while the project is in its
+pilot. A site built from made-up data shows the open state unless told otherwise.
 """
 
 from __future__ import annotations
@@ -17,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from sitelib import build
+from sitelib import build, join
 
 SOURCE = Path(__file__).resolve().parents[2] / "site"
 BASE_URL = "https://lefttocodify.com"
@@ -30,13 +34,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, help="the folder to write, empty")
     parser.add_argument("--base-url", default=BASE_URL, help="where the site is served")
     parser.add_argument("--source", type=Path, default=SOURCE, help="the site's own files")
+    parser.add_argument(
+        "--joining",
+        choices=join.JOINING,
+        help="whether a visitor can join: closed unless given, or open for made-up data",
+    )
     arguments = parser.parse_args(argv)
     try:
-        built = build.build(arguments.data, arguments.source, arguments.out, arguments.base_url)
+        built = build.build(
+            arguments.data, arguments.source, arguments.out, arguments.base_url, arguments.joining
+        )
     except build.BuildError as error:
         print(f"build_site.py: {error}", file=sys.stderr)
         return 1
-    print(f"{built.pages} pages, {built.files} files in all, written to {arguments.out}")
+    print(
+        f"{built.pages} pages, {built.files} files in all, written to {arguments.out}, "
+        f"with joining {built.joining}"
+    )
     return 0
 
 

@@ -40,6 +40,8 @@ class Built:
 
     pages: int
     files: int
+    joining: str
+    """The state of joining the site was built in."""
 
 
 def read_templates(folder: Path) -> dict[str, str]:
@@ -91,12 +93,31 @@ def copy_tree(source: Path, into: Path) -> int:
     return count
 
 
-def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
-    """Write the site built from the export in `data` and the files in `source` to `out`.
+def joining_for(export: exports.Export, joining: str | None) -> str:
+    """Return the state of joining a site is built in.
+
+    Unless one is given, joining is closed. A site built from made-up data is for
+    design work and reaches no visitor, so it shows the open state instead.
 
     Raises:
-        BuildError: `out` holds files already, or the export or the tile map cannot
-            be used.
+        BuildError: the state given is not one of the three.
+    """
+    if joining is None:
+        return joins.CLOSED if export.fixture is None else joins.OPEN
+    if joining not in joins.JOINING:
+        raise BuildError(f"joining is {joining!r}, and must be one of {', '.join(joins.JOINING)}")
+    return joining
+
+
+def build(data: Path, source: Path, out: Path, base_url: str, joining: str | None = None) -> Built:
+    """Write the site built from the export in `data` and the files in `source` to `out`.
+
+    `joining` is `closed`, `invited` or `open`: see `joining_for` for what a build
+    without it shows.
+
+    Raises:
+        BuildError: `out` holds files already, the export or the tile map cannot
+            be used, or `joining` is not one of the three states.
     """
     if out.exists() and any(out.iterdir()):
         raise BuildError(f"{out} is not empty")
@@ -114,8 +135,9 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
             fonts=version_of(source / "fonts"),
             base_url=base_url.rstrip("/"),
             join=joins.read(source / "join"),
+            joining=joining_for(export, joining),
         )
-        join_text = joins.text(site.join)
+        join_text = joins.text(site.join, site.joining)
         written = 0
         for page in pages(site):
             target = out / page.path
@@ -135,4 +157,4 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
     (out / "join.txt").write_text(join_text, encoding="utf-8")
     (out / headers.NAME).write_text(headers.text(), encoding="utf-8")
     files += 4 + copy_tree(data, out / "data")
-    return Built(written, written + files)
+    return Built(written, written + files, site.joining)

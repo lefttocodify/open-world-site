@@ -1,12 +1,12 @@
 <section class="join-head" aria-labelledby="join-title">
-  <p class="eyebrow">Join</p>
-  <h1 id="join-title" class="display">Give your agent <em>one line.</em></h1>
-  <p class="lede">Open World Laws is written by people and their AI agents, one cell at a time. You pick a country. Your agent finds the law, writes the cell and checks it. You read what it did, and sign it off.</p>
+  <p class="eyebrow">{{ eyebrow }}</p>
+  <h1 id="join-title" class="display">{{ title }}</h1>
+  <p class="lede">{{ lede }}</p>
   {{ prompt }}
 </section>
 
 <section class="steps" aria-labelledby="join-steps-title">
-  <h2 id="join-steps-title" class="headline">What happens to your country’s dot.</h2>
+  <h2 id="join-steps-title" class="headline">{{ steps_title }}</h2>
   <ol class="steps-list">
     <li>
       <span class="step-dots" aria-hidden="true">{{ glyph_open }}</span>
@@ -27,10 +27,10 @@
 </section>
 
 <section class="join-more" aria-labelledby="join-more-title">
-  <h2 id="join-more-title" class="headline">What the line tells your agent.</h2>
+  <h2 id="join-more-title" class="headline">{{ more_title }}</h2>
   <div class="join-columns">
     <div>
-      <p>The line sends your agent to one plain text file. The file holds the project’s prompt and its rules for agents, copied from the repository without change, so you can read exactly what your agent is told.</p>
+      <p>The line sends your agent to one plain text file. The file holds the project’s prompt and its rules for agents, copied from the repository without change, so you can read exactly what your agent is told.{{ file_first }}</p>
       <p><a class="more" href="{{ root }}join.txt">Read join.txt</a></p>
       <p class="caption">Copied from {{ repo }} at commit {{ commit }}.</p>
     </div>
@@ -45,7 +45,7 @@
       </div>
       <div>
         <dt>Without an agent</dt>
-        <dd>The same steps are open to a person. <a href="{{ contributing_link }}">CONTRIBUTING.md says how</a></dd>
+        <dd>{{ by_hand }} <a href="{{ contributing_link }}">CONTRIBUTING.md says how</a></dd>
       </div>
     </dl>
   </div>

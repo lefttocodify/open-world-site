@@ -6,7 +6,7 @@ from collections.abc import Iterator, Mapping
 from itertools import groupby
 from typing import Any
 
-from sitelib import dots, parts, values
+from sitelib import dots, join, parts, values
 from sitelib.markup import Markup, fill, h
 from sitelib.shell import Page, Site
 
@@ -86,6 +86,8 @@ def action(site: Site, cell: Mapping[str, Any], root: str) -> Markup | None:
     if claim is not None:
         login = claim["account"]["login"] or "an account"
         return h("p", f"Claimed by {login} since {values.date(claim['since'])}.", cls="card-note")
+    if site.joining == join.CLOSED:
+        return h("p", "Not written yet.", cls="card-note")
     return h(
         "button",
         "Copy the line for this cell",
@@ -198,7 +200,9 @@ def page(site: Site, entry: dict[str, Any]) -> Page:
             "ids": " · ".join(ids),
             "done": values.number(progress["count"]),
             "of": values.number(progress["of"]),
-            "prompt": parts.prompt(site.base_url, site.export, jurisdiction, picker=False),
+            "prompt": parts.prompt(
+                site.base_url, site.export, jurisdiction, picker=False, joining=site.joining
+            ),
             "world": world(entry["cells"], titles),
             "legend": legend({cell["state"] for cell in entry["cells"]}),
             "guide": guide(site, entry),

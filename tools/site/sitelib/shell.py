@@ -44,6 +44,8 @@ class Site:
     """Where the site is served, without a slash at the end: for links that must be whole."""
     join: Source
     """The laws repository's prompt and AGENTS.md, which `/join.txt` is written from."""
+    joining: str
+    """Whether a visitor can join: `closed`, `invited` or `open`, as `sitelib.join` names them."""
     sections: frozenset[str] = frozenset(target for _, target in MENU)
     """The menu items that have a page. Another would be shown, and would not be a link."""
 

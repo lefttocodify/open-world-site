@@ -62,7 +62,7 @@ class Prompt(unittest.TestCase):
 class Text(unittest.TestCase):
     def test_the_file_holds_the_prompt_and_the_rules_without_change(self) -> None:
         source = join.read(FOLDER)
-        text = join.text(source)
+        text = join.text(source, join.OPEN)
         self.assertIn(join.prompt(source.readme), text)
         self.assertTrue(text.endswith(source.agents))
         self.assertIn(source.commit, text)
@@ -76,10 +76,11 @@ class Text(unittest.TestCase):
         )
         self.assertLess(len(added), 1500)
 
-    def test_both_sites_serve_it_and_the_line_to_copy_names_it(self) -> None:
-        text = join.text(join.read(FOLDER))
-        for site in (support.real_site(), support.demo_site()):
-            self.assertEqual((site / "join.txt").read_text(encoding="utf-8"), text)
+    def test_both_sites_serve_it_and_the_line_names_it(self) -> None:
+        source = join.read(FOLDER)
+        for site, joining in ((support.real_site(), join.CLOSED), (support.demo_site(), join.OPEN)):
+            served = (site / "join.txt").read_text(encoding="utf-8")
+            self.assertEqual(served, join.text(source, joining))
             home = (site / "index.html").read_text(encoding="utf-8")
             self.assertIn(f"Read {support.BASE_URL}/join.txt and follow it.", home)
             page = (site / "join" / "index.html").read_text(encoding="utf-8")

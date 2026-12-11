@@ -68,6 +68,13 @@
   max-width: none;
 }
 
+/* While joining is closed, the words under the line belong to the first screen
+   too, so the map leaves them room. */
+
+.joining-closed .stage {
+  width: min(100%, max(20rem, (100svh - 23.5rem - var(--banner, 0rem)) * 1.9));
+}
+
 .steps .lede {
   margin-top: 1rem;
 }

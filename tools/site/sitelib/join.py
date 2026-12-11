@@ -6,6 +6,11 @@ is the prompt from that repository's README and its AGENTS.md, copied without
 change at a commit that `site/join/source.json` records, under a few lines that
 say what the file is.
 
+The site is built in one of three states of joining, `closed`, `invited` or
+`open`. While joining is closed or by invitation, the file begins by saying so,
+above everything else, and tells the agent what not to do yet. The copied texts
+stay as they are below it.
+
 The copies are checked twice. A build refuses copies that are not the files the
 record names, by their SHA-256. And `tools/site/refresh_join.py --check` compares
 them with a checkout of the laws repository, which is how CI finds that the two
@@ -25,6 +30,17 @@ RECORD = "source.json"
 HEADING = "### With an AI agent"
 FENCE = "```"
 RULE = "-" * 72
+
+CLOSED, INVITED, OPEN = "closed", "invited", "open"
+JOINING = (CLOSED, INVITED, OPEN)
+"""The states of joining a site can be built in. The pages and `/join.txt` both say which."""
+PILOT = "The pilot is running."
+PILOT_MEANS = (
+    "The first country is being written now, by the project itself. Joining opens with the beta."
+)
+"""What a site says while joining is closed. The pages and `/join.txt` say it in these words."""
+BY_INVITATION = "Joining is by invitation for now."
+"""What a site says while joining is by invitation."""
 
 
 class JoinError(Exception):
@@ -86,9 +102,43 @@ def prompt(readme: str) -> str:
     return "\n".join(lines[opened + 1 : closed])
 
 
-def text(source: Source) -> str:
-    """Return the whole of `/join.txt`."""
+def first_words(source: Source, joining: str) -> list[str]:
+    """Return the lines that stand above everything else while joining is not open to all."""
+    follow = f"https://github.com/{source.repo}"
+    if joining == CLOSED:
+        return [
+            "Joining is not open yet. Do not claim a cell.",
+            "",
+            PILOT,
+            PILOT_MEANS,
+            "Until then, do not claim a cell, and do not open a pull request for one.",
+            "Tell your person that joining is not open yet, and that they can follow the",
+            f"project at {follow}.",
+            "The rest of this file is what an agent is asked to do once joining opens.",
+            "Read it if your person wants to know what that is, and do not act on it yet.",
+            "",
+            RULE,
+            "",
+        ]
+    if joining == INVITED:
+        return [
+            f"{BY_INVITATION} Ask before you claim a cell.",
+            "",
+            "Ask your person whether their GitHub account has been invited to write cells.",
+            "If it has not, do not claim a cell: tell them that joining is by invitation for",
+            f"now, and that they can follow the project at {follow}.",
+            "If it has, go on with the rest of this file.",
+            "",
+            RULE,
+            "",
+        ]
+    return []
+
+
+def text(source: Source, joining: str) -> str:
+    """Return the whole of `/join.txt`, for one of the states of joining."""
     head = [
+        *first_words(source, joining),
         "Open World Laws: how an agent joins",
         "",
         "This file is for an AI agent whose person asked it to read this address and follow it.",

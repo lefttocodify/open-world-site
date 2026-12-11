@@ -40,6 +40,22 @@ A link whose target comes from a data file, such as a source's official page, is
 
 A site built from made-up data says so on every screen: a banner stays at the top of the window as the page scrolls, and each page's title begins with "Made-up data". The build decides this from the `fixture` field of the data, and a real export has no such field.
 
+## Whether joining is open
+
+A site is built in one of three states of joining, named to the build with `--joining`:
+
+| State | The line | The primary action | What `/join.txt` says first |
+| --- | --- | --- | --- |
+| `closed` | Shown, in a quieter ink, to be read | "Follow the pilot", a link to the laws repository | That joining is not open yet, not to claim a cell, and to tell the person so |
+| `invited` | Shown, and copied with one click | "Copy for your agent" | That joining is by invitation, and to ask the person whether they are invited before claiming |
+| `open` | Shown, and copied with one click | "Copy for your agent" | Nothing: the file begins with the copied texts |
+
+While joining is closed, the home page's headline says that the first country is being written now, and the words under the line say that the pilot is running and that joining opens with the beta. Join says what will happen, not what happens. A place's page offers no line to copy for a cell. The pages and the file say the same thing in the same words, which are in `sitelib/join.py`.
+
+Without `--joining`, a site is closed. That is the safe side: a visitor who copies the line while nothing answers a claim has been sent nowhere. A site built from made-up data is for design work and reaches no visitor, so without `--joining` it shows the open state.
+
+The deploy reads the state from the repository variable `SITE_JOINING`. It is a variable and not a secret: it is not private, and the job that builds holds no secret. While the variable is not set, the deploy builds the site closed. A value that is none of the three fails the build, and nothing is deployed.
+
 ## Join, and the file an agent reads
 
 The line a person copies is `Read https://lefttocodify.com/join.txt and follow it`, with a jurisdiction when one is picked. What `/join.txt` says must be what the laws repository says, so the site does not write it. `site/join/` holds copies of that repository's `README.md` and `AGENTS.md` at a commit that `source.json` records with their SHA-256, and `sitelib/join.py` writes the file from them: a few lines that say what the file is, then the prompt from the README, then AGENTS.md, both without change.
@@ -150,7 +166,7 @@ The build writes `_headers` at the root of the folder, which Cloudflare Pages re
 
 The workflow `.github/workflows/deploy.yml` runs on each push to `main`, and by hand. It has two jobs, and the split between them is the point:
 
-- `build` holds no secret. It builds the site from the real export kept in `tools/site/fixtures/`, runs `check_site.py` on it, and keeps the folder as an artifact. It never builds from made-up data.
+- `build` holds no secret. It builds the site from the real export kept in `tools/site/fixtures/`, in the state of joining that the repository variable `SITE_JOINING` names, runs `check_site.py` on it, and keeps the folder as an artifact. It never builds from made-up data.
 - `deploy` runs in the protected environment `deploy`, which only `main` can use and which holds the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It builds nothing and installs nothing. It fetches the folder that `build` made and runs `tools/site/deploy_site.py`, which is Python's standard library only, so no other code runs beside the token.
 
 While the repository variable `SITE_DEPLOY` is not `on`, the `deploy` job is a dry run: it says how many files and bytes it would send, reads no secret and opens no connection. To switch the deploy on, put the two secrets in the environment and set `SITE_DEPLOY` to `on`. The Pages project is `open-world-laws`, named once at the top of the workflow.

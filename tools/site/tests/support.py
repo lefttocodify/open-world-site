@@ -55,6 +55,14 @@ def real_site() -> Path:
 
 
 @functools.cache
+def real_site_with(joining: str) -> Path:
+    """Return the site built from the real export in a state of joining that is named."""
+    out = scratch() / f"real-site-{joining}"
+    build.build(real_export(), SOURCE, out, BASE_URL, joining)
+    return out
+
+
+@functools.cache
 def demo_site() -> Path:
     out = scratch() / "demo-site"
     build.build(demo_export(), SOURCE, out, BASE_URL)
@@ -71,6 +79,7 @@ def site(made_up: bool) -> Site:
         fonts="test",
         base_url=BASE_URL,
         join=join.read(SOURCE / "join"),
+        joining=join.OPEN if made_up else join.CLOSED,
     )
 
 

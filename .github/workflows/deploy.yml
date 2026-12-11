@@ -2,7 +2,10 @@
 #
 # - build holds no secret. It builds the site with Python's standard library,
 #   from the real export kept in tools/site/fixtures/, checks the folder, and
-#   keeps it for the next job. It never builds from made-up data.
+#   keeps it for the next job. It never builds from made-up data. The repository
+#   variable SITE_JOINING says whether a visitor can join: "closed", "invited"
+#   or "open". While it is not set the site is built closed, and a value that is
+#   none of the three fails the build.
 # - deploy runs in the protected environment "deploy", which only main can use
 #   and which holds the two secrets. It builds nothing and installs nothing: it
 #   fetches the folder that build made and runs tools/site/deploy_site.py, which
@@ -40,9 +43,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the site from the real export, and check it
+        env:
+          JOINING: ${{ vars.SITE_JOINING || 'closed' }}
         run: |
           python3 tools/site/fixtures/pack.py unpack "$RUNNER_TEMP/export"
-          python3 tools/site/build_site.py --data "$RUNNER_TEMP/export" --out "$RUNNER_TEMP/site"
+          python3 tools/site/build_site.py --data "$RUNNER_TEMP/export" --out "$RUNNER_TEMP/site" --joining "$JOINING"
           python3 tools/site/check_site.py "$RUNNER_TEMP/site"
           python3 tools/site/deploy_site.py --site "$RUNNER_TEMP/site" --project "$PAGES_PROJECT" --dry-run
           tar -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/site.tar" .
