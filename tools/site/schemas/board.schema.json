@@ -353,6 +353,11 @@
           "$ref": "#/$defs/count_of",
           "description": "Its cells that are done, of its cells whose scope is known. This is what its tile and progress ring show."
         },
+        "merged_cells": {
+          "description": "How many of its cells are merged, at any level or with none recorded yet, counted over the same cells as progress: its cells whose scope is known. Beside progress, it tells a jurisdiction with merged cells but none done from one with nothing merged. Absent from a board written before it was added.",
+          "type": "integer",
+          "minimum": 0
+        },
         "cells": {
           "description": "One per topic, sorted by topic id; empty for a jurisdiction without law of its own.",
           "type": "array",
@@ -805,6 +810,11 @@
           "$ref": "#/$defs/level_counts",
           "description": "Merged cells, by level."
         },
+        "merged_cells": {
+          "description": "Merged cells, at any level or with none recorded yet: the four counts of levels added up. Absent from a board written before it was added.",
+          "type": "integer",
+          "minimum": 0
+        },
         "partial": {
           "description": "Merged cells that are partial.",
           "type": "integer",
@@ -855,6 +865,11 @@
             },
             "started": {
               "description": "Of those, how many have at least one cell done.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "with_merged_cells": {
+              "description": "Of those, how many have at least one cell merged, at any level or with none recorded yet; every one that is started is among them. Absent from a board written before it was added.",
               "type": "integer",
               "minimum": 0
             },
