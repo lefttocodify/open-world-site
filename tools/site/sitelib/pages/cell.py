@@ -253,7 +253,13 @@ def quotes_of(cell: Mapping[str, Any]) -> dict[str, list[str]]:
 
 
 def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
-    """Return one cited snapshot: what it is, where it came from, and its text with the quotes."""
+    """Return one cited snapshot: what it is, where it came from, and its text with the quotes.
+
+    A provision may have no title, as an article of a constitution has none. It is
+    then headed by its id, which is not said a second time under the heading.
+    """
+    provision = h("span", str(item["provision"]), cls="provision")
+    titled = item["title"] is not None
     facts = [
         values.label(item["rank"]),
         values.label(item["status"]),
@@ -272,11 +278,11 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
         )
     return h(
         "li",
-        h("h3", str(item["title"])),
+        h("h3", str(item["title"]) if titled else provision),
         h(
             "p",
-            h("span", str(item["provision"]), cls="provision"),
-            f" · in force from {values.date(item['version'])} · {item['language']} · ",
+            [provision, " · "] if titled else None,
+            f"In force from {values.date(item['version'])} · {item['language']} · ",
             str(item["publisher"]),
             cls="source-where",
         ),

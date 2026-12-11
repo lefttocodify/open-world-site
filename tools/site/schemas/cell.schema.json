@@ -1214,9 +1214,16 @@
           ]
         },
         "title": {
-          "description": "The provision's title, as the publisher gives it.",
-          "type": "string",
-          "minLength": 1
+          "description": "The provision's title, as the publisher gives it; null where the publisher gives none.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
         },
         "publisher": {
           "description": "The publisher's name.",
