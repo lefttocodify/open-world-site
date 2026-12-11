@@ -1,0 +1,1585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lefttocodify.com/schemas/cell/1.schema.json",
+  "title": "cell/1",
+  "description": "One merged cell, for its page: the rule beside the quotes it rests on, the answer to the standard question, the cases, the human points, the sources, the level, the revisions and the contributors. The export generates it from the main repository, the ledger and the pinned text mirror.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "generated_at",
+    "built_from",
+    "notice",
+    "licence",
+    "cell",
+    "jurisdiction",
+    "invented",
+    "topic",
+    "topic_version",
+    "topic_status",
+    "title",
+    "question",
+    "folder",
+    "covers",
+    "languages",
+    "needs",
+    "scope_known",
+    "in_total",
+    "trust",
+    "answer_type",
+    "local_type",
+    "answer",
+    "rule",
+    "human_points",
+    "cases",
+    "sources",
+    "notes",
+    "contributors",
+    "revisions",
+    "currencies"
+  ],
+  "properties": {
+    "schema": {
+      "description": "The contract and its version: always cell/1.",
+      "const": "cell/1"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/time",
+      "description": "When the export wrote the file."
+    },
+    "built_from": {
+      "$ref": "#/$defs/built_from",
+      "description": "What the file was generated from."
+    },
+    "notice": {
+      "description": "The notice that every data file carries.",
+      "const": "Not legal advice and not an official statement of any law. This project encodes what written texts say. It says nothing about how courts or officials apply them."
+    },
+    "licence": {
+      "$ref": "#/$defs/licence",
+      "description": "The terms of the file."
+    },
+    "fixture": {
+      "description": "Only in a made-up file, such as an example in this repository: says what is made up. The export never writes it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "cell": {
+      "$ref": "#/$defs/cell_id",
+      "description": "The cell id."
+    },
+    "jurisdiction": {
+      "$ref": "#/$defs/jurisdiction_id",
+      "description": "The jurisdiction."
+    },
+    "invented": {
+      "description": "Whether the jurisdiction and its law are invented, as ZZ is.",
+      "type": "boolean"
+    },
+    "topic": {
+      "$ref": "#/$defs/topic_id",
+      "description": "The topic."
+    },
+    "topic_version": {
+      "description": "The version of the topic's definition.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "topic_status": {
+      "$ref": "#/$defs/topic_status",
+      "description": "Whether the topic's definition may still change."
+    },
+    "title": {
+      "description": "The topic's name, for display.",
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "description": "The topic's standard question, in words, from its definition.",
+      "type": "string",
+      "minLength": 1
+    },
+    "folder": {
+      "description": "The cell's folder in the main repository.",
+      "type": "string",
+      "pattern": "^OWL/World/[A-Za-z0-9/]+/Cells/[A-Za-z0-9]+$"
+    },
+    "covers": {
+      "$ref": "#/$defs/in_force",
+      "description": "The dates the encoding speaks for. Outside them every answer is a gap."
+    },
+    "languages": {
+      "description": "The languages of the texts the cell cites, as BCP 47 tags.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "needs": {
+      "description": "The cells whose answers this cell takes as facts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cell_id"
+      },
+      "uniqueItems": true
+    },
+    "scope_known": {
+      "description": "Whether the cell is known to be in scope, as on the board.",
+      "type": "boolean"
+    },
+    "in_total": {
+      "description": "Whether the cell is in the total, as on the board.",
+      "type": "boolean"
+    },
+    "trust": {
+      "$ref": "#/$defs/trust",
+      "description": "The cell's level, flags and marks."
+    },
+    "answer_type": {
+      "$ref": "#/$defs/shape",
+      "description": "The shape of the topic's answer."
+    },
+    "local_type": {
+      "$ref": "#/$defs/shape",
+      "description": "The shape of the cell's Local type: what its rule turns on beyond the standard question."
+    },
+    "answer": {
+      "$ref": "#/$defs/answer",
+      "description": "The answer to the standard question on the day the file was generated."
+    },
+    "rule": {
+      "description": "The rule's dated versions, oldest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule_version"
+      },
+      "minItems": 1
+    },
+    "human_points": {
+      "description": "Every point the encoding leaves to a person.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/human_point"
+      }
+    },
+    "cases": {
+      "description": "The worked examples.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      },
+      "minItems": 1
+    },
+    "sources": {
+      "description": "Every snapshot the cell cites; empty when it cites none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "notes": {
+      "description": "NOTES.md, the author's reading notes, as Markdown; null if the file is empty. The site shows them as the author's.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "contributors": {
+      "description": "Every ledger entry for the cell; empty while the ledger holds no entry for it.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contributor"
+      }
+    },
+    "revisions": {
+      "description": "Every revision, oldest first; empty while the ledger holds no entry for the cell.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/revision"
+      }
+    },
+    "currencies": {
+      "description": "How to show each currency that a value in this file uses.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/currency"
+      }
+    }
+  },
+  "$defs": {
+    "account": {
+      "description": "A GitHub account. The numeric id identifies it, because a login can be renamed and reused; the login is for display.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account_id", "login"],
+      "properties": {
+        "account_id": {
+          "description": "GitHub's permanent numeric id for the account.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "login": {
+          "description": "The account's login when the file was generated, or null where its owner asked for it to be removed.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"
+            }
+          ]
+        }
+      }
+    },
+    "actor": {
+      "description": "Core's Actor, written as the general rule writes an inductive type with fields: case names the constructor in kebab-case, and a body the list does not name carries the name the text gives it.",
+      "oneOf": [
+        {
+          "description": "An actor that Core's list names.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case"],
+          "properties": {
+            "case": {
+              "description": "The actor.",
+              "enum": [
+                "head-of-state",
+                "head-of-government",
+                "cabinet",
+                "minister",
+                "lower-chamber",
+                "upper-chamber",
+                "legislature",
+                "regions",
+                "electoral-college",
+                "apex-court",
+                "courts",
+                "judicial-council",
+                "chief-prosecutor",
+                "ombudsman",
+                "audit-body",
+                "election-body",
+                "electorate",
+                "parties",
+                "person"
+              ]
+            }
+          }
+        },
+        {
+          "description": "A body the list does not name: independent-body for one independent of the others, such as a judicial appointments commission, and other for any other.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "name"],
+          "properties": {
+            "case": {
+              "description": "Which kind of body.",
+              "enum": ["independent-body", "other"]
+            },
+            "name": {
+              "description": "The body, as the text names it.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "answer": {
+      "description": "The cell's answer to the topic's standard question, on one date. It was computed by running the compiled encoding: evaluated, not proved.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "as_of",
+        "standard_facts",
+        "local",
+        "branch",
+        "outcome"
+      ],
+      "properties": {
+        "method": {
+          "description": "How the answer was obtained: evaluated.",
+          "const": "evaluated"
+        },
+        "as_of": {
+          "$ref": "#/$defs/date",
+          "description": "The date the question was asked for."
+        },
+        "standard_facts": {
+          "$ref": "#/$defs/value",
+          "description": "The topic's standard facts: the inputs of its standard question."
+        },
+        "local": {
+          "$ref": "#/$defs/value",
+          "description": "The standard facts put in this jurisdiction's own terms: a value of local_type."
+        },
+        "branch": {
+          "description": "The branch that fired: a branch name, outside-coverage or conflict.",
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "$ref": "#/$defs/outcome",
+          "description": "The answer. Its determined value has the shape answer_type."
+        }
+      }
+    },
+    "blocker": {
+      "description": "What stands between a question and its answer: Core's Blocker. case says which kind.",
+      "oneOf": [
+        {
+          "description": "The text leaves the point to a person's judgment.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "cite", "standard", "note"],
+          "properties": {
+            "case": {
+              "description": "A human blocker.",
+              "const": "human"
+            },
+            "cite": {
+              "$ref": "#/$defs/citation",
+              "description": "The clause that leaves it to judgment."
+            },
+            "standard": {
+              "description": "The open standard, in the text's own words, such as reasonable.",
+              "type": "string",
+              "minLength": 1
+            },
+            "note": {
+              "description": "What a person would have to decide.",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "The answer depends on a fact the question does not supply.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "name"],
+          "properties": {
+            "case": {
+              "description": "A fact blocker.",
+              "const": "fact"
+            },
+            "name": {
+              "description": "The fact, or cell: and a cell id for another cell's answer.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "description": "Written law exists, but this encoding does not cover it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "what"],
+          "properties": {
+            "case": {
+              "description": "A gap blocker.",
+              "const": "gap"
+            },
+            "what": {
+              "description": "What is not encoded.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "description": "The answer rests on law that is not written, which the project does not encode.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "kind", "what"],
+          "properties": {
+            "case": {
+              "description": "An outside blocker.",
+              "const": "outside"
+            },
+            "kind": {
+              "description": "Which kind of unwritten law governs: case-law, convention, custom or religious.",
+              "enum": ["case-law", "convention", "custom", "religious"]
+            },
+            "what": {
+              "description": "What that law governs here.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "branch": {
+      "description": "One branch of a rule: its name, when it applies in words, and what it rests on: citations, searches where no text says anything, or both, never neither.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "summary", "basis", "searched"],
+      "properties": {
+        "name": {
+          "description": "The branch's name, which cases and answers refer to.",
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "description": "A short plain-language summary of when the branch applies, written in the encoding, for display only.",
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "description": "The citations the branch rests on; empty only when it rests on searches.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "searched": {
+          "description": "Where no text says anything, the searches the branch rests on: the indexes searched and the terms used, as the encoding states them; empty when it rests on citations alone.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "basis": {
+            "maxItems": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "searched": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "built_from": {
+      "description": "What the file was generated from. With these, anyone can generate it again.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "ledger_commit", "texts_pin"],
+      "properties": {
+        "repo": {
+          "description": "The main repository on GitHub, as owner/name.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+$"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit",
+          "description": "The commit of the main repository that the export ran on."
+        },
+        "ledger_commit": {
+          "description": "The commit of the ledger branch that the export read, or null when it read no ledger, as before the branch exists.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/commit"
+            }
+          ]
+        },
+        "texts_pin": {
+          "$ref": "#/$defs/texts_pin",
+          "description": "The text-mirror pin at that commit."
+        }
+      }
+    },
+    "case": {
+      "description": "One worked example: a theorem the Lean kernel has checked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theorem", "doc", "statement", "origin", "review"],
+      "properties": {
+        "theorem": {
+          "description": "The theorem's full Lean name, which starts with its module's: OWL.World, the jurisdiction's folders, Cells and the cell's folder.",
+          "type": "string",
+          "minLength": 1
+        },
+        "doc": {
+          "description": "Its doc comment: what the case shows.",
+          "type": "string"
+        },
+        "statement": {
+          "description": "Its statement, as Lean prints it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "description": "Who wrote it: author, in the cell's Cases.lean, or review, in a folder under reviews/.",
+          "enum": ["author", "review"]
+        },
+        "review": {
+          "description": "For a review case, the folder under reviews/ it is in; null otherwise.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    },
+    "cell_id": {
+      "description": "A cell id: the jurisdiction id, a colon and the topic id, such as ZZ:labor.minimum-wage.",
+      "type": "string",
+      "pattern": "^(?:[A-Z]{2}(?:-[A-Z0-9]{1,3})?(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|INT-[a-z0-9]+(?:-[a-z0-9]+)*):[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*){1,2}$"
+    },
+    "choice": {
+      "description": "One value of an enumeration, or one kind on a narrowing checklist.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "description"],
+      "properties": {
+        "value": {
+          "description": "The value as it is written: the constructor's Lean name in kebab-case.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "description": {
+          "description": "The constructor's doc comment in the Lean source, or empty.",
+          "type": "string"
+        }
+      }
+    },
+    "citation": {
+      "description": "A citation: one version of one provision in one language, and the exact words relied on. Core's Cite, with its field source written as jurisdiction.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jurisdiction", "provision", "version", "language", "quote"],
+      "properties": {
+        "jurisdiction": {
+          "$ref": "#/$defs/jurisdiction_id",
+          "description": "The jurisdiction whose folder in the text mirror holds the snapshot."
+        },
+        "provision": {
+          "description": "The provision id: the publisher's citation form as a slug, with slashes for subdivisions.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
+        },
+        "version": {
+          "$ref": "#/$defs/date",
+          "description": "The date this wording came into force."
+        },
+        "language": {
+          "description": "The language of the snapshot, as a BCP 47 tag.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$"
+        },
+        "quote": {
+          "description": "The words relied on, exactly as they are in the snapshot.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "commit": {
+      "description": "A git commit: 40 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "contributor": {
+      "description": "One ledger entry for the cell: an account, a role and the revision it worked on.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "account", "revision", "agent", "model", "date"],
+      "properties": {
+        "role": {
+          "description": "What the account did: author, reviewer, refresher, fixer, importer, transcriber or expert; second-model for the second model's blind cases on a dual-model cell.",
+          "enum": [
+            "author",
+            "reviewer",
+            "refresher",
+            "fixer",
+            "importer",
+            "transcriber",
+            "expert",
+            "second-model"
+          ]
+        },
+        "account": {
+          "$ref": "#/$defs/account",
+          "description": "The account that answers for the work."
+        },
+        "revision": {
+          "description": "The revision of the cell the entry is for.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "agent": {
+          "description": "The agent used, as the account stated it, or null.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "model": {
+          "description": "The model used, as the account stated it, or null.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "date": {
+          "$ref": "#/$defs/date",
+          "description": "When the work was merged."
+        }
+      }
+    },
+    "currency": {
+      "description": "How to show amounts in one currency.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "minor_digits"],
+      "properties": {
+        "code": {
+          "description": "The currency code that Money values carry: ISO 4217, or an invented code such as ZZD.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "minor_digits": {
+          "description": "How many digits the minor unit has: with 2, minor 1250 is 12.50.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "date": {
+      "description": "A calendar date, YYYY-MM-DD.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "field": {
+      "description": "One field of a structure or of a constructor.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "description", "shape"],
+      "properties": {
+        "key": {
+          "description": "The field's key in values: its Lean name in snake_case.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "description": {
+          "description": "The field's doc comment in the Lean source, or empty.",
+          "type": "string"
+        },
+        "shape": {
+          "$ref": "#/$defs/shape",
+          "description": "The shape of the field's value."
+        }
+      }
+    },
+    "flag": {
+      "description": "A flag beside the level: partial, stale, disputed, restricted-source, under-re-review or checklist-behind.",
+      "enum": [
+        "partial",
+        "stale",
+        "disputed",
+        "restricted-source",
+        "under-re-review",
+        "checklist-behind"
+      ]
+    },
+    "human_point": {
+      "description": "A point the encoding leaves to a person: a human blocker, and the branch it is in.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch", "cite", "standard", "note"],
+      "properties": {
+        "branch": {
+          "description": "The branch whose outcome holds it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "cite": {
+          "$ref": "#/$defs/citation",
+          "description": "The clause that leaves it to judgment."
+        },
+        "standard": {
+          "description": "The open standard, in the text's own words.",
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "description": "What a person would have to decide.",
+          "type": "string"
+        }
+      }
+    },
+    "in_force": {
+      "description": "A period of dates: Core's InForce.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "stop"],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/date",
+          "description": "The first day."
+        },
+        "stop": {
+          "description": "The last day, or null when no end is set.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/date"
+            }
+          ]
+        }
+      }
+    },
+    "jurisdiction_id": {
+      "description": "A jurisdiction id: an ISO 3166-1 code such as ZZ; an ISO 3166-2 code such as US-WA; either of those, a slash and a lowercase slug for a place below, such as US-WA/seattle; EU; or INT- and a slug for another supranational body.",
+      "type": "string",
+      "pattern": "^(?:[A-Z]{2}(?:-[A-Z0-9]{1,3})?(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|INT-[a-z0-9]+(?:-[a-z0-9]+)*)$"
+    },
+    "level": {
+      "description": "A trust level: L1 drafted, one reading; L2 cross-read, two independent readings; L3 reviewed by a named expert.",
+      "enum": ["L1", "L2", "L3"]
+    },
+    "licence": {
+      "description": "The terms of the file. They are fixed, so no export can drop them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "attribution", "law_text"],
+      "properties": {
+        "data": {
+          "description": "The licence of the data: Creative Commons Attribution 4.0.",
+          "const": "CC-BY-4.0"
+        },
+        "attribution": {
+          "description": "The credit line that reuse must give.",
+          "const": "Open World Laws contributors, lefttocodify.com"
+        },
+        "law_text": {
+          "description": "Quoted law text is not covered by the licence.",
+          "const": "Law text quoted in this file is excluded from this licence and stays under its publisher's terms."
+        }
+      }
+    },
+    "mark": {
+      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model, a check by a second model and not by a second person.",
+      "enum": ["provisional", "dual-model"]
+    },
+    "outcome": {
+      "description": "The answer to a question under an encoding: Core's Outcome. case says which of the five it is.",
+      "oneOf": [
+        {
+          "description": "The text settles it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "value", "basis"],
+          "properties": {
+            "case": {
+              "description": "Determined.",
+              "const": "determined"
+            },
+            "value": {
+              "$ref": "#/$defs/value",
+              "description": "The answer, in the shape the topic fixes."
+            },
+            "basis": {
+              "description": "The citations the answer rests on. Never empty.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "description": "Something specific stands in the way. Every blocker is listed.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "blockers"],
+          "properties": {
+            "case": {
+              "description": "Undetermined.",
+              "const": "undetermined"
+            },
+            "blockers": {
+              "description": "Everything that stands in the way.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/blocker"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "description": "The institution the question is about does not exist here, as the text that sets up what exists instead shows.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "why", "basis"],
+          "properties": {
+            "case": {
+              "description": "Not applicable.",
+              "const": "not-applicable"
+            },
+            "why": {
+              "description": "Why the question does not apply.",
+              "type": "string",
+              "minLength": 1
+            },
+            "basis": {
+              "description": "The citations that show it. Never empty.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "description": "No written rule on this at this tier.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "searched", "evidence"],
+          "properties": {
+            "case": {
+              "description": "No rule.",
+              "const": "no-rule"
+            },
+            "searched": {
+              "description": "The official indexes searched and the search terms used. Never empty.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "evidence": {
+              "description": "What was read on the point and found silent: the nearest provisions, or a statement by an authority that there is no rule, where one exists. Empty where there is neither.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              }
+            }
+          }
+        },
+        {
+          "description": "Another tier or body sets the rule.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "to", "basis"],
+          "properties": {
+            "case": {
+              "description": "Delegated.",
+              "const": "delegated"
+            },
+            "to": {
+              "$ref": "#/$defs/target",
+              "description": "Who sets the rule."
+            },
+            "basis": {
+              "description": "The citations that leave it to them. Never empty.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "precedence": {
+      "description": "Which of two exceptions prevails where both apply.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prevails", "over", "basis"],
+      "properties": {
+        "prevails": {
+          "description": "The exception that prevails.",
+          "type": "string",
+          "minLength": 1
+        },
+        "over": {
+          "description": "The exception it prevails over.",
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "description": "The citations that say so.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "revision": {
+      "description": "One revision of the cell's content, as the ledger records it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "commit",
+        "merged_at",
+        "change",
+        "level",
+        "correction"
+      ],
+      "properties": {
+        "revision": {
+          "description": "The revision number.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "commit": {
+          "$ref": "#/$defs/commit",
+          "description": "The commit on main that merged it."
+        },
+        "merged_at": {
+          "$ref": "#/$defs/time",
+          "description": "When it was merged."
+        },
+        "change": {
+          "description": "What made it: new, refresh, amendment or migration.",
+          "enum": ["new", "refresh", "amendment", "migration"]
+        },
+        "level": {
+          "$ref": "#/$defs/level",
+          "description": "The highest level the revision reached."
+        },
+        "correction": {
+          "description": "Where the revision changed a determined answer, the reason recorded for the correction; null otherwise.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    },
+    "rule_version": {
+      "description": "One dated version of the cell's rule.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["in_force", "general", "exceptions", "precedence"],
+      "properties": {
+        "in_force": {
+          "$ref": "#/$defs/in_force",
+          "description": "When this version is in force."
+        },
+        "general": {
+          "$ref": "#/$defs/branch",
+          "description": "The general case."
+        },
+        "exceptions": {
+          "description": "The named exceptions, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/branch"
+          }
+        },
+        "precedence": {
+          "description": "Which exception prevails where two apply, as the text says.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/precedence"
+          }
+        }
+      }
+    },
+    "sha256": {
+      "description": "A SHA-256: 64 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "shape": {
+      "description": "The shape of a value, from the Lean type it comes from. type says which shape; the site uses it to show, sort and compare values.",
+      "oneOf": [
+        {
+          "description": "A value of Lean's own types or of Core's shared vocabulary.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "description": "boolean, integer, string, date, money, rate, ratio, duration, vote-threshold or actor.",
+              "enum": [
+                "boolean",
+                "integer",
+                "string",
+                "date",
+                "money",
+                "rate",
+                "ratio",
+                "duration",
+                "vote-threshold",
+                "actor"
+              ]
+            }
+          }
+        },
+        {
+          "description": "An Outcome, an Option or a List; item is the shape of what it holds.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "item"],
+          "properties": {
+            "type": {
+              "description": "outcome, option or list.",
+              "enum": ["outcome", "option", "list"]
+            },
+            "item": {
+              "$ref": "#/$defs/shape",
+              "description": "The shape of the value inside."
+            }
+          }
+        },
+        {
+          "description": "An inductive type whose constructors have no fields, written as a string.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "values"],
+          "properties": {
+            "type": {
+              "description": "An enumeration.",
+              "const": "enumeration"
+            },
+            "values": {
+              "description": "Its values, in the order Lean declares them.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/choice"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "description": "A structure, written as an object.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "fields"],
+          "properties": {
+            "type": {
+              "description": "A structure.",
+              "const": "structure"
+            },
+            "fields": {
+              "description": "Its fields, in the order Lean declares them.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/field"
+              }
+            }
+          }
+        },
+        {
+          "description": "Any other inductive type, written as an object whose key case names the constructor.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "cases"],
+          "properties": {
+            "type": {
+              "description": "A variant.",
+              "const": "variant"
+            },
+            "cases": {
+              "description": "Its constructors, in the order Lean declares them.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/variant_case"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "description": "Core's Narrowed: a headline, every condition on the topic's narrowing checklist, and the effective answer.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "kinds", "headline", "effective"],
+          "properties": {
+            "type": {
+              "description": "A narrowed answer.",
+              "const": "narrowed"
+            },
+            "kinds": {
+              "description": "The kinds on the topic's narrowing checklist, in order.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/choice"
+              },
+              "minItems": 1
+            },
+            "headline": {
+              "$ref": "#/$defs/shape",
+              "description": "The shape of the headline's determined value."
+            },
+            "effective": {
+              "$ref": "#/$defs/shape",
+              "description": "The shape of the effective answer's determined value."
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "description": "One snapshot the cell cites, as the text mirror holds it at the commit the revision was checked against.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction",
+        "provision",
+        "version",
+        "language",
+        "norm",
+        "title",
+        "publisher",
+        "url",
+        "retrieved",
+        "tier",
+        "licence",
+        "licence_class",
+        "verification",
+        "authentic",
+        "gazette",
+        "rank",
+        "status",
+        "text_sha256",
+        "raw_sha256",
+        "capture_url",
+        "text"
+      ],
+      "properties": {
+        "jurisdiction": {
+          "$ref": "#/$defs/jurisdiction_id",
+          "description": "The jurisdiction whose folder in the mirror holds it."
+        },
+        "provision": {
+          "description": "The provision id.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
+        },
+        "version": {
+          "$ref": "#/$defs/date",
+          "description": "The date this wording came into force."
+        },
+        "language": {
+          "description": "The language of the text, as a BCP 47 tag.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$"
+        },
+        "norm": {
+          "description": "The act or other instrument the provision belongs to, under its publisher's identifier; null where the publisher gives none.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "title": {
+          "description": "The provision's title, as the publisher gives it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "description": "The publisher's name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "description": "The official page the text was taken from.",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "retrieved": {
+          "$ref": "#/$defs/date",
+          "description": "When the page was fetched."
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier",
+          "description": "How the text was obtained."
+        },
+        "licence": {
+          "description": "The publisher's terms, as an id from the list of accepted licences.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+        },
+        "licence_class": {
+          "description": "open: the mirror holds the full text. restricted: the mirror holds only the link and the hash.",
+          "enum": ["open", "restricted"]
+        },
+        "verification": {
+          "description": "fetched: the import workflow found the text in the page it fetched. manual: a person copied or typed the text, and it was checked by hand.",
+          "enum": ["fetched", "manual"]
+        },
+        "authentic": {
+          "description": "Whether this text is legally authoritative. False for a consolidated text that is informative only.",
+          "type": "boolean"
+        },
+        "gazette": {
+          "description": "For a consolidated text, the gazette issue this version came from; null otherwise.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            }
+          ]
+        },
+        "rank": {
+          "description": "The rank of the instrument.",
+          "enum": [
+            "constitution",
+            "treaty",
+            "statute",
+            "regulation",
+            "decree",
+            "notice",
+            "agreement",
+            "other"
+          ]
+        },
+        "status": {
+          "description": "Whether the provision is in force, as the publisher states it. annulled: a court struck it down. spent: its effect is exhausted.",
+          "enum": ["in-force", "repealed", "annulled", "spent", "not-yet-in-force"]
+        },
+        "text_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "The hash of the snapshot's text."
+        },
+        "raw_sha256": {
+          "description": "The hash of the page as fetched, which is its key in the evidence store; null where no copy was kept.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        },
+        "capture_url": {
+          "description": "The public web-archive capture of the page; null while there is none.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            }
+          ]
+        },
+        "text": {
+          "description": "The snapshot's text, for an open source; null for a restricted one, and for one whose text was taken down. It stays under its publisher's terms.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    },
+    "source_tier": {
+      "description": "How the text was obtained: official, machine-readable official text; official-transcribed, official scans typed out and read again by a second person; secondary, a recognised database that is not the publisher.",
+      "enum": ["official", "official-transcribed", "secondary"]
+    },
+    "target": {
+      "description": "Who sets a rule that this tier leaves to someone else: Core's Target. case says which.",
+      "oneOf": [
+        {
+          "description": "Another jurisdiction, such as a region, a city or a union.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "jurisdiction"],
+          "properties": {
+            "case": {
+              "description": "Another tier.",
+              "const": "tier"
+            },
+            "jurisdiction": {
+              "$ref": "#/$defs/jurisdiction_id",
+              "description": "The jurisdiction that sets the rule."
+            }
+          }
+        },
+        {
+          "description": "A body of this jurisdiction, such as a wage board.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case", "actor"],
+          "properties": {
+            "case": {
+              "description": "A body.",
+              "const": "body"
+            },
+            "actor": {
+              "$ref": "#/$defs/actor",
+              "description": "The body, as an actor."
+            }
+          }
+        },
+        {
+          "description": "Every jurisdiction below this one by id, each for itself, as a federation leaves the age of majority to its states: from ZZ, every jurisdiction whose id continues ZZ with / or -, such as ZZ/harbour.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case"],
+          "properties": {
+            "case": {
+              "description": "Every tier below.",
+              "const": "below"
+            }
+          }
+        }
+      ]
+    },
+    "texts_pin": {
+      "description": "A text-mirror pin, as texts-pin.toml holds it (contract texts-pin/1), without the time it was moved.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "manifest_sha256"],
+      "properties": {
+        "repo": {
+          "description": "The text mirror on GitHub, as owner/name.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+$"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit",
+          "description": "The mirror commit; all zeros while nothing is pinned."
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "The hash of manifest.json at that commit; all zeros while nothing is pinned."
+        }
+      }
+    },
+    "time": {
+      "description": "A time: RFC 3339 in UTC with Z, to the second.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "topic_id": {
+      "description": "A topic id: lowercase and dotted, a domain, a subject and an optional aspect, such as labor.minimum-wage.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*){1,2}$"
+    },
+    "topic_status": {
+      "description": "provisional while the topic's definition may still change; stable once it may not.",
+      "enum": ["provisional", "stable"]
+    },
+    "trust": {
+      "description": "Where a merged cell stands, from the ledger. No file a contributor edits holds any of it. While the ledger holds no entry for the cell, the fields it gives are null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "done",
+        "flags",
+        "marks",
+        "placeholder",
+        "revision",
+        "texts_commit",
+        "last_checked",
+        "review_due",
+        "source_tier"
+      ],
+      "properties": {
+        "level": {
+          "description": "The cell's trust level, or null while the ledger holds no entry for the cell.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/level"
+            }
+          ]
+        },
+        "done": {
+          "description": "Whether the cell counts as done: at L2 or above, and not partial, disputed or under re-review.",
+          "type": "boolean"
+        },
+        "flags": {
+          "description": "The flags that apply, in the order the flag list gives.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flag"
+          },
+          "uniqueItems": true
+        },
+        "marks": {
+          "description": "The marks that apply.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mark"
+          },
+          "uniqueItems": true
+        },
+        "placeholder": {
+          "description": "Whether the cell answers every question with a gap. A placeholder is also partial.",
+          "type": "boolean"
+        },
+        "revision": {
+          "description": "The revision of the cell that the level belongs to, or null while the ledger holds no entry for the cell.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "texts_commit": {
+          "description": "The text-mirror commit that this revision was checked against, or null while the ledger holds no entry for the cell.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/commit"
+            }
+          ]
+        },
+        "last_checked": {
+          "description": "When the trusted CI stage last checked this revision, or null while the ledger holds no entry for the cell.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/time"
+            }
+          ]
+        },
+        "review_due": {
+          "description": "When the topic's review period runs out for this revision; null if the topic sets none, and while the ledger holds no entry for the cell.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/date"
+            }
+          ]
+        },
+        "source_tier": {
+          "description": "The lowest tier among the snapshots the cell cites, or null when it cites none, as a cell that rests on searches alone.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/source_tier"
+            }
+          ]
+        }
+      }
+    },
+    "value": {
+      "description": "A Lean value written as JSON: null, true or false, an integer, a string, an array, or an object with snake_case keys. There are no fractional numbers. The shape that goes with it says how to read it.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        }
+      ]
+    },
+    "variant_case": {
+      "description": "One constructor of a variant.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case", "description", "fields"],
+      "properties": {
+        "case": {
+          "description": "The value of case: the constructor's Lean name in kebab-case.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "description": {
+          "description": "The constructor's doc comment in the Lean source, or empty.",
+          "type": "string"
+        },
+        "fields": {
+          "description": "Its fields, in order; empty for a constructor without fields.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      }
+    }
+  }
+}
