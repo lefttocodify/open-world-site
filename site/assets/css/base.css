@@ -1,0 +1,667 @@
+/* The page itself: text, links, the top bar, the footer and the parts every page shares. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 2rem;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-synthesis: none;
+  text-rendering: optimizelegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+pre {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--unlit);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--fade);
+}
+
+a:hover {
+  text-decoration-color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  font-feature-settings: "calt" 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+/* Type. Headlines and big numbers are in the serif, labels in the mono. */
+
+.display {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 6.4vw, 6rem);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.display em {
+  font-style: italic;
+}
+
+.headline {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.question {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  max-width: 22ch;
+}
+
+.lede {
+  max-width: 42rem;
+  color: var(--ink-2);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.label,
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.caption,
+figcaption {
+  max-width: 38rem;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.more {
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.more::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 0.35em;
+  transition: transform var(--spring-time) var(--spring);
+}
+
+.more:hover::after {
+  transform: translateX(0.3em);
+}
+
+.back {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  color: var(--ink-3);
+}
+
+.back::before {
+  content: "←";
+  display: inline-block;
+  margin-right: 0.45em;
+  transition: transform var(--spring-time) var(--spring);
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.back:hover::before {
+  transform: translateX(-0.3em);
+}
+
+/* The top bar. */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 1.25rem var(--gutter);
+  view-transition-name: top;
+}
+
+.brand img {
+  height: 2.75rem;
+  width: auto;
+}
+
+.menu {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.menu-item {
+  position: relative;
+  padding: 0.35rem 0;
+  text-decoration: none;
+}
+
+.menu-item::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.2rem;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  margin-left: -0.15625rem;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform var(--spring-bouncy-time) var(--spring-bouncy);
+}
+
+a.menu-item:hover::after,
+.menu-item[aria-current]::after {
+  transform: scale(1);
+}
+
+.menu-item.soon {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* The notes that mark made-up data and invented law. */
+
+.fixture {
+  margin: 0;
+  padding: 0.6rem var(--gutter);
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.invented {
+  display: inline-block;
+  max-width: 44rem;
+  margin-bottom: 1.5rem;
+  padding: 0.6rem 1rem;
+  border: 1.5px dashed var(--ink);
+  border-radius: 1rem;
+  font-size: 0.9375rem;
+}
+
+/* The main column and its sections. */
+
+main {
+  display: block;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+main > section,
+main > article > section,
+main > article > header,
+main > article > .place-body,
+.data-note {
+  margin-top: clamp(3.5rem, 8vw, 7rem);
+}
+
+main > article > header:first-child {
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+/* The line to copy: the one primary action. The button is ink with one lit dot,
+   and the light floods it when the line is copied. */
+
+.prompt {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 58rem;
+}
+
+.prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.prompt-line {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.875rem;
+}
+
+.prompt-pick {
+  flex: none;
+  margin-left: -0.875rem;
+}
+
+.picker {
+  width: 13rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wash);
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+
+.picker:hover,
+.picker:focus {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.picker::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+.prompt-note {
+  padding-left: 1.25rem;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.copy {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.65rem;
+  overflow: hidden;
+  padding: 0.7rem 1.3rem 0.7rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--fade);
+}
+
+.lit-dot {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--lit);
+  transition: transform var(--spring-bouncy-time) var(--spring-bouncy);
+}
+
+.copy-label {
+  position: relative;
+}
+
+.copy:hover .lit-dot {
+  transform: scale(1.3);
+}
+
+.copy:active .lit-dot {
+  transform: scale(0.85);
+}
+
+.copy.copied {
+  color: var(--ink);
+}
+
+.copy.copied .lit-dot {
+  transform: scale(34);
+  transition-duration: var(--spring-soft-time);
+  transition-timing-function: var(--spring-soft);
+}
+
+.copy-small {
+  padding: 0.35rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    border-color var(--fade),
+    background-color var(--fade),
+    color var(--fade);
+}
+
+.copy-small:hover {
+  border-color: var(--ink);
+}
+
+.copy-small.copied {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* Numbers from the board: a big serif figure over a small label. */
+
+.tally-number {
+  font-family: var(--serif);
+  font-size: clamp(4.5rem, 11.5vw, 10.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+}
+
+.roll {
+  position: relative;
+  display: inline-block;
+}
+
+.roll-new {
+  display: inline-block;
+  animation: roll-in var(--spring-time) var(--spring) var(--wait) backwards;
+}
+
+.roll-old {
+  position: absolute;
+  inset: 0;
+  animation: roll-out 0.3s ease-in var(--wait) forwards;
+}
+
+@keyframes roll-in {
+  from {
+    transform: translateY(0.35em);
+    opacity: 0;
+  }
+}
+
+@keyframes roll-out {
+  to {
+    transform: translateY(-0.35em);
+    opacity: 0;
+  }
+}
+
+.tally-label {
+  margin-top: 0.6rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.1;
+}
+
+.tally-sub {
+  margin-top: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.numbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+  padding-top: 0.9rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.numbers dd {
+  font-family: var(--serif);
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.numbers dt {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+
+.numbers-small dd {
+  font-size: 2rem;
+}
+
+.numbers-small {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 10rem));
+}
+
+/* The note under a view: the data behind it. */
+
+.data-note {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.5rem 0 0;
+  border-top: 1.5px solid var(--ink);
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.data-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.cite-as {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  user-select: all;
+}
+
+/* Tables. */
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 1.25rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.7rem 1.25rem 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The footer, under a single dotted line. */
+
+.foot {
+  max-width: var(--page);
+  margin: clamp(4rem, 9vw, 8rem) auto 0;
+  padding: 0 var(--gutter) 3rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.foot-rule {
+  height: 6px;
+  margin-bottom: 2rem;
+  background:
+    radial-gradient(circle, var(--unlit) 1.6px, transparent 2.2px) 0 0 / 14px 6px repeat-x;
+}
+
+.foot-notice {
+  max-width: 52rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.foot-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 3rem;
+  margin-top: 1.75rem;
+}
+
+/* Moving between pages: the browser carries the named parts across, on a spring. */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--spring-time);
+  animation-timing-function: var(--spring);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion wins over every rule */
+    transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion wins over every rule */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion wins over every rule */
+    animation-delay: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion wins over every rule */
+    scroll-behavior: auto !important;
+  }
+}

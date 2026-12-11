@@ -1,0 +1,111 @@
+"""Build the site: read an export folder and the files in `site/`, and write static pages.
+
+The built folder holds the pages, the styles and scripts, the fonts, the brand
+files, and a copy of the export under `data/`, so that every view can link to the
+data behind it. Nothing in it is fetched from anywhere else when a page loads.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import shutil
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+
+from sitelib import export as exports
+from sitelib import shell, tilemap
+from sitelib.pages import cell, compare, home, jurisdiction
+
+STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css")
+"""The style sheets, in the order they are joined into one file."""
+VERSION_LENGTH = 10
+
+
+class BuildError(Exception):
+    """The site could not be built."""
+
+
+@dataclass(frozen=True)
+class Built:
+    """What a build wrote."""
+
+    pages: int
+    files: int
+
+
+def read_templates(folder: Path) -> dict[str, str]:
+    """Read every template, by its file name without `.html`."""
+    return {path.stem: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.html"))}
+
+
+def joined_styles(folder: Path) -> str:
+    """Return the style sheets joined into one, in order."""
+    return "\n".join((folder / name).read_text(encoding="utf-8") for name in STYLES)
+
+
+def version_of(source: Path) -> str:
+    """Return a short hash of the styles and scripts."""
+    digest = hashlib.sha256()
+    for path in sorted((source / "assets").rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(source).as_posix().encode())
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:VERSION_LENGTH]
+
+
+def pages(site: shell.Site) -> Iterator[shell.Page]:
+    """Yield every page of the site."""
+    yield home.page(site)
+    yield from jurisdiction.pages(site)
+    yield from compare.pages(site)
+    yield from cell.pages(site)
+
+
+def copy_tree(source: Path, into: Path) -> int:
+    """Copy the files of a folder, and return how many were copied."""
+    count = 0
+    for path in sorted(source.rglob("*")):
+        if path.is_file():
+            target = into / path.relative_to(source)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+            count += 1
+    return count
+
+
+def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
+    """Write the site built from the export in `data` and the files in `source` to `out`.
+
+    Raises:
+        BuildError: `out` holds files already, or the export or the tile map cannot
+            be used.
+    """
+    if out.exists() and any(out.iterdir()):
+        raise BuildError(f"{out} is not empty")
+    try:
+        export = exports.load(data)
+        tiles = tilemap.read(source / "map" / "tiles.json")
+        site = shell.Site(
+            export=export,
+            tiles=tiles,
+            templates=read_templates(source / "templates"),
+            version=version_of(source),
+            base_url=base_url.rstrip("/"),
+        )
+        written = 0
+        for page in pages(site):
+            target = out / page.path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(shell.render(site, page), encoding="utf-8")
+            written += 1
+    except (exports.ExportError, tilemap.TileError) as error:
+        raise BuildError(str(error)) from error
+    files = copy_tree(source / "static", out)
+    files += copy_tree(source / "fonts", out / "fonts")
+    files += copy_tree(source / "assets" / "js", out / "assets")
+    (out / "assets" / "site.css").write_text(
+        joined_styles(source / "assets" / "css"), encoding="utf-8"
+    )
+    files += 1 + copy_tree(data, out / "data")
+    return Built(written, written + files)

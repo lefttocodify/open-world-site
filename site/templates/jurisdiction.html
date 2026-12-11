@@ -1,0 +1,37 @@
+<article class="place">
+  <header class="place-head">
+    <a class="back" href="{{ root }}">The map</a>
+    {{ invented }}
+    <div class="place-name">
+      {{ dot }}
+      <h1 class="display">{{ name }} {{ native }}</h1>
+    </div>
+    <p class="eyebrow">{{ ids }}</p>
+    <div class="place-row">
+      <div class="tally">
+        <p class="tally-number">{{ done }}</p>
+        <p class="tally-label">of {{ of }} topics done</p>
+      </div>
+      {{ prompt }}
+    </div>
+  </header>
+
+  <div class="place-body">
+    <aside class="place-side">
+      <h2 class="label">Its world of cells</h2>
+      {{ world }}
+      <p class="caption">One dot is one topic here, in the order of the list. A dot grows and fills as the cell is merged, read again and reviewed.</p>
+      {{ legend }}
+      <section class="place-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title" class="label">Where its law is published</h2>
+        {{ guide }}
+        {{ publishers }}
+      </section>
+    </aside>
+    <section class="place-topics" aria-labelledby="topics-title">
+      <h2 id="topics-title" class="sr">The topics</h2>
+      {{ groups }}
+    </section>
+  </div>
+  {{ data_note }}
+</article>

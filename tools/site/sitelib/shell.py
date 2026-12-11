@@ -1,0 +1,131 @@
+"""What every page shares: the head, the menu, the footer with the notice, and the links.
+
+Every link a page writes is relative to the page, so the built site works from
+any folder of any file server.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+
+from sitelib import dots, values
+from sitelib.export import Export
+from sitelib.markup import Markup, fill, h
+from sitelib.tilemap import Tiles
+
+MENU = (
+    ("Map", ""),
+    ("Compare", "compare/"),
+    ("Join", "join/"),
+    ("Leaderboard", "leaderboard/"),
+    ("About", "about/"),
+)
+COMMIT_SHOWN = 7
+
+
+@dataclass(frozen=True)
+class Site:
+    """What the pages are built from: the export, the tile map, the templates and the settings."""
+
+    export: Export
+    tiles: Tiles
+    templates: Mapping[str, str]
+    version: str
+    """A short hash of the styles and scripts, so that a new build is fetched again."""
+    base_url: str
+    """Where the site is served, without a slash at the end: for links that must be whole."""
+    sections: frozenset[str] = frozenset({"", "compare/"})
+    """The menu items that have a page. The others are shown, and are not links yet."""
+
+    def template(self, name: str) -> str:
+        """Return a template by its file name, without `.html`."""
+        return self.templates[name]
+
+
+@dataclass(frozen=True)
+class Page:
+    """One page: where it is written, what its head says and what its body holds."""
+
+    path: str
+    """The file's path in the built site, such as `jurisdictions/ES/index.html`."""
+    title: str
+    description: str
+    content: Markup
+    section: str = ""
+    """The menu item the page belongs to, as its path: `` for the map."""
+    scripts: Sequence[str] = field(default_factory=tuple)
+    """The page's own scripts, by file name under `assets/`."""
+    body_class: str = ""
+
+
+def root_of(path: str) -> str:
+    """Return the relative path from a page to the site's root, ending in a slash."""
+    return "../" * path.count("/") or "./"
+
+
+def menu(site: Site, page: Page, root: str) -> Markup:
+    """Return the five menu items, the current one marked."""
+    items = []
+    for name, target in MENU:
+        if target not in site.sections:
+            items.append(h("span", name, cls="menu-item soon", title="This page is not built yet"))
+            continue
+        current = "page" if page.section == target else None
+        items.append(h("a", name, cls="menu-item", href=root + target, aria_current=current))
+    return Markup("".join(items))
+
+
+def built_from(export: Export) -> Markup:
+    """Say what the data was built from: the commit, the time and the text mirror's pin."""
+    source = export.board["built_from"]
+    commit = str(source["commit"])
+    link = h(
+        "a",
+        commit[:COMMIT_SHOWN],
+        href=f"https://github.com/{source['repo']}/commit/{commit}",
+    )
+    day = values.date(str(export.board["generated_at"])[:10])
+    return Markup(f"Built from {source['repo']} at {link}, data generated on {day}.")
+
+
+def fixture_banner(export: Export) -> Markup | None:
+    """Return the banner that a site built from made-up data carries on every page."""
+    if export.fixture is None:
+        return None
+    return h(
+        "p",
+        h("strong", "Made-up data. "),
+        "This build is for design work: every count, answer and name of a person on it is "
+        "invented, and nothing on it says what any law says.",
+        cls="fixture",
+        role="note",
+    )
+
+
+def render(site: Site, page: Page) -> str:
+    """Return a page's whole HTML document."""
+    root = root_of(page.path)
+    board = site.export.board
+    scripts = [h("script", type="module", src=f"{root}assets/{name}") for name in page.scripts]
+    return fill(
+        site.template("page"),
+        {
+            "title": page.title,
+            "description": page.description,
+            "root": root,
+            "base_url": site.base_url,
+            "version": site.version,
+            "scripts": Markup("".join(scripts)),
+            "body_class": page.body_class,
+            "fixture_banner": fixture_banner(site.export) or Markup(""),
+            "menu": menu(site, page, root),
+            "content": page.content,
+            "notice": board["notice"],
+            "attribution": board["licence"]["attribution"],
+            "law_text": board["licence"]["law_text"],
+            "built_from": built_from(site.export),
+            "repo": board["built_from"]["repo"],
+            "sprite": dots.sprite(),
+        },
+    )

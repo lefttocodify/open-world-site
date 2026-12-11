@@ -1,0 +1,265 @@
+/* The design tokens: colour, type and motion. Everything else reads these. */
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/instrument-serif-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/instrument-serif-latin-ext-400-italic.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/instrument-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/instrument-sans-latin-wght-italic.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Paper and ink. The page is near white with a warm tint, and the text is Space. */
+  --paper: #fbfaf7;
+  --ink: #0b0a12;
+  --ink-2: #3d394f;
+  --ink-3: #625c7a;
+  --cream: #f6efe2;
+  --wash: #f4f1f9;
+
+  /* The logo's colours. Unlit is a dot still to do, and the three lit colours are
+     the stops of the one gradient, which is kept for lit things alone. */
+  --unlit: #b3abcf;
+  --line: rgb(179 171 207 / 55%);
+  --line-soft: rgb(179 171 207 / 30%);
+  --violet: #7a35d6;
+  --magenta: #e0409f;
+  --orange: #ff7a59;
+  --lit: linear-gradient(to top right, var(--violet), var(--magenta) 45%, var(--orange) 75%);
+
+  /* Type. */
+  --serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", georgia, serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", menlo, consolas, monospace;
+
+  /* Space. */
+  --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+  --page: 86rem;
+
+  /* Motion. Three springs, written as easing curves, each with the time it takes
+     to settle. Things travel on a spring; only opacity fades on a plain curve. */
+  --spring: linear(
+    0,
+    0.022,
+    0.077,
+    0.152,
+    0.238,
+    0.329,
+    0.419,
+    0.504,
+    0.583,
+    0.655,
+    0.718,
+    0.773,
+    0.82,
+    0.86,
+    0.893,
+    0.92,
+    0.942,
+    0.959,
+    0.973,
+    0.984,
+    0.991,
+    0.997,
+    1.001,
+    1.004,
+    1.006,
+    1.007,
+    1.007,
+    1.007,
+    1.007,
+    1.006,
+    1.006,
+    1.005,
+    1.004,
+    1.004,
+    1.003,
+    1.003,
+    1.002,
+    1.002,
+    1.001,
+    1.001,
+    1
+  );
+  --spring-time: 0.68s;
+  --spring-bouncy: linear(
+    0,
+    0.044,
+    0.155,
+    0.303,
+    0.466,
+    0.625,
+    0.769,
+    0.89,
+    0.984,
+    1.052,
+    1.096,
+    1.119,
+    1.125,
+    1.119,
+    1.105,
+    1.086,
+    1.066,
+    1.046,
+    1.028,
+    1.013,
+    1.002,
+    0.993,
+    0.988,
+    0.985,
+    0.984,
+    0.985,
+    0.987,
+    0.989,
+    0.992,
+    0.994,
+    0.997,
+    0.998,
+    1,
+    1.001,
+    1.002,
+    1.002,
+    1.002,
+    1.002,
+    1.002,
+    1.001,
+    1
+  );
+  --spring-bouncy-time: 0.87s;
+  --spring-soft: linear(
+    0,
+    0.016,
+    0.057,
+    0.114,
+    0.18,
+    0.251,
+    0.323,
+    0.394,
+    0.462,
+    0.525,
+    0.584,
+    0.637,
+    0.685,
+    0.728,
+    0.767,
+    0.8,
+    0.83,
+    0.856,
+    0.878,
+    0.897,
+    0.914,
+    0.928,
+    0.94,
+    0.95,
+    0.959,
+    0.966,
+    0.972,
+    0.977,
+    0.981,
+    0.985,
+    0.988,
+    0.99,
+    0.992,
+    0.994,
+    0.995,
+    0.996,
+    0.997,
+    0.998,
+    0.998,
+    0.999,
+    1
+  );
+  --spring-soft-time: 0.8s;
+  --fade: 0.18s ease-out;
+}

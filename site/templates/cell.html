@@ -1,0 +1,47 @@
+<article class="cell">
+  <header class="cell-head">
+    <a class="back" href="{{ place_link }}">{{ place }}</a>
+    {{ invented }}
+    <p class="eyebrow">{{ cell_id }} · {{ title }}, version {{ topic_version }}</p>
+    <h1 class="question">{{ question }}</h1>
+    <div class="cell-top">
+      <section class="answer" aria-labelledby="answer-title">
+        <h2 id="answer-title" class="label">The answer, evaluated for {{ as_of }}</h2>
+        {{ answer }}
+        <p class="caption">{{ asked }} Evaluated by running the encoding, which is not a proof. The proved part is the cases below.</p>
+      </section>
+      <section class="trust" aria-labelledby="trust-title">
+        <h2 id="trust-title" class="label">How far it has been read</h2>
+        {{ trust }}
+      </section>
+    </div>
+  </header>
+
+  <section class="rule" aria-labelledby="rule-title">
+    <h2 id="rule-title" class="headline">The rule, beside the words it rests on</h2>
+    <p class="lede">Each branch of the rule is shown as the encoding states it, with the quotes it cites. Nothing here was written for this page.</p>
+    {{ rule }}
+  </section>
+
+  {{ human }}
+
+  <section class="cases" aria-labelledby="cases-title">
+    <h2 id="cases-title" class="headline">Cases the kernel checked</h2>
+    <p class="lede">Each case is a theorem that Lean’s kernel checked. It shows what follows from the encoding, and not that the encoding matches the law.</p>
+    {{ cases }}
+  </section>
+
+  <section class="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="headline">The texts it cites</h2>
+    {{ sources }}
+  </section>
+
+  {{ notes }}
+
+  <section class="record" aria-labelledby="record-title">
+    <h2 id="record-title" class="headline">Who did what</h2>
+    {{ record }}
+  </section>
+
+  {{ data_note }}
+</article>

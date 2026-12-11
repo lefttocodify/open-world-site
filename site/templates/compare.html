@@ -1,0 +1,39 @@
+<article class="compare">
+  <header class="compare-head">
+    <a class="back" href="{{ root }}compare/">All topics</a>
+    <p class="eyebrow">{{ topic }} · version {{ topic_version }} {{ status }}</p>
+    <h1 class="question">{{ question }}</h1>
+    <p class="lede">{{ title }}, asked of every jurisdiction with the topic’s standard facts, for {{ as_of }}. The answers were evaluated by running each cell’s encoding.</p>
+    {{ coverage }}
+  </header>
+
+  <section class="compare-map" aria-labelledby="map-title">
+    <h2 id="map-title" class="label">The answers on the map</h2>
+    <div class="map-tools" data-map-tools hidden></div>
+    {{ map }}
+    <ul class="legend legend-kinds" aria-label="How to read the map">
+      <li><i class="k k-determined"></i>Determined</li>
+      <li><i class="k k-undetermined"></i>Undetermined</li>
+      <li><i class="k k-no-rule"></i>No written rule</li>
+      <li><i class="k k-delegated"></i>Delegated</li>
+      <li><i class="k k-not-applicable"></i>Not applicable</li>
+      <li><i class="k k-none"></i>No merged cell</li>
+    </ul>
+    <p class="caption">A filled dot is a jurisdiction whose cell gives an answer; the other marks are the four kinds of no-answer, which are not the same as no. A small unlit dot has no merged cell, and says nothing about its law.</p>
+  </section>
+
+  <section class="compare-charts" aria-labelledby="charts-title">
+    <h2 id="charts-title" class="sr">The answers, drawn</h2>
+    {{ charts }}
+    {{ timeline }}
+  </section>
+
+  <section class="compare-table" aria-labelledby="table-title">
+    <h2 id="table-title" class="headline">Every answer</h2>
+    <div class="table-tools" data-table-tools hidden></div>
+    {{ answers }}
+  </section>
+
+  {{ example }}
+  {{ data_note }}
+</article>
