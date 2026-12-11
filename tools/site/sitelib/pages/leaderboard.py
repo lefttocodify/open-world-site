@@ -30,6 +30,8 @@ ROLE_WORDS = {
     "second-model": "wrote the second model's cases for",
 }
 """What each role of the cell contract did, as the feed says it."""
+NO_RECORD = "No record of a merged cell is in the data yet."
+"""What the feed says of merged cells whose files carry no entry of the ledger."""
 
 
 def empty(title: str, *words: object) -> Markup:
@@ -59,7 +61,7 @@ def merged(totals: Mapping[str, Any]) -> Markup | None:
         return None
     return h(
         "p",
-        f"{values.number(cells)} cells merged, in {values.number(with_cells)} jurisdictions.",
+        f"{values.plural(cells, 'cell')} merged, in {values.plural(with_cells, 'jurisdiction')}.",
         cls="lead-merged",
     )
 
@@ -118,20 +120,29 @@ def places(site: Site, root: str) -> Markup:
 
 
 def feed(site: Site, root: str) -> Markup:
-    """Return the newest entries of the ledger that the cell files of real places carry."""
-    events = []
-    for cell in site.export.cells.values():
-        if cell["invented"]:
-            continue
-        place = site.export.jurisdiction(cell["jurisdiction"])
-        for entry in cell["contributors"]:
-            events.append((str(entry["date"]), str(cell["cell"]), entry, cell, place))
-    if not events:
+    """Return the newest entries of the ledger that the cell files of real places carry.
+
+    A cell can be merged before the ledger holds an entry for it, so the page tells
+    a board with no cell of a real place from one whose cells have no record yet.
+    """
+    real = [cell for cell in site.export.cells.values() if not cell["invented"]]
+    if not real:
         return empty(
             "No cell of a real place has been merged yet.",
             "When the first one is, its record appears here: who wrote it, with which agent "
             "and model, and who read it again.",
             h("a", "See a finished cell, with invented law", cls="more", href=f"{root}about/"),
+        )
+    events = []
+    for cell in real:
+        place = site.export.jurisdiction(cell["jurisdiction"])
+        for entry in cell["contributors"]:
+            events.append((str(entry["date"]), str(cell["cell"]), entry, cell, place))
+    if not events:
+        return empty(
+            NO_RECORD,
+            "The ledger keeps who wrote each cell, with which agent and model, and who read "
+            "it again. When the data files carry its entries, they are listed here.",
         )
     events.sort(key=lambda event: (event[0], event[1]), reverse=True)
     rows = []

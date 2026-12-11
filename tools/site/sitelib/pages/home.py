@@ -93,6 +93,11 @@ HERO_LINES = {
     join.OPEN: "Point your agent at a country.",
 }
 """The second line of the headline, by the state of joining."""
+EXAMPLE_LINES = {
+    False: "See a finished cell before the first real one lands.",
+    True: "See a finished cell, with invented law.",
+}
+"""The heading of the worked example, by whether the export holds a cell of a real place."""
 
 
 def stage_count(places: Mapping[str, Any]) -> str:
@@ -122,7 +127,8 @@ def numbers(totals: dict[str, Any]) -> Markup:
         ),
     ]
     if totals.get("merged_cells") is not None:
-        rows.insert(1, (values.number(totals["merged_cells"]), "cells merged"))
+        merged = totals["merged_cells"]
+        rows.insert(1, (values.number(merged), "cell merged" if merged == 1 else "cells merged"))
     return h(
         "dl",
         [h("div", h("dt", label), h("dd", figure)) for figure, label in rows],
@@ -143,10 +149,11 @@ def example(site: Site, root: str) -> Markup:
         h("li", h("a", f"{entry['name']}", href=f"{root}jurisdictions/{entry['jurisdiction']}/"))
         for entry in invented
     ]
+    landed = any(not cell["invented"] for cell in site.export.cells.values())
     return h(
         "section",
         h("p", "Worked example · invented law", cls="label"),
-        h("h2", "See a finished cell before the first real one lands.", cls="headline"),
+        h("h2", EXAMPLE_LINES[landed], cls="headline"),
         h(
             "p",
             "Zedland and its city, Harbour City, do not exist. Their law was invented to show "
