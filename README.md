@@ -12,6 +12,13 @@ Open World Laws encodes the world's written law in Lean 4, one topic in one juri
 - A rule on a cell's page is rendered mechanically from that data and the quotes it rests on. No model writes prose about the law for the site.
 - The build runs no third-party code: a generator in Python, standard library only, writes static pages.
 
+## Where things are
+
+- `tools/site/`: the generator. `build_site.py` writes the site, `check_site.py` checks what was written, and `sitelib/` holds the code of both.
+- `site/`: what the generator reads beside the data: the templates, the styles, the scripts, the fonts, the brand files and the tile map.
+- `tools/site/fixtures/`: a real export to test against, and a script that writes made-up data for design work.
+- [docs/site.md](docs/site.md): how the site is put together.
+
 ## Contribute
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, what the checks are and how a change is reviewed. To contribute law, go to [Open World Laws](https://github.com/lefttocodify/open-world-laws).
