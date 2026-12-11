@@ -1,0 +1,71 @@
+"""Tests of how a cell's page shows a source, with a title and without one."""
+
+from __future__ import annotations
+
+import copy
+import dataclasses
+import re
+import unittest
+from typing import Any
+
+import support
+from sitelib import audit, jsonschema, shell
+from sitelib.pages import cell as cells
+
+EXAMPLE = "ZZ:labor.minimum-wage"
+
+
+def untitled() -> tuple[dict[str, Any], str]:
+    """Return the worked example with its first source given no title, and that source's id."""
+    cell = copy.deepcopy(support.site(made_up=False).export.cells[EXAMPLE])
+    cell["sources"][0]["title"] = None
+    return cell, str(cell["sources"][0]["provision"])
+
+
+def first_source(page: str) -> str:
+    start = page.index('<li class="source"')
+    return page[start : page.index("</li>", start)]
+
+
+class Untitled(unittest.TestCase):
+    def test_the_contract_takes_a_source_without_a_title(self) -> None:
+        cell, _ = untitled()
+        validator = jsonschema.Validator(support.read(support.SCHEMAS / "cell.schema.json"))
+        self.assertEqual(validator.errors(cell), [])
+        cell["sources"][0]["title"] = ""
+        self.assertNotEqual(validator.errors(cell), [])
+
+    def test_it_is_headed_by_its_provision_and_never_by_a_word_for_nothing(self) -> None:
+        cell, provision = untitled()
+        shown = first_source(str(cells.sources(cell)))
+        self.assertIn(f'<h3><span class="provision">{provision}</span></h3>', shown)
+        self.assertEqual(shown.count('class="provision"'), 1)
+        for nothing in ("None", "null", "<h3></h3>", 'href=""', "<a></a>"):
+            self.assertNotIn(nothing, shown)
+        self.assertNotRegex(shown, r"<a\b[^>]*>\s*</a>")
+        self.assertIn("In force from", shown)
+
+    def test_a_titled_source_keeps_its_title_and_its_provision_under_it(self) -> None:
+        cell = support.site(made_up=False).export.cells[EXAMPLE]
+        shown = first_source(str(cells.sources(cell)))
+        title = str(cell["sources"][0]["title"])
+        self.assertIn(f"<h3>{title}</h3>", shown)
+        self.assertIn(f'<span class="provision">{cell["sources"][0]["provision"]}</span> · ', shown)
+
+    def test_the_whole_page_of_such_a_cell_is_sound(self) -> None:
+        site = support.site(made_up=False)
+        cell, _ = untitled()
+        given = dataclasses.replace(
+            site,
+            export=dataclasses.replace(site.export, cells={**site.export.cells, EXAMPLE: cell}),
+        )
+        page = shell.render(given, cells.page(given, cell))
+        self.assertNotRegex(page, r">\s*(?:None|null)\s*<")
+        written = support.scratch() / "untitled-source.html"
+        written.write_text(page, encoding="utf-8")
+        self.assertEqual(audit.read(written).problems, [])
+        self.assertTrue(re.search(r"<h3><span class=\"provision\">", page))
+
+
+if __name__ == "__main__":
+    unittest.main()

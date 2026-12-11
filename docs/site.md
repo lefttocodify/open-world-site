@@ -115,6 +115,10 @@ An answer with parts under it is a tree: one line for each field, its name in th
 
 On Compare, a part of an answer that is an amount is drawn as dots along one axis for each unit, and the lowest and the highest dot are named on the chart. A name is a record and not a sum. A part that is a choice is drawn as rows of dots, in the order the topic declares its choices.
 
+A count of days is shown with its kind. Calendar days are "days", working days say how many make a week, and days that the text counts without saying which kind are "days" with a note that the text does not say calendar or working days. On Compare each kind has an axis of its own, since none converts into another.
+
+A source is headed by its provision's title. A provision without one, such as an article of a constitution, is headed by its id.
+
 ## Type
 
 Instrument Serif sets the headlines and the large numbers, Instrument Sans the interface, and JetBrains Mono the labels, the counts and the line to copy. All three are served from the site, with their licences beside them.

@@ -27,6 +27,36 @@ class Words(unittest.TestCase):
         self.assertEqual(values.duration({"count": 1, "unit": {"case": "year"}}), "1 year")
         working = {"count": 25, "unit": {"case": "working-day", "per_week": 5}}
         self.assertEqual(values.duration(working), "25 working days (of a 5-day week)")
+        one = {"count": 1, "unit": {"case": "working-day", "per_week": 6}}
+        self.assertEqual(values.duration(one), "1 working day (of a 6-day week)")
+
+    def test_days_the_text_does_not_qualify_are_days_with_a_note(self) -> None:
+        for case in ("unqualified_day", "unqualified-day"):
+            with self.subTest(case=case):
+                some = {"count": 30, "unit": {"case": case}}
+                shown = values.duration(some)
+                self.assertEqual(shown, f"30 days ({values.NOT_SAID})")
+                self.assertNotIn("unqualified", shown)
+                one = values.duration({"count": 1, "unit": {"case": case}})
+                self.assertTrue(one.startswith("1 day ("), one)
+                rate = {"amount": RATE["amount"], "per": {"case": case}}
+                self.assertNotIn("unqualified", values.text(rate, {"type": "rate"}, CONTEXT))
+
+    def test_days_of_each_kind_are_on_a_scale_of_their_own(self) -> None:
+        shape = {"type": "duration"}
+        units = {
+            values.measure({"count": 30, "unit": unit}, shape, CONTEXT).unit  # type: ignore[union-attr]
+            for unit in (
+                {"case": "day"},
+                {"case": "unqualified_day"},
+                {"case": "working-day", "per_week": 5},
+                {"case": "working-day", "per_week": 6},
+            )
+        }
+        self.assertEqual(len(units), 4)
+        self.assertIn("days", units)
+        self.assertIn("working days (of a 5-day week)", units)
+        self.assertIn(f"days ({values.NOT_SAID})", units)
         self.assertEqual(values.ratio({"num": 20, "den": 100}), "20%")
         self.assertEqual(values.ratio({"num": 2, "den": 3}), "2/3")
 

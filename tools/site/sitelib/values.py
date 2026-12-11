@@ -105,12 +105,21 @@ def is_age(shape: Shape) -> bool:
     return shape["type"] == "structure" and tuple(f["key"] for f in shape["fields"]) == AGE_FIELDS
 
 
-def period(value: Mapping[str, Any]) -> str:
-    """Write Core's Period."""
+UNQUALIFIED_DAYS = frozenset({"unqualified-day", "unqualified_day"})
+"""Core's unit for days that a text counts without calling them calendar or working days."""
+NOT_SAID = "the text does not say calendar or working days"
+"""What goes with such days wherever they are shown, so that they are read as neither kind."""
+
+
+def period(value: Mapping[str, Any], *, many: bool = False) -> str:
+    """Write Core's Period, as one of it or, with `many`, as several."""
     case = str(value["case"])
+    s = "s" if many else ""
     if case == "working-day":
-        return f"working day (of a {value['per_week']}-day week)"
-    return words(case)
+        return f"working day{s} (of a {value['per_week']}-day week)"
+    if case in UNQUALIFIED_DAYS:
+        return f"day{s} ({NOT_SAID})"
+    return words(case) + s
 
 
 def money(value: Mapping[str, Any], context: Context) -> str:
@@ -130,11 +139,8 @@ def ratio(value: Mapping[str, Any]) -> str:
 
 def duration(value: Mapping[str, Any]) -> str:
     """Write Core's Duration, such as `5 years`."""
-    unit = value["unit"]
     count = int(value["count"])
-    if unit["case"] == "working-day":
-        return f"{plural(count, 'working day')} (of a {unit['per_week']}-day week)"
-    return plural(count, words(str(unit["case"])))
+    return f"{number(count)} {period(value['unit'], many=count != 1)}"
 
 
 def actor(value: Mapping[str, Any]) -> str:
@@ -293,7 +299,7 @@ def measure(  # noqa: PLR0911  (one return for each shape)
     if kind == "ratio":
         return Measure(PERCENT * int(value["num"]) / int(value["den"]), "%")
     if kind == "duration":
-        return Measure(float(value["count"]), period(value["unit"]) + "s")
+        return Measure(float(value["count"]), period(value["unit"], many=True))
     if kind == "money":
         code = str(value["currency"])
         return Measure(int(value["minor"]) / 10 ** context.minor_digits.get(code, 0), code)
