@@ -21,10 +21,10 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | Part | Where | What it does |
 | --- | --- | --- |
 | Reading the data | `sitelib/export.py` | Loads the folder and refuses one whose files disagree with its board |
-| Writing HTML | `sitelib/markup.py` | `h()` builds elements and escapes every string from the data; `fill()` fills a template |
+| Writing HTML | `sitelib/markup.py` | `h()` builds elements and escapes every string from the data; `fill()` fills a template; `web_link()` writes a link whose target comes from the data |
 | Words for values | `sitelib/values.py`, `sitelib/show.py` | Show a value by its shape: an amount, a duration, a choice, an outcome |
 | Parts of an answer | `sitelib/facets.py` | Finds the parts of a topic's answer that can be compared |
-| The dots | `sitelib/dots.py`, `sitelib/tilemap.py` | The glyph of each state, the lit colour, the map of tiles |
+| The dots | `sitelib/dots.py`, `sitelib/tilemap.py`, `sitelib/landmap.py` | The glyph of each state, the lit colour, the map of tiles and the land behind it |
 | The page shell | `sitelib/shell.py`, `site/templates/page.html` | The head, the menu, the footer with the notice |
 | The pages | `sitelib/pages/` | One module for each kind of page |
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
@@ -33,15 +33,21 @@ The styles in `site/assets/css/` are joined into one file in a fixed order: `tok
 
 Every page is whole without its scripts: the counts, the map, the tables and the quotes are in the HTML. The scripts add motion, the copy button, the search for a place, and the sorting and linking on Compare.
 
+A link whose target comes from a data file, such as a source's official page, is written as a link only where the target begins with `https://` or `http://`. Any other target is shown as text. A link in an author's notes follows the same rule.
+
+A site built from made-up data says so on every screen: a banner stays at the top of the window as the page scrolls, and each page's title begins with "Made-up data". The build decides this from the `fixture` field of the data, and a real export has no such field.
+
 ## The map of tiles
 
 The home page is the logo made real: one dot for each jurisdiction, with no borders. The places of the dots are computed, not drawn. `site/map/coordinates.json` holds one point for each jurisdiction, from Wikidata. `tools/site/make_tiles.py` projects the points, spreads them, and gives each jurisdiction the nearest free square of a grid of 38 by 20, at the least total distance, and writes `site/map/tiles.json`. A jurisdiction that the registry gains needs a line in the coordinates and one run of that script: the build stops, and says so, when an entry of the board has no tile.
+
+Behind the dots lies the land, as small unlit dots on a grid three times as fine. Land against sea is not a border, and says nothing about whose land it is: it is there so that the map reads as the world at a glance. `tools/site/make_land.py` makes it once from Natural Earth's land polygons, which are in the public domain, and writes `site/map/land.json`; NOTICE names the source file, its release and its checksum, and the script refuses any other file. The map of tiles moves each place a little to give crowded regions room, so the script draws the land in the same moved frame: it takes each square of the fine grid back to the longitude and latitude it stands for, and asks whether that point is inside a polygon. The build turns the grid into one small image, `assets/land.svg`. Run the script again whenever the coordinates change.
 
 ## The dot language
 
 The geometry comes from the logo's own generator: a grid of dots on a disc, unlit dots small and lit dots large, lit below a rising curve.
 
-- **A jurisdiction's dot** is unlit until a topic of its is done. Then it is lit, and its size grows with the share of its launch topics that are done, as the export's `progress` gives it.
+- **A jurisdiction's dot** is small and unlit while it has no merged cell. With a merged cell and none done, it is a ring: the place is started, and the ring's label says what its cells' states say, such as "Merged, waiting for a second reading". Once a topic of its is done the dot is lit, and its size grows with the share of its launch topics that are done, as the export's `progress` gives it. The ring is read from the states of the cells in the board, and is a state and not a count. The board may give a count of merged cells for a jurisdiction, in the optional key `merged`; the map's label shows it where it is present, and the site never adds one up.
 - **The lit colour** of a dot comes from where the dot is, on one gradient that runs from the lower left to the upper right, violet to magenta to orange, as in the logo. Colour is not a second scale: the size says how much, and the gradient says only "lit".
 - **The gradient is kept for lit things**: progress, and the one primary action of a page. Compare is drawn in ink, because its marks say what a law's text says, which is not progress.
 
@@ -58,6 +64,14 @@ A cell has one of the states below. Each has one glyph, told apart by shape as w
 
 `merged` is the state the export gives a merged cell while the ledger holds no level for it. Flags and marks, such as `stale` or `provisional`, are small badges beside the glyph and never a state of their own.
 
+## Answers
+
+An answer is shown by its shape, which the data file carries, and never by its topic: no module knows what a minimum wage is. The words are the names the export gives its fields and choices.
+
+An answer with parts under it is a tree: one line for each field, its name in the label face and its value in the text face, and the fields of a field indented under it. A cell's page shows the tree whole, and gives each top field of the answer an id. Compare's table shows the first words of such an answer and how many fields or items it has, in a `details` that opens to a link to that field on the cell's page. When a reader opens it, the table's script reads the tree from the cell's page and puts it there, so the same tree is shown and it is written in one place. The table does not carry the trees itself: with a deep answer a row's trees weigh about 7 kB, which for 245 jurisdictions would be a page of 1.7 MB.
+
+On Compare, a part of an answer that is an amount is drawn as dots along one axis for each unit, and the lowest and the highest dot are named on the chart. A name is a record and not a sum. A part that is a choice is drawn as rows of dots, in the order the topic declares its choices.
+
 ## Type
 
 Instrument Serif sets the headlines and the large numbers, Instrument Sans the interface, and JetBrains Mono the labels, the counts and the line to copy. All three are served from the site, with their licences beside them.
@@ -68,7 +82,7 @@ Things that move travel on a spring, and only opacity fades on a plain curve. Th
 
 | Motion | What it says |
 | --- | --- |
-| The map opens from the logo's disc, once in a visit | The logo is a picture of this map |
+| The map opens from the logo's disc, once in a visit, and the land arrives after the dots have landed | The logo is a picture of this map |
 | A dot swells under the pointer, and its neighbours with it | This is the place you are about to name |
 | The dot of a place travels from the map to the head of its page, and the dot of a cell from the place's grid to the cell's page | It is the same thing, seen closer |
 | A place's grid of topics unfolds from its dot | The place is made of these cells |
@@ -82,4 +96,17 @@ Nothing loops. A visitor who asks for reduced motion gets every page at rest, wi
 
 - `uvx --python 3.12 pre-commit run --all-files` runs the style kit and Biome, which formats and lints the CSS and the JavaScript at one pinned version. One Biome rule is off, `noDescendingSpecificity`: the styles are ordered by part of the page, which that rule reads as a mistake.
 - `python tools/run_tests.py` runs every test. The site's tests build the site from the real export in the fixture and from made-up data, and run `sitelib/audit.py` on both.
-- `python tools/site/check_site.py OUT` runs the same check on any built folder.
+- `python tools/site/check_site.py OUT` runs the same check on any built folder. It also refuses a link that is neither a file of the site nor a web address, such as one that would run a script.
+
+## What a deploy uploads
+
+A deploy uploads the whole built folder: the pages, one stylesheet, the scripts, the fonts, and the copy of the export under `data/`, which the pages link to and which a researcher can download. Nothing is left out, and nothing is built at the host.
+
+| Built from | Pages | Files | Size | Of which `data/` |
+| --- | --- | --- | --- | --- |
+| The export today, with only Zedland's 47 cells merged | 339 | 462 | 23 MB | 7 MB |
+| Made-up data with 64 places given cells, about 970 cells | 1,306 | 2,396 | 84 MB | 47 MB |
+
+The largest file is `data/board.json`, at 4.6 MB. Each merged cell adds two files, its page and its data file, and about 60 kB between them in the made-up build. If every one of the 10,535 cells were merged at that size, the folder would hold about 21,500 files and about 700 MB. That is an estimate from made-up cells, which are copies of Zedland's, and real cells may be larger or smaller.
+
+Cloudflare Pages takes at most 20,000 files for a site on its free plan and 100,000 on a paid plan, and no file over 25 MiB, by its [limits page](https://developers.cloudflare.com/pages/platform/limits/) as read on 10 December 2026. So the deploy fits the free plan until about 9,800 cells are merged, and the deploy job should fail with a clear message, and not upload a part of the site, if the built folder ever holds more files than the plan allows.

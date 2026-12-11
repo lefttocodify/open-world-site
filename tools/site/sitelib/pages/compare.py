@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from itertools import groupby
 from typing import Any
 
-from sitelib import dots, parts, values
+from sitelib import dots, parts, show, values
 from sitelib.export import matrix_path
 from sitelib.facets import Facet, Reading, choices, facets, read
 from sitelib.markup import Markup, fill, h
@@ -28,6 +28,8 @@ STEPS = 5
 MOST_SCALES = 4
 MOST_CHARTS = 8
 TICKS = 6
+FEW_DATES = 3
+"""A topic whose rules begin on this many dates or fewer gets a line and no timeline."""
 NO_ANSWERS = ("undetermined", "no-rule", "delegated", "not-applicable")
 NICE = (1.0, 2.0, 2.5, 5.0, 10.0)
 
@@ -85,6 +87,22 @@ def point(row: Row, reading: Reading, root: str, **data: object) -> Markup:
     )
 
 
+def end_name(end: str, named: Sequence[tuple[str, str]]) -> Markup:
+    """Return the words at one end of a distribution: who is lowest, or highest, and at what.
+
+    A name is a record and not a sum. Where several share the end, the first is
+    named and the others are said to be there.
+    """
+    name, answer = named[0]
+    words = h(
+        "span",
+        h("b", name if len(named) == 1 else f"{name} and others"),
+        h("span", answer),
+        cls="dist-end-words",
+    )
+    return h("span", words, cls=f"dist-end dist-end-{end}")
+
+
 def scale(rows: Sequence[Row], facet: Facet, unit: str, root: str) -> Markup:
     """Return one scale of a distribution: a column of dots at each value, on one axis."""
     measured = [
@@ -103,6 +121,14 @@ def scale(rows: Sequence[Row], facet: Facet, unit: str, root: str) -> Markup:
         columns.setdefault(round((amount - low) / step), []).append(
             point(row, reading, root, data_m=f"{size:.3f}")
         )
+    ends = {"low": min(amounts)} if not span else {"low": min(amounts), "high": max(amounts)}
+    for end, extreme in ends.items():
+        named = [
+            (row.name, reading.text)
+            for row, reading in measured
+            if reading.measure and reading.measure.amount == extreme
+        ]
+        columns[round((extreme - low) / step)].append(end_name(end, sorted(named)))
     ticks = [
         h("span", tick(low + index * step), style=f"grid-column:{index + 1}")
         for index in range(0, count, STEPS)
@@ -268,7 +294,7 @@ def answers_map(site: Site, rows: Sequence[Row], root: str) -> Markup:
     return h(
         "nav",
         links,
-        cls="world world-answers",
+        cls="world on-land world-answers",
         id="answers-map",
         aria_label="The answers on the map: one dot for each jurisdiction",
         style=f"--cols:{site.tiles.columns};--rows:{site.tiles.rows}",
@@ -283,6 +309,7 @@ def table(
     columns = [facet for facet in facets(matrix["answer_type"]) if len(facet.path) <= 1]
     if any(len(facet.path) > 1 for facet in facets(matrix["answer_type"])):
         columns = top_facets(matrix["answer_type"])
+    narrowed = matrix["answer_type"]["type"] == "narrowed"
     head = [h("th", "Jurisdiction", scope="col", data_sort="text")]
     head += [
         h("th", facet.label, scope="col", data_sort="value", title=facet.description or None)
@@ -304,10 +331,18 @@ def table(
         for facet in columns:
             reading = read(row["outcome"], matrix["answer_type"], facet, context)
             key = f"{reading.measure.amount:020.4f}" if reading.measure else reading.text
+            shown: Markup | str = reading.text
+            part = f"-{facet.path[0]}" if facet.path and not narrowed else ""
+            more = f"{root}cells/{row['jurisdiction']}/{topic}/#{show.ANCHOR}{part}"
+            if reading.shape is not None:
+                tree = show.folded(reading.value, reading.shape, more)
+                if tree is not None:
+                    shown = tree
+                    key = " ".join(show.under(reading.value, reading.shape) or ())
             cells.append(
                 h(
                     "td",
-                    reading.text,
+                    shown,
                     cls="no-answer-cell" if reading.kind != "value" else None,
                     data_key=key,
                 )
@@ -334,6 +369,26 @@ def table(
     )
 
 
+def said(matrix: Mapping[str, Any]) -> str:
+    """Return what a topic's matrix file holds, for the line that cites it."""
+    return (
+        f"{matrix['title']} ({matrix['topic']}, version {matrix['topic_version']}), "
+        f"asked for {matrix['as_of']}"
+    )
+
+
+def table_tools(site: Site, matrix: Mapping[str, Any], root: str) -> Markup:
+    """Return what stands over the table: a place for its filter, its file and how to cite it."""
+    path = matrix_path(str(matrix["topic"]), int(matrix["topic_version"]))
+    return h(
+        "div",
+        h("span", data_table_filter=True),
+        h("a", "Download this table (JSON)", href=f"{root}data/{path}", download=True, cls="more"),
+        h("p", "To cite: ", h("span", parts.cite(site.export, said(matrix)), cls="cite-as")),
+        cls="table-tools",
+    )
+
+
 def top_facets(answer_type: Mapping[str, Any]) -> list[Facet]:
     """Return one facet for each top field of an answer's shape, for the table's columns."""
     if answer_type["type"] == "structure" and not values.is_age(answer_type):
@@ -345,9 +400,11 @@ def top_facets(answer_type: Mapping[str, Any]) -> list[Facet]:
 
 
 def versions(site: Site, rows: Sequence[Row], root: str) -> Markup | None:
-    """Return a timeline of when each jurisdiction's rule changed, where any rule has changed.
+    """Return when each jurisdiction's rule changed, where any rule has changed.
 
-    The dates are the first days of the dated versions in each cell's rule.
+    The dates are the first days of the dated versions in each cell's rule. A few
+    dates are said in a line, and more are drawn as a timeline. Neither says what
+    a rule was on a date: the cell files carry no answer for each version.
     """
     starts: list[tuple[str, Row]] = []
     for row in rows:
@@ -356,6 +413,17 @@ def versions(site: Site, rows: Sequence[Row], root: str) -> Markup | None:
             starts += [(version["in_force"]["start"], row) for version in rule]
     if not starts:
         return None
+    days = sorted({day for day, _ in starts})
+    if len(days) <= FEW_DATES:
+        said = [values.date(day) for day in days]
+        listed = said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"
+        return h(
+            "p",
+            h("b", "When the rule changed. "),
+            f"The dated versions of these rules begin on {listed}. A cell’s page shows what "
+            "each version says.",
+            cls="chart-line",
+        )
     by_year = groupby(sorted(starts, key=lambda item: (item[0], item[1].name)), lambda i: i[0][:4])
     columns = []
     for year, items in by_year:
@@ -393,7 +461,7 @@ def coverage(matrix: Mapping[str, Any]) -> Markup:
     return h(
         "dl",
         [h("div", h("dt", label), h("dd", values.number(count))) for count, label in items],
-        cls="numbers numbers-small",
+        cls="numbers",
     )
 
 
@@ -463,12 +531,13 @@ def page(site: Site, matrix: Mapping[str, Any]) -> Page:
             "charts": Markup("".join(charts[:MOST_CHARTS])),
             "timeline": timeline or Markup(""),
             "answers": answers,
+            "table_tools": table_tools(site, matrix, root) if rows else Markup(""),
             "example": example or Markup(""),
             "data_note": parts.data_note(
                 site.export,
                 [(f"{topic}, version {version}: every answer", matrix_path(topic, version))],
                 root,
-                f"{matrix['title']} ({topic}, version {version}), asked for {matrix['as_of']}",
+                said(matrix),
             ),
         },
     )

@@ -85,7 +85,7 @@ for (const chart of charts) {
             { opacity: 1, offset: 0.2 },
             { transform: "translate(0, 0)", opacity: 1 },
           ],
-          { duration: 1100, delay: index * 9, easing: SPRING, fill: "backwards" },
+          { duration: 1600, delay: 120 + index * 22, easing: SPRING, fill: "backwards" },
         );
       });
     });
@@ -98,6 +98,52 @@ if (table) {
     row.addEventListener("pointerleave", () => mark(row.dataset.id, false));
   }
 }
+
+// A deep answer opens to its tree. The tree is on the cell's own page, and is
+// read from there when the answer is first opened, so that the table does not
+// carry the tree of every jurisdiction. If the page cannot be read, the link to
+// it stays.
+const cellPages = new Map();
+
+function cellPage(address) {
+  if (!cellPages.has(address)) {
+    cellPages.set(
+      address,
+      fetch(address)
+        .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
+        .then((text) => new DOMParser().parseFromString(text, "text/html")),
+    );
+  }
+  return cellPages.get(address);
+}
+
+function unfold(folded) {
+  const more = folded.querySelector(".folded-more");
+  const link = new URL(more.querySelector("a").href);
+  cellPage(link.origin + link.pathname)
+    .then((page) => {
+      const part = page.getElementById(link.hash.slice(1));
+      const tree = (part?.querySelector(":scope > dd") ?? part)?.firstElementChild;
+      if (tree) {
+        more.before(document.importNode(tree, true));
+      }
+    })
+    .catch(() => {
+      delete folded.dataset.read;
+    });
+}
+
+table?.addEventListener(
+  "toggle",
+  (event) => {
+    const folded = event.target;
+    if (folded.matches?.(".folded") && folded.open && !folded.dataset.read) {
+      folded.dataset.read = "yes";
+      unfold(folded);
+    }
+  },
+  true,
+);
 
 // The map shows one part of the answer at a time.
 function showOnMap(chart) {
@@ -183,7 +229,7 @@ if (table) {
     });
   });
 
-  const tools = document.querySelector("[data-table-tools]");
+  const slot = document.querySelector("[data-table-filter]");
   const field = document.createElement("input");
   field.type = "search";
   field.className = "picker";
@@ -195,6 +241,5 @@ if (table) {
       row.hidden = !row.cells[0].dataset.key.toLowerCase().includes(typed);
     }
   });
-  tools.append(field);
-  tools.hidden = false;
+  slot?.append(field);
 }
