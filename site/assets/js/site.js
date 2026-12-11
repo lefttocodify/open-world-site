@@ -96,3 +96,21 @@ function roll(node) {
 for (const node of document.querySelectorAll("[data-roll]")) {
   roll(node);
 }
+
+// The field beside the line, on a page without the map: once the typed name is
+// one jurisdiction's, the line names it. The map has a field of its own, which
+// also marks the dots.
+const picker = document.querySelector(".picker");
+if (picker && !document.getElementById("map")) {
+  const line = picker.closest("[data-prompt]").querySelector(".prompt-line");
+  const places = [...document.querySelectorAll("#places option")];
+  picker.addEventListener("input", () => {
+    const typed = picker.value.trim().toLowerCase();
+    const named = places.filter((place) => place.value.toLowerCase() === typed);
+    const begun = places.filter((place) => place.value.toLowerCase().startsWith(typed));
+    const chosen = named[0] ?? (typed !== "" && begun.length === 1 ? begun[0] : null);
+    line.textContent = chosen
+      ? `${line.dataset.base}, for the jurisdiction ${chosen.dataset.id}.`
+      : `${line.dataset.base}.`;
+  });
+}

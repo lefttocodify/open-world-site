@@ -1,0 +1,72 @@
+/* Join, About and Leaderboard: the pages that explain. */
+
+.join-head {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.join-head .lede {
+  max-width: 44rem;
+}
+
+.join-head .prompt {
+  margin-top: 1rem;
+}
+
+.join-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  margin-top: 2rem;
+}
+
+.join-columns > div {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  color: var(--ink-2);
+}
+
+.join-facts {
+  display: grid;
+  gap: 0;
+}
+
+.join-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.join-facts > div:first-child {
+  border-top: 1.5px solid var(--ink);
+}
+
+.join-facts dt {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding-top: 0.2rem;
+}
+
+.join-facts dd {
+  color: var(--ink-2);
+}
+
+.join-facts a {
+  display: block;
+  width: fit-content;
+  margin-top: 0.35rem;
+  color: var(--ink);
+}
+
+@media (max-width: 48rem) {
+  .join-columns,
+  .join-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
