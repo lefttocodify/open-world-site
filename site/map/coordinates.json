@@ -1,0 +1,1230 @@
+{
+  "source": "Wikidata, the coordinate location (P625) of each entry's item, read on 2026-12-10. Wikidata's structured data is dedicated to the public domain under CC0 1.0.",
+  "entries": {
+    "AD": {
+      "wikidata": "Q228",
+      "latitude": 42.5425,
+      "longitude": 1.6
+    },
+    "AE": {
+      "wikidata": "Q878",
+      "latitude": 24.4,
+      "longitude": 54.3
+    },
+    "AF": {
+      "wikidata": "Q889",
+      "latitude": 33,
+      "longitude": 66
+    },
+    "AG": {
+      "wikidata": "Q781",
+      "latitude": 17.1167,
+      "longitude": -61.85
+    },
+    "AI": {
+      "wikidata": "Q25228",
+      "latitude": 18.2272,
+      "longitude": -63.0489
+    },
+    "AL": {
+      "wikidata": "Q222",
+      "latitude": 41,
+      "longitude": 20
+    },
+    "AM": {
+      "wikidata": "Q399",
+      "latitude": 40.3833,
+      "longitude": 44.95
+    },
+    "AO": {
+      "wikidata": "Q916",
+      "latitude": -12.35,
+      "longitude": 17.35
+    },
+    "AR": {
+      "wikidata": "Q414",
+      "latitude": -34,
+      "longitude": -64
+    },
+    "AS": {
+      "wikidata": "Q16641",
+      "latitude": -14.2958,
+      "longitude": -170.7075
+    },
+    "AT": {
+      "wikidata": "Q40",
+      "latitude": 48,
+      "longitude": 14
+    },
+    "AU": {
+      "wikidata": "Q408",
+      "latitude": -25,
+      "longitude": 133
+    },
+    "AW": {
+      "wikidata": "Q21203",
+      "latitude": 12.515,
+      "longitude": -69.975
+    },
+    "AX": {
+      "wikidata": "Q5689",
+      "latitude": 60.25,
+      "longitude": 20
+    },
+    "AZ": {
+      "wikidata": "Q227",
+      "latitude": 40.3,
+      "longitude": 47.7
+    },
+    "BA": {
+      "wikidata": "Q225",
+      "latitude": 44,
+      "longitude": 18
+    },
+    "BB": {
+      "wikidata": "Q244",
+      "latitude": 13.17,
+      "longitude": -59.5525
+    },
+    "BD": {
+      "wikidata": "Q902",
+      "latitude": 24.0167,
+      "longitude": 89.8667
+    },
+    "BE": {
+      "wikidata": "Q31",
+      "latitude": 50.6411,
+      "longitude": 4.6681
+    },
+    "BF": {
+      "wikidata": "Q965",
+      "latitude": 12.2667,
+      "longitude": -2.0667
+    },
+    "BG": {
+      "wikidata": "Q219",
+      "latitude": 42.75,
+      "longitude": 25.5
+    },
+    "BH": {
+      "wikidata": "Q398",
+      "latitude": 26.0675,
+      "longitude": 50.5511
+    },
+    "BI": {
+      "wikidata": "Q967",
+      "latitude": -3.6667,
+      "longitude": 29.8167
+    },
+    "BJ": {
+      "wikidata": "Q962",
+      "latitude": 8.8333,
+      "longitude": 2.1833
+    },
+    "BL": {
+      "wikidata": "Q25362",
+      "latitude": 17.8977,
+      "longitude": -62.8342
+    },
+    "BM": {
+      "wikidata": "Q23635",
+      "latitude": 32.32,
+      "longitude": -64.74
+    },
+    "BN": {
+      "wikidata": "Q921",
+      "latitude": 4.4,
+      "longitude": 114.5667
+    },
+    "BO": {
+      "wikidata": "Q750",
+      "latitude": -17.0569,
+      "longitude": -64.9912
+    },
+    "BQ": {
+      "wikidata": "Q27561",
+      "latitude": 12.1833,
+      "longitude": -68.2333
+    },
+    "BR": {
+      "wikidata": "Q155",
+      "latitude": -14,
+      "longitude": -53
+    },
+    "BS": {
+      "wikidata": "Q778",
+      "latitude": 25,
+      "longitude": -77.4
+    },
+    "BT": {
+      "wikidata": "Q917",
+      "latitude": 27.45,
+      "longitude": 90.5
+    },
+    "BW": {
+      "wikidata": "Q963",
+      "latitude": -22.2,
+      "longitude": 23.7
+    },
+    "BY": {
+      "wikidata": "Q184",
+      "latitude": 53.5283,
+      "longitude": 28.0467
+    },
+    "BZ": {
+      "wikidata": "Q242",
+      "latitude": 17.0667,
+      "longitude": -88.7
+    },
+    "CA": {
+      "wikidata": "Q16",
+      "latitude": 56,
+      "longitude": -109
+    },
+    "CC": {
+      "wikidata": "Q36004",
+      "latitude": -12.1175,
+      "longitude": 96.895
+    },
+    "CD": {
+      "wikidata": "Q974",
+      "latitude": -2.88,
+      "longitude": 23.6561
+    },
+    "CF": {
+      "wikidata": "Q929",
+      "latitude": 6.7,
+      "longitude": 20.9
+    },
+    "CG": {
+      "wikidata": "Q971",
+      "latitude": -0.75,
+      "longitude": 15.3833
+    },
+    "CH": {
+      "wikidata": "Q39",
+      "latitude": 46.7986,
+      "longitude": 8.232
+    },
+    "CI": {
+      "wikidata": "Q1008",
+      "latitude": 8,
+      "longitude": -6
+    },
+    "CK": {
+      "wikidata": "Q26988",
+      "latitude": -21.2,
+      "longitude": -159.8
+    },
+    "CL": {
+      "wikidata": "Q298",
+      "latitude": -33,
+      "longitude": -71
+    },
+    "CM": {
+      "wikidata": "Q1009",
+      "latitude": 5.1333,
+      "longitude": 12.65
+    },
+    "CN": {
+      "wikidata": "Q148",
+      "latitude": 35.8447,
+      "longitude": 103.4519
+    },
+    "CO": {
+      "wikidata": "Q739",
+      "latitude": 4,
+      "longitude": -73.25
+    },
+    "CR": {
+      "wikidata": "Q800",
+      "latitude": 10,
+      "longitude": -84
+    },
+    "CU": {
+      "wikidata": "Q241",
+      "latitude": 22,
+      "longitude": -79.5
+    },
+    "CV": {
+      "wikidata": "Q1011",
+      "latitude": 15.3,
+      "longitude": -23.7
+    },
+    "CW": {
+      "wikidata": "Q25279",
+      "latitude": 12.2,
+      "longitude": -69
+    },
+    "CX": {
+      "wikidata": "Q31063",
+      "latitude": -10.49,
+      "longitude": 105.6275
+    },
+    "CY": {
+      "wikidata": "Q229",
+      "latitude": 35,
+      "longitude": 33
+    },
+    "CZ": {
+      "wikidata": "Q213",
+      "latitude": 50,
+      "longitude": 15
+    },
+    "DE": {
+      "wikidata": "Q183",
+      "latitude": 51,
+      "longitude": 10
+    },
+    "DJ": {
+      "wikidata": "Q977",
+      "latitude": 11.8,
+      "longitude": 42.4333
+    },
+    "DK": {
+      "wikidata": "Q35",
+      "latitude": 56,
+      "longitude": 10
+    },
+    "DM": {
+      "wikidata": "Q784",
+      "latitude": 15.4167,
+      "longitude": -61.3333
+    },
+    "DO": {
+      "wikidata": "Q786",
+      "latitude": 18.8,
+      "longitude": -70.2
+    },
+    "DZ": {
+      "wikidata": "Q262",
+      "latitude": 28,
+      "longitude": 1
+    },
+    "EC": {
+      "wikidata": "Q736",
+      "latitude": -1,
+      "longitude": -78
+    },
+    "EE": {
+      "wikidata": "Q191",
+      "latitude": 59,
+      "longitude": 26
+    },
+    "EG": {
+      "wikidata": "Q79",
+      "latitude": 27,
+      "longitude": 29
+    },
+    "EH": {
+      "wikidata": "Q6250",
+      "latitude": 25,
+      "longitude": -13
+    },
+    "ER": {
+      "wikidata": "Q986",
+      "latitude": 15.4833,
+      "longitude": 38.25
+    },
+    "ES": {
+      "wikidata": "Q29",
+      "latitude": 40.2,
+      "longitude": -3.5
+    },
+    "ET": {
+      "wikidata": "Q115",
+      "latitude": 9,
+      "longitude": 40
+    },
+    "FI": {
+      "wikidata": "Q33",
+      "latitude": 65,
+      "longitude": 27
+    },
+    "FJ": {
+      "wikidata": "Q712",
+      "latitude": -18,
+      "longitude": 178
+    },
+    "FK": {
+      "wikidata": "Q9648",
+      "latitude": -51.73,
+      "longitude": -59.22
+    },
+    "FM": {
+      "wikidata": "Q702",
+      "latitude": 6.9167,
+      "longitude": 158.1833
+    },
+    "FO": {
+      "wikidata": "Q4628",
+      "latitude": 61.9699,
+      "longitude": -6.8445
+    },
+    "FR": {
+      "wikidata": "Q142",
+      "latitude": 47,
+      "longitude": 2
+    },
+    "GA": {
+      "wikidata": "Q1000",
+      "latitude": -0.6833,
+      "longitude": 11.5
+    },
+    "GB": {
+      "wikidata": "Q145",
+      "latitude": 54.6,
+      "longitude": -2
+    },
+    "GD": {
+      "wikidata": "Q769",
+      "latitude": 12.1,
+      "longitude": -61.7
+    },
+    "GE": {
+      "wikidata": "Q230",
+      "latitude": 42,
+      "longitude": 44
+    },
+    "GF": {
+      "wikidata": "Q3769",
+      "latitude": 4,
+      "longitude": -53
+    },
+    "GG": {
+      "wikidata": "Q25230",
+      "latitude": 49.45,
+      "longitude": -2.5833
+    },
+    "GH": {
+      "wikidata": "Q117",
+      "latitude": 7.9465,
+      "longitude": -1.0232
+    },
+    "GI": {
+      "wikidata": "Q1410",
+      "latitude": 36.14,
+      "longitude": -5.35
+    },
+    "GL": {
+      "wikidata": "Q223",
+      "latitude": 72,
+      "longitude": -40
+    },
+    "GM": {
+      "wikidata": "Q1005",
+      "latitude": 13.5,
+      "longitude": -15.5
+    },
+    "GN": {
+      "wikidata": "Q1006",
+      "latitude": 10,
+      "longitude": -11
+    },
+    "GP": {
+      "wikidata": "Q17012",
+      "latitude": 16.25,
+      "longitude": -61.5
+    },
+    "GQ": {
+      "wikidata": "Q983",
+      "latitude": 1.5,
+      "longitude": 10
+    },
+    "GR": {
+      "wikidata": "Q41",
+      "latitude": 38.5,
+      "longitude": 23
+    },
+    "GS": {
+      "wikidata": "Q35086",
+      "latitude": -54.25,
+      "longitude": -36.75
+    },
+    "GT": {
+      "wikidata": "Q774",
+      "latitude": 15.5,
+      "longitude": -90.25
+    },
+    "GU": {
+      "wikidata": "Q16635",
+      "latitude": 13.5,
+      "longitude": 144.8
+    },
+    "GW": {
+      "wikidata": "Q1007",
+      "latitude": 12,
+      "longitude": -15
+    },
+    "GY": {
+      "wikidata": "Q734",
+      "latitude": 5.7333,
+      "longitude": -59.3167
+    },
+    "HK": {
+      "wikidata": "Q8646",
+      "latitude": 22.2783,
+      "longitude": 114.1586
+    },
+    "HN": {
+      "wikidata": "Q783",
+      "latitude": 14.6333,
+      "longitude": -86.8167
+    },
+    "HR": {
+      "wikidata": "Q224",
+      "latitude": 45.25,
+      "longitude": 15.4667
+    },
+    "HT": {
+      "wikidata": "Q790",
+      "latitude": 19,
+      "longitude": -72.8
+    },
+    "HU": {
+      "wikidata": "Q28",
+      "latitude": 47,
+      "longitude": 19
+    },
+    "ID": {
+      "wikidata": "Q252",
+      "latitude": -2,
+      "longitude": 118
+    },
+    "IE": {
+      "wikidata": "Q27",
+      "latitude": 53,
+      "longitude": -8
+    },
+    "IL": {
+      "wikidata": "Q801",
+      "latitude": 31,
+      "longitude": 35
+    },
+    "IM": {
+      "wikidata": "Q9676",
+      "latitude": 54.235,
+      "longitude": -4.525
+    },
+    "IN": {
+      "wikidata": "Q668",
+      "latitude": 22.8,
+      "longitude": 83
+    },
+    "IO": {
+      "wikidata": "Q43448",
+      "latitude": -6,
+      "longitude": 71.5
+    },
+    "IQ": {
+      "wikidata": "Q796",
+      "latitude": 33,
+      "longitude": 43
+    },
+    "IR": {
+      "wikidata": "Q794",
+      "latitude": 32,
+      "longitude": 53
+    },
+    "IS": {
+      "wikidata": "Q189",
+      "latitude": 65,
+      "longitude": -19
+    },
+    "IT": {
+      "wikidata": "Q38",
+      "latitude": 42.5,
+      "longitude": 12.5
+    },
+    "JE": {
+      "wikidata": "Q785",
+      "latitude": 49.19,
+      "longitude": -2.11
+    },
+    "JM": {
+      "wikidata": "Q766",
+      "latitude": 18.18,
+      "longitude": -77.4
+    },
+    "JO": {
+      "wikidata": "Q810",
+      "latitude": 31.2,
+      "longitude": 36.5
+    },
+    "JP": {
+      "wikidata": "Q17",
+      "latitude": 35,
+      "longitude": 136
+    },
+    "KE": {
+      "wikidata": "Q114",
+      "latitude": 0.1,
+      "longitude": 38
+    },
+    "KG": {
+      "wikidata": "Q813",
+      "latitude": 41,
+      "longitude": 75
+    },
+    "KH": {
+      "wikidata": "Q424",
+      "latitude": 12.5,
+      "longitude": 105
+    },
+    "KI": {
+      "wikidata": "Q710",
+      "latitude": 1.4667,
+      "longitude": 173.0333
+    },
+    "KM": {
+      "wikidata": "Q970",
+      "latitude": -12.3,
+      "longitude": 43.7
+    },
+    "KN": {
+      "wikidata": "Q763",
+      "latitude": 17.2717,
+      "longitude": -62.6667
+    },
+    "KP": {
+      "wikidata": "Q423",
+      "latitude": 40,
+      "longitude": 127
+    },
+    "KR": {
+      "wikidata": "Q884",
+      "latitude": 36,
+      "longitude": 128
+    },
+    "KW": {
+      "wikidata": "Q817",
+      "latitude": 29.1667,
+      "longitude": 47.6
+    },
+    "KY": {
+      "wikidata": "Q5785",
+      "latitude": 19.5,
+      "longitude": -80.5
+    },
+    "KZ": {
+      "wikidata": "Q232",
+      "latitude": 48,
+      "longitude": 68
+    },
+    "LA": {
+      "wikidata": "Q819",
+      "latitude": 18.2,
+      "longitude": 104.1
+    },
+    "LB": {
+      "wikidata": "Q822",
+      "latitude": 33.8333,
+      "longitude": 35.7667
+    },
+    "LC": {
+      "wikidata": "Q760",
+      "latitude": 13.8833,
+      "longitude": -60.9667
+    },
+    "LI": {
+      "wikidata": "Q347",
+      "latitude": 47.145,
+      "longitude": 9.5539
+    },
+    "LK": {
+      "wikidata": "Q854",
+      "latitude": 7,
+      "longitude": 81
+    },
+    "LR": {
+      "wikidata": "Q1014",
+      "latitude": 6.5333,
+      "longitude": -9.75
+    },
+    "LS": {
+      "wikidata": "Q1013",
+      "latitude": -29.55,
+      "longitude": 28.25
+    },
+    "LT": {
+      "wikidata": "Q37",
+      "latitude": 55.2,
+      "longitude": 24
+    },
+    "LU": {
+      "wikidata": "Q32",
+      "latitude": 49.77,
+      "longitude": 6.13
+    },
+    "LV": {
+      "wikidata": "Q211",
+      "latitude": 57,
+      "longitude": 25
+    },
+    "LY": {
+      "wikidata": "Q1016",
+      "latitude": 27,
+      "longitude": 17
+    },
+    "MA": {
+      "wikidata": "Q1028",
+      "latitude": 32,
+      "longitude": -6
+    },
+    "MC": {
+      "wikidata": "Q235",
+      "latitude": 43.7311,
+      "longitude": 7.42
+    },
+    "MD": {
+      "wikidata": "Q217",
+      "latitude": 47.25,
+      "longitude": 28.5167
+    },
+    "ME": {
+      "wikidata": "Q236",
+      "latitude": 42.7667,
+      "longitude": 19.2167
+    },
+    "MF": {
+      "wikidata": "Q126125",
+      "latitude": 18.0753,
+      "longitude": -63.06
+    },
+    "MG": {
+      "wikidata": "Q1019",
+      "latitude": -20,
+      "longitude": 47
+    },
+    "MH": {
+      "wikidata": "Q709",
+      "latitude": 9.82,
+      "longitude": 169.29
+    },
+    "MK": {
+      "wikidata": "Q221",
+      "latitude": 41.65,
+      "longitude": 21.7167
+    },
+    "ML": {
+      "wikidata": "Q912",
+      "latitude": 17,
+      "longitude": -4
+    },
+    "MM": {
+      "wikidata": "Q836",
+      "latitude": 22,
+      "longitude": 96
+    },
+    "MN": {
+      "wikidata": "Q711",
+      "latitude": 46,
+      "longitude": 105
+    },
+    "MO": {
+      "wikidata": "Q14773",
+      "latitude": 22.19,
+      "longitude": 113.5381
+    },
+    "MP": {
+      "wikidata": "Q16644",
+      "latitude": 16.705,
+      "longitude": 145.78
+    },
+    "MQ": {
+      "wikidata": "Q17054",
+      "latitude": 14.65,
+      "longitude": -61.015
+    },
+    "MR": {
+      "wikidata": "Q1025",
+      "latitude": 21,
+      "longitude": -11
+    },
+    "MS": {
+      "wikidata": "Q13353",
+      "latitude": 16.75,
+      "longitude": -62.2
+    },
+    "MT": {
+      "wikidata": "Q233",
+      "latitude": 35.9,
+      "longitude": 14.4
+    },
+    "MU": {
+      "wikidata": "Q1027",
+      "latitude": -20.2,
+      "longitude": 57.5
+    },
+    "MV": {
+      "wikidata": "Q826",
+      "latitude": 4.18,
+      "longitude": 73.51
+    },
+    "MW": {
+      "wikidata": "Q1020",
+      "latitude": -13,
+      "longitude": 34
+    },
+    "MX": {
+      "wikidata": "Q96",
+      "latitude": 23,
+      "longitude": -102
+    },
+    "MY": {
+      "wikidata": "Q833",
+      "latitude": 3.7805,
+      "longitude": 102.3144
+    },
+    "MZ": {
+      "wikidata": "Q1029",
+      "latitude": -19,
+      "longitude": 35
+    },
+    "NA": {
+      "wikidata": "Q1030",
+      "latitude": -23,
+      "longitude": 17
+    },
+    "NC": {
+      "wikidata": "Q33788",
+      "latitude": -21.25,
+      "longitude": 165.3
+    },
+    "NE": {
+      "wikidata": "Q1032",
+      "latitude": 17,
+      "longitude": 10
+    },
+    "NF": {
+      "wikidata": "Q31057",
+      "latitude": -29.0333,
+      "longitude": 167.9497
+    },
+    "NG": {
+      "wikidata": "Q1033",
+      "latitude": 9,
+      "longitude": 8
+    },
+    "NI": {
+      "wikidata": "Q811",
+      "latitude": 13,
+      "longitude": -85
+    },
+    "NL": {
+      "wikidata": "Q29999",
+      "latitude": 52.3667,
+      "longitude": 4.8833
+    },
+    "NO": {
+      "wikidata": "Q20",
+      "latitude": 59.9333,
+      "longitude": 10.6833
+    },
+    "NP": {
+      "wikidata": "Q837",
+      "latitude": 28,
+      "longitude": 84
+    },
+    "NR": {
+      "wikidata": "Q697",
+      "latitude": -0.5275,
+      "longitude": 166.935
+    },
+    "NU": {
+      "wikidata": "Q34020",
+      "latitude": -19.05,
+      "longitude": -169.9167
+    },
+    "NZ": {
+      "wikidata": "Q664",
+      "latitude": -41.2,
+      "longitude": 174
+    },
+    "OM": {
+      "wikidata": "Q842",
+      "latitude": 21,
+      "longitude": 57
+    },
+    "PA": {
+      "wikidata": "Q804",
+      "latitude": 8.6167,
+      "longitude": -80.3667
+    },
+    "PE": {
+      "wikidata": "Q419",
+      "latitude": -9.4,
+      "longitude": -76
+    },
+    "PF": {
+      "wikidata": "Q30971",
+      "latitude": -17.7,
+      "longitude": -149.4
+    },
+    "PG": {
+      "wikidata": "Q691",
+      "latitude": -6.3,
+      "longitude": 147
+    },
+    "PH": {
+      "wikidata": "Q928",
+      "latitude": 12,
+      "longitude": 123
+    },
+    "PK": {
+      "wikidata": "Q843",
+      "latitude": 30,
+      "longitude": 71
+    },
+    "PL": {
+      "wikidata": "Q36",
+      "latitude": 52,
+      "longitude": 19
+    },
+    "PM": {
+      "wikidata": "Q34617",
+      "latitude": 46.85,
+      "longitude": -56.3
+    },
+    "PN": {
+      "wikidata": "Q35672",
+      "latitude": -25.0678,
+      "longitude": -130.1046
+    },
+    "PR": {
+      "wikidata": "Q1183",
+      "latitude": 18.25,
+      "longitude": -66.5
+    },
+    "PS": {
+      "wikidata": "Q219060",
+      "latitude": 32,
+      "longitude": 35.25
+    },
+    "PT": {
+      "wikidata": "Q45",
+      "latitude": 38.7,
+      "longitude": -9.1833
+    },
+    "PW": {
+      "wikidata": "Q695",
+      "latitude": 7.4667,
+      "longitude": 134.55
+    },
+    "PY": {
+      "wikidata": "Q733",
+      "latitude": -23.5,
+      "longitude": -58
+    },
+    "QA": {
+      "wikidata": "Q846",
+      "latitude": 25.2695,
+      "longitude": 51.2128
+    },
+    "RE": {
+      "wikidata": "Q17070",
+      "latitude": -21.1144,
+      "longitude": 55.5325
+    },
+    "RO": {
+      "wikidata": "Q218",
+      "latitude": 46,
+      "longitude": 25
+    },
+    "RS": {
+      "wikidata": "Q403",
+      "latitude": 43.95,
+      "longitude": 20.9333
+    },
+    "RU": {
+      "wikidata": "Q159",
+      "latitude": 66.4167,
+      "longitude": 94.25
+    },
+    "RW": {
+      "wikidata": "Q1037",
+      "latitude": -2,
+      "longitude": 30
+    },
+    "SA": {
+      "wikidata": "Q851",
+      "latitude": 23.7167,
+      "longitude": 44.1167
+    },
+    "SB": {
+      "wikidata": "Q685",
+      "latitude": -9.4667,
+      "longitude": 159.8167
+    },
+    "SC": {
+      "wikidata": "Q1042",
+      "latitude": -7.1,
+      "longitude": 52.7667
+    },
+    "SD": {
+      "wikidata": "Q1049",
+      "latitude": 15,
+      "longitude": 32
+    },
+    "SE": {
+      "wikidata": "Q34",
+      "latitude": 61,
+      "longitude": 15
+    },
+    "SG": {
+      "wikidata": "Q334",
+      "latitude": 1.3,
+      "longitude": 103.8
+    },
+    "SH": {
+      "wikidata": "Q192184",
+      "latitude": -15.9245,
+      "longitude": -5.7181
+    },
+    "SI": {
+      "wikidata": "Q215",
+      "latitude": 46,
+      "longitude": 15
+    },
+    "SJ": {
+      "wikidata": "Q842829",
+      "latitude": 78.6352,
+      "longitude": 21.9939
+    },
+    "SK": {
+      "wikidata": "Q214",
+      "latitude": 48.7,
+      "longitude": 19.7
+    },
+    "SL": {
+      "wikidata": "Q1044",
+      "latitude": 8.5,
+      "longitude": -12.1
+    },
+    "SM": {
+      "wikidata": "Q238",
+      "latitude": 43.9333,
+      "longitude": 12.4667
+    },
+    "SN": {
+      "wikidata": "Q1041",
+      "latitude": 14.3667,
+      "longitude": -14.2833
+    },
+    "SO": {
+      "wikidata": "Q1045",
+      "latitude": 6,
+      "longitude": 47
+    },
+    "SR": {
+      "wikidata": "Q730",
+      "latitude": 4,
+      "longitude": -56
+    },
+    "SS": {
+      "wikidata": "Q958",
+      "latitude": 7,
+      "longitude": 30
+    },
+    "ST": {
+      "wikidata": "Q1039",
+      "latitude": 0.3167,
+      "longitude": 6.6
+    },
+    "SV": {
+      "wikidata": "Q792",
+      "latitude": 13.6689,
+      "longitude": -88.8661
+    },
+    "SX": {
+      "wikidata": "Q26273",
+      "latitude": 18.0319,
+      "longitude": -63.0678
+    },
+    "SY": {
+      "wikidata": "Q858",
+      "latitude": 35.2167,
+      "longitude": 38.5833
+    },
+    "SZ": {
+      "wikidata": "Q1050",
+      "latitude": -26.4833,
+      "longitude": 31.4333
+    },
+    "TC": {
+      "wikidata": "Q18221",
+      "latitude": 21.78,
+      "longitude": -71.8
+    },
+    "TD": {
+      "wikidata": "Q657",
+      "latitude": 15.4667,
+      "longitude": 19.4
+    },
+    "TF": {
+      "wikidata": "Q129003",
+      "latitude": -43,
+      "longitude": 67
+    },
+    "TG": {
+      "wikidata": "Q945",
+      "latitude": 8.25,
+      "longitude": 1.1833
+    },
+    "TH": {
+      "wikidata": "Q869",
+      "latitude": 14,
+      "longitude": 101
+    },
+    "TJ": {
+      "wikidata": "Q863",
+      "latitude": 38.5833,
+      "longitude": 71.3667
+    },
+    "TK": {
+      "wikidata": "Q36823",
+      "latitude": -9.1667,
+      "longitude": -171.8333
+    },
+    "TL": {
+      "wikidata": "Q574",
+      "latitude": -8.9667,
+      "longitude": 125.75
+    },
+    "TM": {
+      "wikidata": "Q874",
+      "latitude": 39,
+      "longitude": 60
+    },
+    "TN": {
+      "wikidata": "Q948",
+      "latitude": 34,
+      "longitude": 10
+    },
+    "TO": {
+      "wikidata": "Q678",
+      "latitude": -20.5878,
+      "longitude": -174.8103
+    },
+    "TR": {
+      "wikidata": "Q43",
+      "latitude": 39,
+      "longitude": 36
+    },
+    "TT": {
+      "wikidata": "Q754",
+      "latitude": 10.6667,
+      "longitude": -61.5167
+    },
+    "TV": {
+      "wikidata": "Q672",
+      "latitude": -7.475,
+      "longitude": 178.0056
+    },
+    "TW": {
+      "wikidata": "Q865",
+      "latitude": 24,
+      "longitude": 121
+    },
+    "TZ": {
+      "wikidata": "Q924",
+      "latitude": -6.3069,
+      "longitude": 34.8539
+    },
+    "UA": {
+      "wikidata": "Q212",
+      "latitude": 49,
+      "longitude": 32
+    },
+    "UG": {
+      "wikidata": "Q1036",
+      "latitude": 1.28,
+      "longitude": 32.39
+    },
+    "US": {
+      "wikidata": "Q30",
+      "latitude": 39.8282,
+      "longitude": -98.5795
+    },
+    "UY": {
+      "wikidata": "Q77",
+      "latitude": -33,
+      "longitude": -56
+    },
+    "UZ": {
+      "wikidata": "Q265",
+      "latitude": 41,
+      "longitude": 66
+    },
+    "VA": {
+      "wikidata": "Q237",
+      "latitude": 41.904,
+      "longitude": 12.453
+    },
+    "VC": {
+      "wikidata": "Q757",
+      "latitude": 13.25,
+      "longitude": -61.2
+    },
+    "VE": {
+      "wikidata": "Q717",
+      "latitude": 8,
+      "longitude": -67
+    },
+    "VG": {
+      "wikidata": "Q25305",
+      "latitude": 18.445,
+      "longitude": -64.54
+    },
+    "VI": {
+      "wikidata": "Q11703",
+      "latitude": 18.3333,
+      "longitude": -64.8333
+    },
+    "VN": {
+      "wikidata": "Q881",
+      "latitude": 16,
+      "longitude": 108
+    },
+    "VU": {
+      "wikidata": "Q686",
+      "latitude": -16.6333,
+      "longitude": 168.0167
+    },
+    "WF": {
+      "wikidata": "Q35555",
+      "latitude": -14.3018,
+      "longitude": -178.1093
+    },
+    "WS": {
+      "wikidata": "Q683",
+      "latitude": -13.745,
+      "longitude": -172.2175
+    },
+    "YE": {
+      "wikidata": "Q805",
+      "latitude": 15.5,
+      "longitude": 48
+    },
+    "YT": {
+      "wikidata": "Q17063",
+      "latitude": -12.8431,
+      "longitude": 45.1383
+    },
+    "ZA": {
+      "wikidata": "Q258",
+      "latitude": -29,
+      "longitude": 24
+    },
+    "ZM": {
+      "wikidata": "Q953",
+      "latitude": -14,
+      "longitude": 28
+    },
+    "ZW": {
+      "wikidata": "Q954",
+      "latitude": -19,
+      "longitude": 30
+    }
+  }
+}
