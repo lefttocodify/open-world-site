@@ -10,19 +10,23 @@ takes:
 1. Ask the project for a short-lived upload token.
 2. Ask which files Pages does not hold yet, by their keys, and send those.
 3. Tell Pages that every key of the site is in use.
-4. Create a deployment from a manifest, which maps each path to its key.
+4. Create a deployment from a manifest, which maps each path to its key. The
+   site's `_headers` goes with this request as a file of the form, since it is a
+   setting of the deployment and not a file that Pages serves.
 
 A file's key is the first 32 hexadecimal digits of the BLAKE3 hash of its
 content in base64 followed by its extension. Pages accepts any key and serves
 nothing for a wrong one, so after each deployment this reads files back from the
-deployment's own address and compares them with what was sent. The site is
-deployed to a branch that is not the production branch first, and to production
-only when that reading back agrees.
+deployment's own address and compares them with what was sent. It also reads
+the first page's content security policy, which must be the one in `_headers`.
+The site is deployed to a branch that is not the production branch first, and
+to production only when that reading back agrees.
 """
 
 from __future__ import annotations
 
 import base64
+import email.message
 import hashlib
 import json
 import secrets
@@ -31,11 +35,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from sitelib import blake3
+from sitelib import blake3, headers
 
 API = "https://api.cloudflare.com/client/v4"
 AGENT = "site-deploy/1 (python-urllib)"
@@ -116,8 +120,17 @@ class Request:
     body: bytes | None = None
 
 
-Send = Callable[[Request], tuple[int, bytes]]
-"""Sends a request and returns the status and the body of the answer."""
+@dataclass(frozen=True)
+class Reply:
+    """What a request got: the status, the body, and the headers by their names in lower case."""
+
+    status: int
+    body: bytes
+    headers: Mapping[str, str] = field(default_factory=dict)
+
+
+Send = Callable[[Request], Reply]
+"""Sends a request and returns what it got."""
 
 
 def key_of(content: bytes, name: str) -> str:
@@ -179,27 +192,62 @@ def batches(
         yield batch
 
 
-def send(request: Request) -> tuple[int, bytes]:
-    """Send a request over the network, and return the status and the body."""
+def settings(site: Path) -> str | None:
+    """Return the site's `_headers`, which goes with a deployment, or None if it has none.
+
+    Raises:
+        UploadError: the file is not text, is not in the form Pages reads, or is
+            over what Pages takes.
+    """
+    file = site / headers.NAME
+    if not file.is_file():
+        return None
+    try:
+        written = file.read_text(encoding="utf-8")
+        headers.read(written)
+    except (ValueError, headers.HeadersError) as error:
+        raise UploadError(f"{file} cannot be sent: {error}") from error
+    return written
+
+
+def named(message: email.message.Message) -> dict[str, str]:
+    """Return the headers of an answer by their names in lower case, repeated ones joined."""
+    return {name.lower(): ", ".join(message.get_all(name) or []) for name in message}
+
+
+def send(request: Request) -> Reply:
+    """Send a request over the network, and return what it got."""
     asked = urllib.request.Request(  # noqa: S310  (the address is https, written in this module)
         request.url, data=request.body, method=request.method, headers=dict(request.headers)
     )
     try:
         with urllib.request.urlopen(asked, timeout=120) as reply:  # noqa: S310
-            return reply.status, reply.read()
+            return Reply(reply.status, reply.read(), named(reply.headers))
     except urllib.error.HTTPError as error:
-        return error.code, error.read()
+        return Reply(error.code, error.read(), named(error.headers))
     except (urllib.error.URLError, TimeoutError) as error:
         host = urllib.parse.urlsplit(request.url).netloc
         raise UploadError(f"{request.method} to {host} got no answer: {error}") from error
 
 
-def form(fields: Mapping[str, str]) -> tuple[str, bytes]:
-    """Return a form of text fields as a request body, with its content type."""
+def form(fields: Mapping[str, str], files: Mapping[str, str] | None = None) -> tuple[str, bytes]:
+    """Return a form as a request body, with its content type.
+
+    `fields` are sent as text. `files` are sent as files, each named as its field
+    is, which is how Pages takes a setting such as `_headers`.
+    """
     boundary = secrets.token_hex(16)
     lines = []
     for name, value in fields.items():
         lines += [f"--{boundary}", f'Content-Disposition: form-data; name="{name}"', "", value]
+    for name, value in (files or {}).items():
+        lines += [
+            f"--{boundary}",
+            f'Content-Disposition: form-data; name="{name}"; filename="{name}"',
+            "Content-Type: application/octet-stream",
+            "",
+            value,
+        ]
     lines += [f"--{boundary}--", ""]
     return f"multipart/form-data; boundary={boundary}", "\r\n".join(lines).encode()
 
@@ -220,12 +268,12 @@ class Pages:
         headers = {"Authorization": f"Bearer {token}", "User-Agent": AGENT}
         if kind is not None:
             headers["Content-Type"] = kind
-        status, raw = self._send(Request(method, url, headers, body))
+        reply = self._send(Request(method, url, headers, body))
         try:
-            answer = json.loads(raw)
+            answer = json.loads(reply.body)
         except ValueError:
             answer = None
-        return status, answer
+        return reply.status, answer
 
     def _result(self, what: str, status: int, answer: Any) -> Any:  # noqa: ANN401
         """Return the result of an answer of the API, or say why there is none."""
@@ -236,9 +284,14 @@ class Pages:
         raise UploadError(f"Cloudflare refused to {what} (status {status}): {said or 'no reason'}")
 
     def _account(
-        self, what: str, method: str, path: str, fields: Mapping[str, str] | None = None
+        self,
+        what: str,
+        method: str,
+        path: str,
+        fields: Mapping[str, str] | None = None,
+        files: Mapping[str, str] | None = None,
     ) -> Any:  # noqa: ANN401
-        kind, body = form(fields) if fields is not None else (None, None)
+        kind, body = form(fields, files) if fields is not None else (None, None)
         status, answer = self._call(method, self._project + path, self._token, body, kind)
         return self._result(what, status, answer)
 
@@ -303,8 +356,17 @@ class Pages:
             say(f"sent {sent} of {len(wanted)}")
         self._files("record the files", "upsert-hashes", {"hashes": keys})
 
-    def deploy(self, site: Sequence[Asset], branch: str, commit: str | None) -> str:
-        """Create a deployment of the site on a branch, and return its own address."""
+    def deploy(
+        self,
+        site: Sequence[Asset],
+        branch: str,
+        commit: str | None,
+        settings: str | None = None,
+    ) -> str:
+        """Create a deployment of the site on a branch, and return its own address.
+
+        `settings` is the site's `_headers`, which is sent as a file of the form.
+        """
         fields = {
             "manifest": json.dumps(
                 {asset.path: asset.key for asset in site}, separators=(",", ":")
@@ -314,7 +376,8 @@ class Pages:
         if commit:
             fields["commit_hash"] = commit
             fields["commit_dirty"] = "false"
-        result = self._account("create the deployment", "POST", "/deployments", fields)
+        files = {headers.NAME: settings} if settings is not None else None
+        result = self._account("create the deployment", "POST", "/deployments", fields, files)
         url = result.get("url") if isinstance(result, dict) else None
         if not isinstance(url, str) or not url.startswith("https://"):
             raise UploadError("Cloudflare created a deployment and gave no address for it")
@@ -339,68 +402,97 @@ def served_at(path: str) -> str:
     return path
 
 
+def policy_of(settings: str | None) -> str | None:
+    """Return the content security policy that a site's `_headers` gives its first page."""
+    if settings is None:
+        return None
+    return headers.sent_with(headers.read(settings), "/", headers.POLICY_HEADER)
+
+
 def read_back(
     url: str,
     site: Sequence[Asset],
+    policy: str | None = None,
     send: Send = send,
     wait: Callable[[float], None] = time.sleep,
 ) -> None:
     """Read some files back from a deployment, and compare them with what was sent.
 
-    A new deployment may take a moment to answer, so each file is tried a few
-    times.
+    With a `policy`, the first page must also come back with it as its content
+    security policy. A new deployment may take a moment to answer, so each file
+    is tried a few times.
 
     Raises:
-        UploadError: a file is not served, or is served with other content.
+        UploadError: a file is not served, or is served with other content, or
+            the first page is served without the policy.
     """
     for asset in sample(site):
         wanted = hashlib.sha256(asset.file.read_bytes()).hexdigest()
-        status = 0
+        guarded = policy is not None and asset.path == "/index.html"
+        said = "nothing was read"
         for attempt in range(TRIES):
             if attempt:
                 wait(WAIT)
-            status, body = send(Request("GET", url + served_at(asset.path), {"User-Agent": AGENT}))
-            if status == OK and hashlib.sha256(body).hexdigest() == wanted:
-                break
+            reply = send(Request("GET", url + served_at(asset.path), {"User-Agent": AGENT}))
+            if reply.status != OK or hashlib.sha256(reply.body).hexdigest() != wanted:
+                said = f"does not serve the file that was sent (last status {reply.status})"
+                continue
+            got = reply.headers.get(headers.POLICY_HEADER.lower())
+            if guarded and got != policy:
+                said = (
+                    "serves the file without the content security policy of "
+                    f"{headers.NAME}: it sent {got!r}"
+                )
+                continue
+            break
         else:
-            raise UploadError(
-                f"{url}{served_at(asset.path)} does not serve the file that was sent "
-                f"(last status {status})"
-            )
+            raise UploadError(f"{url}{served_at(asset.path)} {said}")
 
 
-def plan(site: Sequence[Asset]) -> str:
+def plan(site: Sequence[Asset], settings: str | None = None) -> str:
     """Say what an upload of the site would send."""
     size = sum(asset.size for asset in site)
     different = len({asset.key for asset in site})
     largest = max(site, key=lambda asset: asset.size)
+    rules = len(headers.read(settings)) if settings is not None else 0
     return (
         f"{len(site)} files, {different} of them different, {size} bytes in all; "
-        f"the largest is {largest.path} at {largest.size} bytes"
+        f"the largest is {largest.path} at {largest.size} bytes; "
+        + (
+            f"{headers.NAME} goes with the deployment, with {rules} rules"
+            if settings is not None
+            else f"the folder holds no {headers.NAME}"
+        )
     )
 
 
-def publish(
+def publish(  # noqa: PLR0913, PLR0917  (what to send and where, and the two parts a test replaces)
     site: Sequence[Asset],
     pages: Pages,
     commit: str | None = None,
     say: Callable[[str], None] = print,
-    reader: Callable[[str, Sequence[Asset]], None] = read_back,
+    reader: Callable[[str, Sequence[Asset], str | None], None] = read_back,
+    settings: str | None = None,
 ) -> str:
     """Upload the site, deploy it to the check branch, read it back, then deploy to production.
 
-    Returns the address of the production deployment.
+    `settings` is the site's `_headers`, which goes with each deployment. Returns
+    the address of the production deployment.
     """
+    policy = policy_of(settings)
+    agree = "the files read back from {} are the files that were sent" + (
+        ", and the first page carries the policy" if policy is not None else ""
+    )
     production = pages.production_branch()
     if production == CHECK_BRANCH:
         raise UploadError(f"the production branch is {production}, which this keeps for checks")
     pages.upload(site, say)
-    first = pages.deploy(site, CHECK_BRANCH, commit)
+    first = pages.deploy(site, CHECK_BRANCH, commit, settings)
     say(f"deployed to the branch {CHECK_BRANCH} at {first}")
-    reader(first, site)
-    say("the files read back from it are the files that were sent")
-    live = pages.deploy(site, production, commit)
+    reader(first, site, policy)
+    say(agree.format("it"))
+    live = pages.deploy(site, production, commit, settings)
     say(f"deployed to the production branch {production} at {live}")
-    reader(live, site)
-    say("the files read back from production are the files that were sent")
+    reader(live, site, policy)
+    say(agree.format("production"))
     return live

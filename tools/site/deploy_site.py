@@ -10,7 +10,9 @@ send, and sends nothing: it needs no token and opens no connection.
 Without it, the command reads the account from `CLOUDFLARE_ACCOUNT_ID` and the
 token from `CLOUDFLARE_API_TOKEN`, uploads the files, deploys them to the branch
 `check`, reads some of them back, and only then deploys to the project's
-production branch and reads them back again. It uses the standard library only.
+production branch and reads them back again. The folder's `_headers` goes with
+each deployment, and the first page must come back with the content security
+policy it gives. It uses the standard library only.
 """
 
 from __future__ import annotations
@@ -36,7 +38,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         site = upload.assets(arguments.site)
-        print(upload.plan(site))
+        settings = upload.settings(arguments.site)
+        print(upload.plan(site, settings))
         if arguments.dry_run:
             print(f"dry run: nothing was sent to the project {arguments.project}")
             return 0
@@ -49,7 +52,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 1
         pages = upload.Pages(account, token, arguments.project)
-        upload.publish(site, pages, arguments.commit)
+        upload.publish(site, pages, arguments.commit, settings=settings)
     except upload.UploadError as error:
         print(f"deploy_site.py: {error}", file=sys.stderr)
         return 1

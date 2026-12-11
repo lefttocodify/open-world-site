@@ -19,8 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sitelib import export as exports
+from sitelib import headers, landmap, shell, tilemap
 from sitelib import join as joins
-from sitelib import landmap, shell, tilemap
 from sitelib.pages import about, cell, compare, home, join, jurisdiction, leaderboard
 
 STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css", "more.css")
@@ -133,5 +133,6 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
     )
     (assets / "land.svg").write_text(landmap.drawing(land), encoding="utf-8")
     (out / "join.txt").write_text(join_text, encoding="utf-8")
-    files += 3 + copy_tree(data, out / "data")
+    (out / headers.NAME).write_text(headers.text(), encoding="utf-8")
+    files += 4 + copy_tree(data, out / "data")
     return Built(written, written + files)
