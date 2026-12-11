@@ -6,13 +6,20 @@ import html
 import re
 import unittest
 from pathlib import Path
+from typing import Any
 
 import support
-from sitelib import audit, build, values
+from sitelib import audit, build, dots, values
 
 ON_A_MAP = re.compile(r"""class="tile[^>]*data-id="ZZ""")
 OUTSIDE = re.compile(r"""(?:src|href)=["']?https?://|url\(["']?https?://|@import""")
 TOPIC = "labor.minimum-wage"
+TITLE = re.compile(r"<title>([^<]*)</title>")
+FOLDED = re.compile(
+    r"""<details class="folded"><summary>.*?</summary><p class="folded-more">"""
+    r"""<a href="\.\./\.\./(cells/[^"#]+)/#([^"]+)">""",
+    re.S,
+)
 
 
 def pages(site: Path) -> list[Path]:
@@ -89,6 +96,18 @@ class MadeUp(unittest.TestCase):
     def test_no_page_of_the_real_site_says_so(self) -> None:
         for page in pages(support.real_site()):
             self.assertNotIn('class="fixture"', text(page), page)
+            self.assertNotIn("Made-up", text(page), page)
+
+    def test_every_title_of_the_made_up_site_begins_with_it(self) -> None:
+        for page in pages(support.demo_site()):
+            title = TITLE.search(text(page))
+            self.assertIsNotNone(title, page)
+            self.assertTrue(title and title[1].startswith("Made-up data · "), page)
+
+    def test_the_banner_stays_at_the_top_of_the_window(self) -> None:
+        rule = re.search(r"\.fixture\s*\{[^}]*\}", text(support.demo_site() / "assets/site.css"))
+        self.assertIsNotNone(rule)
+        self.assertIn("position: sticky", rule[0] if rule else "")
 
 
 class Invented(unittest.TestCase):
@@ -102,6 +121,53 @@ class Invented(unittest.TestCase):
         for site in (support.real_site(), support.demo_site()):
             for path in ("jurisdictions/ZZ", "jurisdictions/ZZ/harbour", f"cells/ZZ/{TOPIC}"):
                 self.assertIn('class="invented"', text(site / path / "index.html"), path)
+
+
+class Started(unittest.TestCase):
+    def test_a_place_with_merged_cells_and_none_done_is_a_ring(self) -> None:
+        entry: dict[str, Any] = {"progress": {"count": 0, "of": 43}, "cells": [{"state": "open"}]}
+        self.assertEqual(dots.standing(entry), ("unlit", None))
+        self.assertEqual(dots.place_look(entry, 0.5, 0.5, 38)[0], "tile")
+        entry["cells"].append({"state": "L1"})
+        self.assertEqual(dots.standing(entry), ("started", "Merged, waiting for a second reading"))
+        self.assertEqual(dots.place_look(entry, 0.5, 0.5, 38)[0], "tile started")
+        entry["cells"].append({"state": "merged"})
+        self.assertEqual(dots.standing(entry), ("started", "Merged, level not recorded yet"))
+        entry["progress"]["count"] = 1
+        self.assertEqual(dots.standing(entry), ("lit", None))
+        self.assertEqual(dots.place_look(entry, 0.5, 0.5, 38)[0], "tile lit")
+
+    def test_the_map_draws_each_place_as_its_cells_stand(self) -> None:
+        board = support.read(support.demo_export() / "board.json")
+        home = text(support.demo_site() / "index.html")
+        seen = set()
+        for entry in board["jurisdictions"]:
+            tile = re.search(
+                rf'''class="(tile[^"]*)"[^>]*data-id="{entry["jurisdiction"]}"''', home
+            )
+            if tile is None:
+                continue
+            drawn, _ = dots.standing(entry)
+            seen.add(drawn)
+            self.assertEqual("lit" in tile[1].split(), drawn == "lit", entry["jurisdiction"])
+            self.assertEqual(
+                "started" in tile[1].split(), drawn == "started", entry["jurisdiction"]
+            )
+        self.assertLessEqual({"lit", "unlit"}, seen)
+
+    def test_at_zero_no_place_on_the_map_is_lit_or_started(self) -> None:
+        home = text(support.real_site() / "index.html")
+        self.assertIsNone(re.search(r"""class="tile (lit|started)""", home))
+        zedland = text(support.real_site() / "jurisdictions/ZZ/index.html")
+        self.assertIn("started", zedland)
+
+
+class Backdrop(unittest.TestCase):
+    def test_the_land_is_a_file_of_the_site_s_own(self) -> None:
+        for site in (support.real_site(), support.demo_site()):
+            self.assertTrue((site / "assets/land.svg").is_file())
+            self.assertIn('url("land.svg")', text(site / "assets/site.css"))
+            self.assertIn("on-land", text(site / "index.html"))
 
 
 class Compare(unittest.TestCase):
@@ -118,6 +184,28 @@ class Compare(unittest.TestCase):
     def test_the_page_links_to_the_file_behind_it(self) -> None:
         page = text(support.demo_site() / "compare" / TOPIC / "index.html")
         self.assertIn(f"data/matrix/{TOPIC}/1.json", page)
+
+    def test_the_file_and_the_citation_stand_over_the_table(self) -> None:
+        page = text(support.demo_site() / "compare" / TOPIC / "index.html")
+        tools = page[page.index('class="table-tools"') : page.index("<table")]
+        self.assertIn("Download this table (JSON)", tools)
+        self.assertIn(f'href="../../data/matrix/{TOPIC}/1.json" download', tools)
+        self.assertIn('class="cite-as"', tools)
+
+    def test_the_lowest_and_the_highest_answer_are_named_on_the_chart(self) -> None:
+        page = text(support.demo_site() / "compare" / TOPIC / "index.html")
+        self.assertIn("dist-end-low", page)
+        self.assertIn("dist-end-high", page)
+
+    def test_a_deep_answer_folds_in_the_table_to_a_link_to_its_tree(self) -> None:
+        site = support.demo_site()
+        found = 0
+        for page in sorted((site / "compare").glob("*/index.html")):
+            for path, part in FOLDED.findall(text(page)):
+                cell = text(site / path / "index.html")
+                self.assertIn(f' id="{part}">', cell, path)
+                found += 1
+        self.assertGreater(found, 0)
 
 
 if __name__ == "__main__":

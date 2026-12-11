@@ -144,18 +144,23 @@ def cite_key(cite: Mapping[str, Any]) -> str:
     return f"{cite['jurisdiction']}|{cite['provision']}|{cite['version']}|{cite['language']}"
 
 
+def cite(export: Export, what: str) -> str:
+    """Return the line that cites a piece of the export: who, what, when and from which commit."""
+    board = export.board
+    source = board["built_from"]
+    return (
+        f"{board['licence']['attribution']}. {what}. Data generated "
+        f"{board['generated_at']} from {source['repo']} at {source['commit'][:12]}."
+    )
+
+
 def data_note(export: Export, paths: Sequence[tuple[str, str]], root: str, what: str) -> Markup:
     """Return the note under a view: the data behind it, its licence and how to cite it.
 
     `paths` gives each file as its label and its path in the export.
     """
     board = export.board
-    source = board["built_from"]
     links = [h("li", h("a", label, href=f"{root}data/{path}")) for label, path in paths]
-    cite = (
-        f"{board['licence']['attribution']}. {what}. Data generated "
-        f"{board['generated_at']} from {source['repo']} at {source['commit'][:12]}."
-    )
     return h(
         "aside",
         h("h2", "The data behind this page", cls="label"),
@@ -167,6 +172,6 @@ def data_note(export: Export, paths: Sequence[tuple[str, str]], root: str, what:
             ". ",
             str(board["licence"]["law_text"]),
         ),
-        h("p", "To cite: ", h("span", cite, cls="cite-as")),
+        h("p", "To cite: ", h("span", cite(export, what), cls="cite-as")),
         cls="data-note",
     )

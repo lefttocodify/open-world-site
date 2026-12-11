@@ -47,6 +47,9 @@ class Reading:
     text: str
     measure: Measure | None = None
     choice: str | None = None
+    value: Any = None
+    """The value itself, with its shape, where the answer gives one."""
+    shape: Shape | None = None
 
 
 def unwrap(shape: Shape) -> Shape:
@@ -94,6 +97,8 @@ def _settle(value: Any, shape: Shape, context: Context) -> Reading:  # noqa: ANN
         values.text(value, shape, context),
         values.measure(value, shape, context),
         values.choice(value, shape),
+        value,
+        shape,
     )
 
 

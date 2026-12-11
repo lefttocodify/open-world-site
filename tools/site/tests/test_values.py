@@ -6,7 +6,7 @@ import unittest
 from typing import Any
 
 import support  # noqa: F401  (puts the site's modules on the path)
-from sitelib import values
+from sitelib import show, values
 
 CONTEXT = values.Context.of([{"code": "ZZD", "minor_digits": 2}])
 RATE: dict[str, Any] = {"amount": {"currency": "ZZD", "minor": 1250}, "per": {"case": "hour"}}
@@ -48,6 +48,59 @@ class Measures(unittest.TestCase):
 
     def test_a_shape_that_is_no_quantity_has_no_measure(self) -> None:
         self.assertIsNone(values.measure(True, {"type": "boolean"}, CONTEXT))
+
+
+STEP: dict[str, Any] = {
+    "type": "variant",
+    "cases": [
+        {
+            "case": "decision",
+            "description": "An actor decides alone.",
+            "fields": [{"key": "actor", "description": "", "shape": {"type": "string"}}],
+        },
+        {"case": "referendum", "description": "", "fields": []},
+    ],
+}
+
+
+class Folded(unittest.TestCase):
+    def test_a_value_on_one_line_has_nothing_under_it(self) -> None:
+        self.assertIsNone(show.under(RATE, {"type": "rate"}))
+        self.assertIsNone(show.under({"case": "referendum"}, STEP))
+        self.assertIsNone(show.under([], {"type": "list", "item": STEP}))
+        self.assertIsNone(show.folded(RATE, {"type": "rate"}, "cells/ZZ/t/#says"))
+
+    def test_a_choice_with_fields_is_named_with_their_count(self) -> None:
+        self.assertEqual(
+            show.under({"case": "decision", "actor": "a"}, STEP), ("Decision", "1 field")
+        )
+
+    def test_a_list_is_named_by_the_choices_of_its_first_items(self) -> None:
+        steps = [{"case": "decision", "actor": "a"}, {"case": "referendum"}]
+        shape = {"type": "list", "item": STEP}
+        self.assertEqual(show.under(steps, shape), ("Decision, Referendum", "2 items"))
+        self.assertEqual(
+            show.under(steps * 2, shape), ("Decision, Referendum, Decision …", "4 items")
+        )
+        self.assertEqual(
+            show.under(["a", "b"], {"type": "list", "item": {"type": "string"}}), ("", "2 items")
+        )
+
+    def test_a_folded_value_opens_to_a_link_to_its_tree(self) -> None:
+        value = {"case": "decision", "actor": "the cabinet"}
+        written = str(show.folded(value, STEP, "cells/ZZ/t/#says-step"))
+        self.assertTrue(written.startswith('<details class="folded"><summary>'))
+        self.assertIn('<a href="cells/ZZ/t/#says-step">', written)
+
+    def test_an_anchor_names_the_top_fields_of_an_answer_and_no_deeper_one(self) -> None:
+        shape = {
+            "type": "structure",
+            "fields": [{"key": "step", "description": "", "shape": STEP}],
+        }
+        written = show.block({"step": {"case": "decision", "actor": "a"}}, shape, CONTEXT, "says")
+        self.assertEqual(written.count(" id="), 1)
+        self.assertIn('<div id="says-step">', written)
+        self.assertNotIn(" id=", show.block({"step": {"case": "referendum"}}, shape, CONTEXT))
 
 
 if __name__ == "__main__":

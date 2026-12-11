@@ -57,8 +57,9 @@ def answer(cell: Mapping[str, Any], context: Context) -> Markup:
     given = cell["answer"]
     return h(
         "div",
-        show.outcome(given["outcome"], cell["answer_type"], context),
+        show.outcome(given["outcome"], cell["answer_type"], context, show.ANCHOR),
         cls=f"answer-value answer-{given['outcome']['case']}",
+        id=show.ANCHOR,
     )
 
 
@@ -287,6 +288,13 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
     )
 
 
+def asked(facts: Any) -> str:  # noqa: ANN401
+    """Say which facts the question was asked with: the topic's standard ones, where it has any."""
+    if not facts:
+        return "Asked as the topic states the question, which takes no facts."
+    return f"Asked with the topic’s standard facts: {show.plain(facts)}."
+
+
 def sources(cell: Mapping[str, Any]) -> Markup:
     """Return every snapshot the cell cites, or say that it rests on searches alone."""
     if not cell["sources"]:
@@ -378,9 +386,7 @@ def page(site: Site, cell: Mapping[str, Any]) -> Page:
             "question": cell["question"],
             "as_of": values.date(given["as_of"]),
             "answer": answer(cell, context),
-            "asked": (
-                f"Asked with the topic’s standard facts: {show.plain(given['standard_facts'])}."
-            ),
+            "asked": asked(given["standard_facts"]),
             "trust": trust(cell),
             "rule": rule(cell),
             "human": human(cell),
