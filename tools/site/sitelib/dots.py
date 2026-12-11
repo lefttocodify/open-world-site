@@ -75,6 +75,11 @@ FLAG_LABELS = {
     "provisional": "Provisional",
     "dual-model": "Dual-model",
 }
+REVIEW_LABELS = {
+    "cross-read": "Cross-read",
+    "dual-model": "Dual-model reading",
+}
+"""The kinds of review a cell file lists. A kind is a badge, and never a state or a level."""
 
 
 def colour(position: float) -> str:
@@ -194,9 +199,22 @@ def glyph(state: str, **attributes: object) -> Markup:
     )
 
 
-def badges(names: Sequence[str]) -> Markup:
-    """Return flags and marks as small badges."""
-    return h("span", [h("span", FLAG_LABELS.get(n, n), cls=f"badge badge-{n}") for n in names])
+def badges(names: Sequence[str], reviews: Sequence[Mapping[str, Any]] = ()) -> Markup:
+    """Return flags and marks as small badges, and after them each kind of review a cell has.
+
+    A kind is shown once, however many reviews of it the cell has. The mark
+    `dual-model` is the ledger's word for the same reading, so a cell that carries
+    it gets no second badge for that kind.
+    """
+    kinds = dict.fromkeys(str(review["kind"]) for review in reviews)
+    if "dual-model" in names:
+        kinds.pop("dual-model", None)
+    return h(
+        "span",
+        [h("span", FLAG_LABELS.get(n, n), cls=f"badge badge-{n}") for n in names],
+        [h("span", REVIEW_LABELS[kind], cls=f"badge review-{kind}") for kind in kinds],
+        cls="badges",
+    )
 
 
 def world_map(

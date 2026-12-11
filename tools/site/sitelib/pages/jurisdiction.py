@@ -98,7 +98,13 @@ def action(site: Site, cell: Mapping[str, Any], root: str) -> Markup | None:
 
 
 def card(site: Site, cell: Mapping[str, Any], topic: Mapping[str, Any], root: str) -> Markup:
-    """Return one topic's card."""
+    """Return one topic's card.
+
+    The board says a cell's state, flags and marks. Whether it has been reviewed,
+    and how, is in the cell's own file, which a merged cell has.
+    """
+    merged = site.export.cells.get(str(cell["cell"]))
+    reviews = merged["reviews"] if merged is not None else ()
     return h(
         "li",
         h("span", dots.glyph(cell["state"]), cls="card-dot"),
@@ -111,7 +117,7 @@ def card(site: Site, cell: Mapping[str, Any], topic: Mapping[str, Any], root: st
         h(
             "div",
             h("span", dots.STATE_LABELS[cell["state"]], cls="state-words"),
-            dots.badges([*cell["flags"], *cell["marks"]]),
+            dots.badges([*cell["flags"], *cell["marks"]], reviews),
             cls="card-state",
         ),
         h("div", action(site, cell, root), cls="card-act"),
