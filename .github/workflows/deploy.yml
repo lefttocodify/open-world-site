@@ -1,0 +1,90 @@
+# Deploy: build the site and upload it to Cloudflare Pages. See docs/site.md.
+#
+# - build holds no secret. It builds the site with Python's standard library,
+#   from the real export kept in tools/site/fixtures/, checks the folder, and
+#   keeps it for the next job. It never builds from made-up data.
+# - deploy runs in the protected environment "deploy", which only main can use
+#   and which holds the two secrets. It builds nothing and installs nothing: it
+#   fetches the folder that build made and runs tools/site/deploy_site.py, which
+#   is the standard library only. While the repository variable SITE_DEPLOY is
+#   not "on", it is a dry run: it says what it would send, reads no secret and
+#   sends nothing. Once it is "on", it uploads the folder, deploys it to the
+#   branch "check" of the Pages project, reads files back from that deployment,
+#   and only then deploys to production and reads back again.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  PAGES_PROJECT: open-world-laws
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # check out the commit
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the site from the real export, and check it
+        run: |
+          python3 tools/site/fixtures/pack.py unpack "$RUNNER_TEMP/export"
+          python3 tools/site/build_site.py --data "$RUNNER_TEMP/export" --out "$RUNNER_TEMP/site"
+          python3 tools/site/check_site.py "$RUNNER_TEMP/site"
+          python3 tools/site/deploy_site.py --site "$RUNNER_TEMP/site" --project "$PAGES_PROJECT" --dry-run
+          tar -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/site.tar" .
+      - name: Keep the built folder for the deploy
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: deploy
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: deploy
+    permissions:
+      contents: read # check out main, for the upload script
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the folder that build made
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}
+      - name: Unpack it
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          tar -C "$RUNNER_TEMP/site" -xf "$RUNNER_TEMP/site.tar"
+      - name: Say what an upload would send, and send nothing
+        if: vars.SITE_DEPLOY != 'on'
+        run: python3 tools/site/deploy_site.py --site "$RUNNER_TEMP/site" --project "$PAGES_PROJECT" --dry-run
+      - name: Upload it, read it back, and deploy it to production
+        if: vars.SITE_DEPLOY == 'on'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: >-
+          python3 tools/site/deploy_site.py --site "$RUNNER_TEMP/site"
+          --project "$PAGES_PROJECT" --commit "$GITHUB_SHA"

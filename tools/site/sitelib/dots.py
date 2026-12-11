@@ -200,8 +200,8 @@ def world_map(
 
     Each dot's radius says what share of the jurisdiction's cells are done, and a
     lit dot takes its colours from its place on the map, as in the logo. A place
-    with merged cells and none done is a ring. `merged`, a count of a place's
-    merged cells, is shown where the export gives it and never worked out here.
+    with merged cells and none done is a ring. `merged_cells`, the export's count of a
+    place's merged cells, is shown where a board carries it and never worked out here.
     """
     links = []
     for entry in jurisdictions:
@@ -228,7 +228,7 @@ def world_map(
                 data_done=progress["count"],
                 data_of=progress["of"],
                 data_state=words,
-                data_merged=entry.get("merged"),
+                data_merged=entry.get("merged_cells"),
             )
         )
     return h(
