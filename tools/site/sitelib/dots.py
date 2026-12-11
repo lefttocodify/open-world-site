@@ -1,9 +1,11 @@
 """The site's dot language, taken from the logo's own geometry.
 
-The logo is a world drawn as a grid of dots: an unlit dot has a radius of 0.15 of
-the grid step, a lit one 0.36, and the lit dots share one gradient that runs from
-the lower left of the figure to its upper right. Every figure of dots on the site
-follows those three rules, so that the map reads as the logo come alive.
+The logo is a world drawn as a grid of dots: an unlit dot is small, a lit one is
+large, and the lit dots share one gradient that runs from the lower left of the
+figure to its upper right. Every figure of dots on the site follows those three
+rules, so that the map reads as the logo come alive. The site draws a lit dot
+larger than the logo does, up to almost the whole grid step, so that what is done
+is seen from across the room.
 """
 
 from __future__ import annotations
@@ -16,10 +18,19 @@ from typing import Any
 from sitelib.markup import Markup, h
 from sitelib.tilemap import Tiles
 
-UNLIT_RADIUS = 0.15
-LIT_RADIUS = 0.36
-STARTED_RADIUS = 0.2
-"""The radius of a dot whose share is just above nothing: lit, and visibly so."""
+UNLIT_RADIUS = 0.16
+LIT_RADIUS = 0.47
+STARTED_RADIUS = 0.3
+"""The radius of a dot whose share is just above nothing: lit, and visibly so. A
+place with merged cells and none done is a ring of this radius."""
+
+STARTED_WORDS = (
+    ("merged", "Merged, level not recorded yet"),
+    ("L1", "Merged, waiting for a second reading"),
+    ("L2", "Merged, not done yet"),
+    ("L3", "Merged, not done yet"),
+)
+"""What a ring says, by the first of these states that a cell of the place has."""
 
 # The lit gradient on a light page: violet, magenta, orange, as (offset, red, green, blue).
 STOPS = ((0.0, 0x7A, 0x35, 0xD6), (0.45, 0xE0, 0x40, 0x9F), (0.75, 0xFF, 0x7A, 0x59))
@@ -103,6 +114,32 @@ def lit_radius(count: int, of: int) -> float:
     return round(STARTED_RADIUS + (LIT_RADIUS - STARTED_RADIUS) * share, 3)
 
 
+def standing(entry: Mapping[str, Any]) -> tuple[str, str | None]:
+    """Return how a jurisdiction's dot is drawn, and the words a ring carries.
+
+    The dot is `lit` once a cell is done, `started` while it has merged cells and
+    none done, and `unlit` otherwise. This is read from the cells' states, and it
+    is a state and not a count.
+    """
+    if entry["progress"]["count"] > 0:
+        return "lit", None
+    states = {cell["state"] for cell in entry["cells"]}
+    for state, words in STARTED_WORDS:
+        if state in states:
+            return "started", words
+    return "unlit", None
+
+
+def place_look(entry: Mapping[str, Any], x: float, y: float, across: int) -> tuple[str, str]:
+    """Return the classes and the style of a jurisdiction's dot, at a place in its figure."""
+    progress = entry["progress"]
+    drawn, _ = standing(entry)
+    if drawn == "unlit":
+        return "tile", f"--rad:{UNLIT_RADIUS}"
+    radius = lit_radius(progress["count"], progress["of"]) if drawn == "lit" else STARTED_RADIUS
+    return f"tile {drawn}", f"--rad:{radius};{lit_style(x, y, radius / across)}"
+
+
 def sprite() -> Markup:
     """Return the glyphs of the six states, as symbols for `glyph` to use."""
     ring = {"cx": 12, "cy": 12, "r": 7.7, "fill": "none", "stroke_width": 1.9}
@@ -162,18 +199,18 @@ def world_map(
     """Return the world of dots: one link for each jurisdiction, placed on the tile map.
 
     Each dot's radius says what share of the jurisdiction's cells are done, and a
-    lit dot takes its colours from its place on the map, as in the logo.
+    lit dot takes its colours from its place on the map, as in the logo. A place
+    with merged cells and none done is a ring. `merged`, a count of a place's
+    merged cells, is shown where the export gives it and never worked out here.
     """
     links = []
     for entry in jurisdictions:
         column, row = tiles.place(entry["jurisdiction"])
         progress = entry["progress"]
-        radius = lit_radius(progress["count"], progress["of"])
-        lit = progress["count"] > 0
         x, y = (column + 0.5) / tiles.columns, (row + 0.5) / tiles.rows
-        style = f"grid-area:{row + 1}/{column + 1};--rad:{radius}"
-        if lit:
-            style += ";" + lit_style(x, y, radius / tiles.columns)
+        classes, look = place_look(entry, x, y, tiles.columns)
+        _, words = standing(entry)
+        said = f"{entry['name']}: {progress['count']} of {progress['of']} done"
         native = next(
             (n["name"] for n in entry["native_names"] if n["name"] != entry["name"]), None
         )
@@ -181,25 +218,23 @@ def world_map(
             h(
                 "a",
                 h("i"),
-                h(
-                    "span",
-                    f"{entry['name']}: {progress['count']} of {progress['of']} done",
-                    cls="sr",
-                ),
-                cls="tile lit" if lit else "tile",
+                h("span", f"{said}. {words}" if words else said, cls="sr"),
+                cls=classes,
                 href=f"{root}jurisdictions/{entry['jurisdiction']}/",
-                style=style,
+                style=f"grid-area:{row + 1}/{column + 1};{look}",
                 data_id=entry["jurisdiction"],
                 data_name=entry["name"],
                 data_native=native,
                 data_done=progress["count"],
                 data_of=progress["of"],
+                data_state=words,
+                data_merged=entry.get("merged"),
             )
         )
     return h(
         "nav",
         links,
-        cls="world",
+        cls="world on-land",
         id=name,
         aria_label="The map: one dot for each jurisdiction",
         style=f"--cols:{tiles.columns};--rows:{tiles.rows}",

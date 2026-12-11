@@ -12,11 +12,12 @@ import { carry, Label, SPRING, still } from "./lib.js";
 const world = document.getElementById("map");
 const tiles = [...world.querySelectorAll(".tile")];
 const label = new Label(world.parentElement);
-const LENS_REACH = 2.4;
+const LENS_REACH = 2.6;
 
 function describe(tile) {
-  const { name, native, done, of } = tile.dataset;
-  return [name, native, `${done} of ${of} done`];
+  const { name, native, done, of, state, merged } = tile.dataset;
+  const count = merged ? `${merged} merged` : null;
+  return [name, native, `${done} of ${of} done`, count, state];
 }
 
 function centre(tile) {
@@ -55,7 +56,7 @@ function open() {
     const dy = (middle.row + from.row + 0.5 - to.row) * step;
     tile.firstElementChild.animate(
       [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }],
-      { duration: 1250, delay: 420 + from.far * 16, easing: SPRING, fill: "backwards" },
+      { duration: 1500, delay: 700 + from.far * 34, easing: SPRING, fill: "backwards" },
     );
   });
   document.documentElement.classList.remove("opening");

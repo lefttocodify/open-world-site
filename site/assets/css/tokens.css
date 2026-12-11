@@ -117,6 +117,8 @@
   --magenta: #e0409f;
   --orange: #ff7a59;
   --lit: linear-gradient(to top right, var(--violet), var(--magenta) 45%, var(--orange) 75%);
+  /* The same gradient under ink text: it starts past the violet, where ink reads. */
+  --lit-action: linear-gradient(to right, #c93daa, var(--magenta) 22%, var(--orange) 92%);
 
   /* Type. */
   --serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", georgia, serif;

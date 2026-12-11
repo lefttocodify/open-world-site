@@ -1,5 +1,5 @@
 /* The dot language. A figure of dots is a grid; a dot's radius is a share of the
-   grid's step, as in the logo: 0.15 unlit, up to 0.36 lit. */
+   grid's step: small unlit, and up to almost the whole step lit. */
 
 .world {
   position: relative;
@@ -34,9 +34,34 @@
 }
 
 .tile.lit i {
-  --reach: 0.45;
+  --reach: 0.3;
 
   background: linear-gradient(to top right, var(--c0), var(--c1));
+}
+
+/* A place with merged cells and none done: a ring, in its colour of the gradient. */
+
+.tile.started i,
+.legend-ring {
+  --reach: 0.6;
+
+  background: radial-gradient(
+    closest-side,
+    transparent calc(60% - 0.5px),
+    var(--c0, var(--magenta)) 60%,
+    var(--c0, var(--magenta)) calc(100% - 0.5px),
+    transparent 100%
+  );
+}
+
+/* The land behind a map: small dots on a finer grid, drawn by the build as one
+   image. Land against sea is no border. */
+
+.world.on-land::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("land.svg") center / 100% 100% no-repeat;
 }
 
 .tile:hover,
@@ -62,8 +87,15 @@
 
 /* Before the map opens from the logo's disc, its dots wait unseen. */
 
-.opening #map .tile i {
+.opening #map .tile i,
+.opening #map::before {
   opacity: 0;
+}
+
+/* The land arrives once the dots have flown out to their places. */
+
+#map::before {
+  transition: opacity 0.9s ease-out 1.9s;
 }
 
 /* The label that follows the pointer over a figure of dots. */
@@ -207,6 +239,11 @@
   background: var(--unlit);
 }
 
+.legend-ring {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
 .legend-scale {
   display: inline-flex;
   align-items: center;
@@ -214,7 +251,7 @@
 }
 
 .legend-scale i {
-  width: calc(var(--rad) * 2 * 1.6rem);
+  width: calc(var(--rad) * 2 * 1.5rem);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--unlit);

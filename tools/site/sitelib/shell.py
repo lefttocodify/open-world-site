@@ -24,6 +24,10 @@ MENU = (
 COMMIT_SHOWN = 7
 
 
+MADE_UP = "Made-up data"
+"""What a site built from made-up data says first, in its banner and in each title."""
+
+
 @dataclass(frozen=True)
 class Site:
     """What the pages are built from: the export, the tile map, the templates and the settings."""
@@ -95,9 +99,14 @@ def fixture_banner(export: Export) -> Markup | None:
         return None
     return h(
         "p",
-        h("strong", "Made-up data. "),
-        "This build is for design work: every count, answer and name of a person on it is "
-        "invented, and nothing on it says what any law says.",
+        h("strong", f"{MADE_UP}. "),
+        h(
+            "span",
+            "This build is for design work: every count, answer and name of a person on it is "
+            "invented, and nothing on it says what any law says.",
+            cls="fixture-long",
+        ),
+        h("span", "Nothing here says what any law says.", cls="fixture-short"),
         cls="fixture",
         role="note",
     )
@@ -111,7 +120,7 @@ def render(site: Site, page: Page) -> str:
     return fill(
         site.template("page"),
         {
-            "title": page.title,
+            "title": page.title if site.export.fixture is None else f"{MADE_UP} · {page.title}",
             "description": page.description,
             "root": root,
             "base_url": site.base_url,

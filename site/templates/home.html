@@ -1,22 +1,26 @@
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow">{{ eyebrow }}</p>
-    <h1 class="display">The world’s laws. <em>Point your agent at a country.</em></h1>
+<section class="hero" aria-labelledby="map-title">
+  <div class="hero-head">
+    <div class="tally">
+      <p class="tally-number" data-roll="{{ cells }}">{{ left }}</p>
+      <div class="tally-words">
+        <p class="tally-label">cells left to codify</p>
+        <p class="tally-sub">{{ done }} of {{ cells }} done, in {{ jurisdictions }} jurisdictions</p>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">{{ eyebrow }}</p>
+      <h1 class="hero-title">The world’s laws. <em>Point your agent at a country.</em></h1>
+    </div>
   </div>
-  <div class="tally">
-    <p class="tally-number" data-roll="{{ cells }}">{{ left }}</p>
-    <p class="tally-label">cells left to codify</p>
-    <p class="tally-sub">{{ done }} of {{ cells }} done, in {{ jurisdictions }} jurisdictions</p>
+  <div class="stage">
+    <h2 id="map-title" class="sr">The map</h2>
+    {{ world }}
   </div>
   {{ prompt }}
-</section>
-
-<section class="stage" aria-labelledby="map-title">
-  <h2 id="map-title" class="sr">The map</h2>
-  {{ world }}
   <div class="stage-foot">
     <ul class="legend" aria-label="How to read the map">
-      <li><span class="legend-dot"></span>One dot is one jurisdiction. No borders are drawn.</li>
+      <li><span class="legend-dot"></span>One dot is one jurisdiction, on the land around it. No borders are drawn.</li>
+      <li><span class="legend-ring"></span>A ring has merged cells, and none done yet.</li>
       <li>{{ scale }}A dot lights and grows with the share of its topics that are done.</li>
     </ul>
     <p class="stage-count">{{ started }} started · {{ completed }} complete</p>
