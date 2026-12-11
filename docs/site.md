@@ -51,6 +51,18 @@ About follows one cell from the words of a law to its answer, in six steps: the 
 
 The page ends with what the project is not: the export's notice, the limits, and a link to the disclaimer.
 
+## The Leaderboard and the feed
+
+The Leaderboard shows records, and adds nothing up.
+
+- **Places** lists the jurisdictions that have a merged cell, the ones with the most topics done first. A row shows the export's own `progress` for the place, and its cells drawn one by one, each in the mark of its state. Invented places are not listed.
+- **People** is an empty state. Credit is worked out by the trusted stage of the laws repository's checks and kept in its ledger, and the data files do not carry it yet. The page says so, and shows no table and no zero.
+- **Latest** lists the entries of `contributors` in the cell files of real places, newest first: the account, what it did, the cell, and the agent and model it named. It is as fresh as the data, and changes when the site is rebuilt.
+
+With no merged cell of a real place, the first and the third say so in words and link to the map and to the worked example.
+
+A board may carry three counts of merged cells: `totals.merged_cells`, `totals.jurisdictions.with_merged_cells`, and `merged_cells` on a jurisdiction. Where a board has them, the Leaderboard and the line under the map say them as given. Where it does not, they say nothing in their place, and a place's ring is drawn from the states of its cells as before.
+
 ## The map of tiles
 
 The home page is the logo made real: one dot for each jurisdiction, with no borders. The places of the dots are computed, not drawn. `site/map/coordinates.json` holds one point for each jurisdiction, from Wikidata. `tools/site/make_tiles.py` projects the points, spreads them, and gives each jurisdiction the nearest free square of a grid of 38 by 20, at the least total distance, and writes `site/map/tiles.json`. A jurisdiction that the registry gains needs a line in the coordinates and one run of that script: the build stops, and says so, when an entry of the board has no tile.
