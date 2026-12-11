@@ -26,17 +26,12 @@ def path_of(jurisdiction: str) -> str:
 
 def place_dot(site: Site, entry: Mapping[str, Any]) -> Markup:
     """Return the jurisdiction's own dot, as the map shows it: the map's dot travels here."""
-    progress = entry["progress"]
-    radius = dots.lit_radius(progress["count"], progress["of"])
     x, y = 0.5, 0.5
     if entry["jurisdiction"] in site.tiles.places:
         column, row = site.tiles.place(entry["jurisdiction"])
         x, y = (column + 0.5) / site.tiles.columns, (row + 0.5) / site.tiles.rows
-    style = f"--rad:{radius}"
-    lit = progress["count"] > 0
-    if lit:
-        style += ";" + dots.lit_style(x, y, radius / site.tiles.columns)
-    return h("span", h("i"), cls="place-dot tile lit" if lit else "place-dot tile", style=style)
+    classes, style = dots.place_look(entry, x, y, site.tiles.columns)
+    return h("span", h("i"), cls=f"place-dot {classes}", style=style)
 
 
 def world(cells: list[dict[str, Any]], titles: Mapping[str, str]) -> Markup:
@@ -175,7 +170,7 @@ def page(site: Site, entry: dict[str, Any]) -> Page:
     progress = entry["progress"]
     titles = {topic["topic"]: str(topic["title"]) for topic in site.export.board["topics"]}
     native = [
-        h("span", name["name"], lang=name["language"], cls="native")
+        [" ", h("bdi", name["name"], lang=name["language"], cls="native")]
         for name in entry["native_names"]
         if name["name"] != entry["name"]
     ]

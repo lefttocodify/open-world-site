@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sitelib import export as exports
-from sitelib import shell, tilemap
+from sitelib import landmap, shell, tilemap
 from sitelib.pages import cell, compare, home, jurisdiction
 
 STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css")
@@ -86,6 +86,9 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
     try:
         export = exports.load(data)
         tiles = tilemap.read(source / "map" / "tiles.json")
+        land = landmap.read(source / "map" / "land.json")
+        if (land.columns, land.rows) != (tiles.columns * land.fine, tiles.rows * land.fine):
+            raise BuildError("land.json is not on the grid of tiles.json: run make_land.py")
         site = shell.Site(
             export=export,
             tiles=tiles,
@@ -99,7 +102,7 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(shell.render(site, page), encoding="utf-8")
             written += 1
-    except (exports.ExportError, tilemap.TileError) as error:
+    except (exports.ExportError, tilemap.TileError, landmap.LandError) as error:
         raise BuildError(str(error)) from error
     files = copy_tree(source / "static", out)
     files += copy_tree(source / "fonts", out / "fonts")
@@ -107,5 +110,6 @@ def build(data: Path, source: Path, out: Path, base_url: str) -> Built:
     (out / "assets" / "site.css").write_text(
         joined_styles(source / "assets" / "css"), encoding="utf-8"
     )
-    files += 1 + copy_tree(data, out / "data")
+    (out / "assets" / "land.svg").write_text(landmap.drawing(land), encoding="utf-8")
+    files += 2 + copy_tree(data, out / "data")
     return Built(written, written + files)

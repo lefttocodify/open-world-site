@@ -2,37 +2,74 @@
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 2.25rem clamp(2rem, 5vw, 5rem);
-  margin-top: clamp(1rem, 2.5vw, 2rem);
+  gap: clamp(0.75rem, 1.6svh, 1.25rem);
+  margin-top: 0;
+}
+
+/* The count and the invitation share one band, so that the map below them can be
+   as large as the window allows. */
+
+.hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 3rem;
+}
+
+.hero .tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1.25rem;
+}
+
+.hero .tally-number {
+  font-size: clamp(4.5rem, 9vw, 8.25rem);
+}
+
+.hero .tally-words {
+  padding-bottom: 0.35rem;
+}
+
+.hero .tally-label {
+  margin-top: 0;
 }
 
 .hero-copy {
   display: grid;
-  gap: 1rem;
-}
-
-.hero .tally {
-  justify-self: end;
+  gap: 0.5rem;
+  justify-items: end;
   text-align: right;
 }
 
+.hero-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3.1vw, 2.9rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.hero-title em {
+  display: block;
+}
+
+/* The map takes the whole width, or as much of it as lets the count above it and
+   the line below it stay in the window with it. */
+
+.stage {
+  position: relative;
+  width: min(100%, max(20rem, (100svh - 20.25rem - var(--banner, 0rem)) * 1.9));
+  margin-inline: auto;
+}
+
 .hero .prompt {
-  grid-column: 1 / -1;
   max-width: none;
 }
 
 .steps .lede {
   margin-top: 1rem;
-}
-
-.stage {
-  position: relative;
-}
-
-main > .stage {
-  margin-top: clamp(2rem, 4vw, 3.5rem);
 }
 
 .stage-foot {
@@ -41,7 +78,7 @@ main > .stage {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem 2rem;
-  margin-top: 1.5rem;
+  margin-top: 0.75rem;
   padding-top: 1rem;
   border-top: 1.5px solid var(--ink);
 }
@@ -189,14 +226,26 @@ main > .stage {
 }
 
 @media (width <= 52rem) {
-  .hero,
   .board {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero .tally {
-    justify-self: start;
+  .hero-head {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .hero-copy {
+    justify-items: start;
     text-align: left;
+  }
+
+  .hero-title {
+    font-size: 2.25rem;
+  }
+
+  .stage {
+    width: 100%;
   }
 
   .prompt-row {

@@ -269,7 +269,17 @@ a.menu-item:hover::after,
 
 /* The notes that mark made-up data and invented law. */
 
+/* On a build from made-up data the banner stays at the top of the window, so
+   that no screen of such a page is without it. */
+
+:root:has(.fixture) {
+  --banner: 2.4rem;
+}
+
 .fixture {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   margin: 0;
   padding: 0.6rem var(--gutter);
   background: var(--ink);
@@ -278,6 +288,20 @@ a.menu-item:hover::after,
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: center;
+}
+
+.fixture-short {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .fixture-long {
+    display: none;
+  }
+
+  .fixture-short {
+    display: inline;
+  }
 }
 
 .invented {
@@ -311,8 +335,8 @@ main > article > header:first-child {
   margin-top: clamp(1.5rem, 4vw, 3.5rem);
 }
 
-/* The line to copy: the one primary action. The button is ink with one lit dot,
-   and the light floods it when the line is copied. */
+/* The line to copy: the one primary action, and so the one control that is lit.
+   Its ink dot floods it when the line is copied. */
 
 .prompt {
   display: grid;
@@ -379,12 +403,12 @@ main > article > header:first-child {
   align-items: center;
   gap: 0.65rem;
   overflow: hidden;
-  padding: 0.7rem 1.3rem 0.7rem 0.85rem;
+  padding: 0.85rem 1.5rem 0.85rem 1rem;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--cream);
-  font-size: 0.9375rem;
+  background: var(--lit-action);
+  color: var(--ink);
+  font-size: 1rem;
   font-weight: 600;
   white-space: nowrap;
   transition: color var(--fade);
@@ -395,7 +419,7 @@ main > article > header:first-child {
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
-  background: var(--lit);
+  background: var(--ink);
   transition: transform var(--spring-bouncy-time) var(--spring-bouncy);
 }
 
@@ -412,7 +436,7 @@ main > article > header:first-child {
 }
 
 .copy.copied {
-  color: var(--ink);
+  color: var(--cream);
 }
 
 .copy.copied .lit-dot {
@@ -517,7 +541,7 @@ main > article > header:first-child {
 
 .numbers dd {
   font-family: var(--serif);
-  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  font-size: clamp(2.75rem, 5.2vw, 4.75rem);
   line-height: 0.95;
   letter-spacing: -0.015em;
 }
@@ -526,14 +550,6 @@ main > article > header:first-child {
   font-size: 0.875rem;
   color: var(--ink-2);
   line-height: 1.35;
-}
-
-.numbers-small dd {
-  font-size: 2rem;
-}
-
-.numbers-small {
-  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 10rem));
 }
 
 /* The note under a view: the data behind it. */
@@ -640,6 +656,14 @@ tbody th {
 ::view-transition-group(*) {
   animation-duration: var(--spring-time);
   animation-timing-function: var(--spring);
+}
+
+/* A dot that travels to its page takes its time, so that the eye can follow it. */
+
+::view-transition-group(place-dot),
+::view-transition-group(cell-dot) {
+  animation-duration: var(--spring-soft-time);
+  animation-timing-function: var(--spring-soft);
 }
 
 ::view-transition-old(root),
