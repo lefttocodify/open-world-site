@@ -374,7 +374,11 @@ def notes(cell: Mapping[str, Any]) -> Markup:
 
 
 def record(cell: Mapping[str, Any]) -> Markup:
-    """Return the ledger's entries for the cell, or say that none is recorded yet."""
+    """Return the ledger's entries for the cell, or say that none is recorded yet.
+
+    An entry that was withdrawn, after a maintainer reverted the merge that made
+    it, stays in the list and says so, with the day.
+    """
     if not cell["contributors"]:
         return h(
             "p",
@@ -385,11 +389,21 @@ def record(cell: Mapping[str, Any]) -> Markup:
     rows = [
         h(
             "tr",
-            h("td", values.label(entry["role"])),
+            h(
+                "td",
+                values.label(entry["role"]),
+                h("span", "Withdrawn", cls="badge") if entry["withdrawn"] else None,
+            ),
             h("td", str(entry["account"]["login"] or "removed account")),
             h("td", " · ".join(str(x) for x in (entry["agent"], entry["model"]) if x) or "—"),
             h("td", f"revision {entry['revision']}"),
-            h("td", values.date(entry["date"])),
+            h(
+                "td",
+                values.date(entry["date"]),
+                f", withdrawn {values.date(entry['withdrawn']['date'])}"
+                if entry["withdrawn"]
+                else None,
+            ),
         )
         for entry in cell["contributors"]
     ]

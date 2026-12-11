@@ -8,7 +8,8 @@ import re
 import unittest
 
 import support
-from sitelib import dots
+from sitelib import dots, jsonschema
+from sitelib.pages import cell as cells
 from sitelib.pages import home, leaderboard
 from sitelib.shell import MENU, Site
 
@@ -108,6 +109,31 @@ class Leaderboard(unittest.TestCase):
         self.assertTrue(shown)
         self.assertLessEqual(shown, logins)
         self.assertNotIn("cells/ZZ", feed)
+
+    def test_a_withdrawn_record_is_not_in_the_feed_and_is_marked_on_its_cell(self) -> None:
+        site = support.site(made_up=True)
+        held = copy.deepcopy(site.export.cells)
+        cell = next(c for c in held.values() if not c["invented"] and len(c["contributors"]) > 1)
+        gone, kept = cell["contributors"][0], cell["contributors"][1]
+        for other in held.values():
+            for entry in other["contributors"]:
+                if entry["account"] == gone["account"] and entry is not gone:
+                    entry["account"] = kept["account"]
+        gone["withdrawn"] = {
+            "date": "2026-12-10",
+            "commit": gone["commit"],
+            "reason": "invented-source",
+        }
+        validator = jsonschema.Validator(support.read(support.SCHEMAS / "cell.schema.json"))
+        self.assertEqual(validator.errors(cell), [])
+        given = dataclasses.replace(site, export=dataclasses.replace(site.export, cells=held))
+        self.assertIn(gone["account"]["login"], str(leaderboard.feed(site, "../")))
+        self.assertNotIn(gone["account"]["login"], str(leaderboard.feed(given, "../")))
+        record = str(cells.record(cell))
+        (row,) = (r for r in record.split("<tr>") if gone["account"]["login"] in r)
+        self.assertIn('<span class="badge">Withdrawn</span>', row)
+        self.assertIn(", withdrawn 10 December 2026", row)
+        self.assertEqual(record.count("Withdrawn"), 1)
 
     def test_the_feed_has_words_for_every_role_of_the_contract(self) -> None:
         schema = support.read(support.SCHEMAS / "cell.schema.json")
