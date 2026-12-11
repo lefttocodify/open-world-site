@@ -113,6 +113,8 @@ def numbers(totals: dict[str, Any]) -> Markup:
             f"of {values.number(places['in_total'])} jurisdictions started",
         ),
     ]
+    if totals.get("merged_cells") is not None:
+        rows.insert(1, (values.number(totals["merged_cells"]), "cells merged"))
     return h(
         "dl",
         [h("div", h("dt", label), h("dd", figure)) for figure, label in rows],

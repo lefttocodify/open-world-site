@@ -53,6 +53,7 @@ WINDOW = 75
 """How many days before the export's date the made-up work is spread over."""
 
 LEVELS = ("L1", "L2", "L3")
+MERGED = ("merged", *LEVELS)
 LEVEL_WEIGHTS = (30, 52, 18)
 ACCOUNTS = ("ada", "bao", "chidi", "dana", "emre", "farah", "goran", "hina", "ines", "jomo")
 MODELS = ("example-model-a", "example-model-b")
@@ -375,19 +376,25 @@ class Demo:
                 "median_wait_days": round(statistics.median(waits)) if waits else None,
             },
         )
+        totals["merged_cells"] = len(merged)
         totals["country_tier"]["done"] = done
         totals["source_tiers"]["official"] = len(merged)
         totals["today"]["landed"] = sum(c["since"] == self.today.isoformat() for c in merged)
-        started = completed = 0
+        started = completed = with_merged = 0
         for place in board["jurisdictions"]:
             cells = place["cells"]
+            known = [c for c in cells if c["scope_known"]]
             place["human_points"] = sum(c["human_points"] for c in cells)
-            place["progress"]["count"] = sum(c["done"] for c in cells if c["scope_known"])
+            place["progress"]["count"] = sum(c["done"] for c in known)
+            place["merged_cells"] = sum(c["state"] in MERGED for c in known)
             if place["invented"] or not cells:
                 continue
             started += any(c["done"] for c in cells)
             completed += all(c["done"] for c in cells)
-        totals["jurisdictions"].update(started=started, completed=completed)
+            with_merged += place["merged_cells"] > 0
+        totals["jurisdictions"].update(
+            started=started, completed=completed, with_merged_cells=with_merged
+        )
         for topic in board["topics"]:
             mine = [c for c in merged if c["topic"] == topic["topic"]]
             topic.update(

@@ -61,7 +61,7 @@ The Leaderboard shows records, and adds nothing up.
 
 With no merged cell of a real place, the first and the third say so in words and link to the map and to the worked example.
 
-A board may carry three counts of merged cells: `totals.merged_cells`, `totals.jurisdictions.with_merged_cells`, and `merged_cells` on a jurisdiction. Where a board has them, the Leaderboard and the line under the map say them as given. Where it does not, they say nothing in their place, and a place's ring is drawn from the states of its cells as before.
+A board carries three counts of merged cells: `totals.merged_cells`, `totals.jurisdictions.with_merged_cells`, and `merged_cells` on a jurisdiction. The home page and the Leaderboard say them as given, and a place with a count above zero and no topic done is a ring. The three are optional in the contract, since a board written before they were added has none: for such a board the pages say nothing in their place, and a ring is drawn from the states of the place's cells.
 
 ## The map of tiles
 

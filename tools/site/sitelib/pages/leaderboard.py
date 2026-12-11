@@ -51,7 +51,8 @@ def merged(totals: Mapping[str, Any]) -> Markup | None:
     """Return the board's own counts of merged cells, where it carries them.
 
     They are optional in the contract, and are never worked out here: a board
-    without them gets no line.
+    without them gets no line. The line stands over the list of places, so a
+    board with no such place says it in the words of the empty list instead.
     """
     cells, with_cells = totals.get("merged_cells"), totals["jurisdictions"].get("with_merged_cells")
     if cells is None or with_cells is None:
@@ -112,7 +113,8 @@ def places(site: Site, root: str) -> Markup:
     more = None
     if len(started) > PLACES_SHOWN:
         more = h("p", h("a", "Every place, on the map", cls="more", href=root))
-    return Markup(h("ol", rows, cls="lead-list") + (more or ""))
+    said = merged(site.export.board["totals"])
+    return Markup((said or "") + h("ol", rows, cls="lead-list") + (more or ""))
 
 
 def feed(site: Site, root: str) -> Markup:
@@ -166,7 +168,6 @@ def page(site: Site) -> Page:
         site.template("leaderboard"),
         {
             "generated": values.date(str(site.export.board["generated_at"])[:10]),
-            "merged": merged(site.export.board["totals"]) or "",
             "places": places(site, root),
             "feed": feed(site, root),
         },

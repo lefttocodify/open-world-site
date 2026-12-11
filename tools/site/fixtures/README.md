@@ -6,7 +6,7 @@ Nothing in this folder is published by any job.
 
 An export folder as the real export of [lefttocodify/open-world-laws](https://github.com/lefttocodify/open-world-laws) wrote it: `board.json`, 47 cell files and 43 matrix files, under the contracts `board/1`, `cell/1` and `matrix/1`. It is packed because the board alone is several megabytes of JSON.
 
-- Written at the commit `166d26fee3851cf9a6260b27ba611c308c1c2049` of that repository, with the text mirror pinned at `4fb00ede03d310577cdf842f0d4d28c608486e71` and no ledger.
+- Written at the commit `eedf0720d81526dadd1c9354d5ae32871a110ce6` of that repository, with the text mirror pinned at `f0969ee5be892783924d99e083a30c14e62a50da` and no ledger.
 - Written by `python tools/ci/jobs.py data --out OUT --inputs IN --cache CACHE` in that repository, and packed by `python tools/site/fixtures/pack.py pack OUT` in this one. Packing the same folder again gives the same bytes.
 - Every cell in it is a cell of Zedland or of Harbour City, which are invented. No real jurisdiction has a merged cell at that commit, so this is the site at zero.
 

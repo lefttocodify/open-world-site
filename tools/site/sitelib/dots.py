@@ -31,6 +31,8 @@ STARTED_WORDS = (
     ("L3", "Merged, not done yet"),
 )
 """What a ring says, by the first of these states that a cell of the place has."""
+STARTED_PLAIN = "Merged cells, none done yet"
+"""What a ring says where the board counts merged cells and no cell's state says more."""
 
 # The lit gradient on a light page: violet, magenta, orange, as (offset, red, green, blue).
 STOPS = ((0.0, 0x7A, 0x35, 0xD6), (0.45, 0xE0, 0x40, 0x9F), (0.75, 0xFF, 0x7A, 0x59))
@@ -118,16 +120,20 @@ def standing(entry: Mapping[str, Any]) -> tuple[str, str | None]:
     """Return how a jurisdiction's dot is drawn, and the words a ring carries.
 
     The dot is `lit` once a cell is done, `started` while it has merged cells and
-    none done, and `unlit` otherwise. This is read from the cells' states, and it
-    is a state and not a count.
+    none done, and `unlit` otherwise. Whether it has merged cells is the board's
+    `merged_cells`, and on a board written before that count, the cells' states.
+    The words of a ring always come from the states.
     """
     if entry["progress"]["count"] > 0:
         return "lit", None
+    merged = entry.get("merged_cells")
+    if merged == 0:
+        return "unlit", None
     states = {cell["state"] for cell in entry["cells"]}
     for state, words in STARTED_WORDS:
         if state in states:
             return "started", words
-    return "unlit", None
+    return ("unlit", None) if merged is None else ("started", STARTED_PLAIN)
 
 
 def place_look(entry: Mapping[str, Any], x: float, y: float, across: int) -> tuple[str, str]:

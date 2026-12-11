@@ -8,8 +8,9 @@ import re
 import unittest
 
 import support
+from sitelib import dots
 from sitelib.pages import home, leaderboard
-from sitelib.shell import MENU
+from sitelib.shell import MENU, Site
 
 
 class Menu(unittest.TestCase):
@@ -73,30 +74,76 @@ class Leaderboard(unittest.TestCase):
 class MergedCounts(unittest.TestCase):
     """The board's optional counts of merged cells are shown where given, and never worked out."""
 
-    def test_a_board_without_them_gets_no_line(self) -> None:
-        totals = support.read(support.demo_export() / "board.json")["totals"]
-        self.assertNotIn("merged_cells", totals)
-        self.assertIsNone(leaderboard.merged(totals))
-        self.assertNotIn("merged", home.stage_count(totals["jurisdictions"]))
-        self.assertNotIn("lead-merged", support.page(support.demo_site(), "leaderboard"))
+    def without(self, site: Site) -> Site:
+        """Return the site with a board written before the three counts were added."""
+        board = copy.deepcopy(dict(site.export.board))
+        del board["totals"]["merged_cells"]
+        del board["totals"]["jurisdictions"]["with_merged_cells"]
+        for entry in board["jurisdictions"]:
+            del entry["merged_cells"]
+        return dataclasses.replace(site, export=dataclasses.replace(site.export, board=board))
 
-    def test_a_board_with_them_has_them_said_as_given(self) -> None:
-        totals = copy.deepcopy(support.read(support.demo_export() / "board.json")["totals"])
-        totals["merged_cells"] = 7654
-        totals["jurisdictions"]["with_merged_cells"] = 321
-        line = str(leaderboard.merged(totals))
-        self.assertIn("7,654 cells merged, in 321 jurisdictions.", line)
-        self.assertTrue(home.stage_count(totals["jurisdictions"]).startswith("321 with merged"))
+    def test_both_boards_carry_them(self) -> None:
+        for folder in (support.real_export(), support.demo_export()):
+            board = support.read(folder / "board.json")
+            self.assertIn("merged_cells", board["totals"])
+            self.assertIn("with_merged_cells", board["totals"]["jurisdictions"])
+            self.assertTrue(all("merged_cells" in entry for entry in board["jurisdictions"]))
 
-    def test_a_place_s_row_says_its_count_where_the_board_gives_it(self) -> None:
+    def test_they_are_said_as_the_board_gives_them(self) -> None:
         site = support.site(made_up=True)
         board = copy.deepcopy(dict(site.export.board))
+        board["totals"]["merged_cells"] = 7654
+        board["totals"]["jurisdictions"]["with_merged_cells"] = 321
         for entry in board["jurisdictions"]:
             if entry["progress"]["count"]:
                 entry["merged_cells"] = 987
         given = dataclasses.replace(site, export=dataclasses.replace(site.export, board=board))
-        self.assertIn("· 987 merged", str(leaderboard.places(given, "../")))
-        self.assertNotIn(" merged<", str(leaderboard.places(site, "../")))
+        places = str(leaderboard.places(given, "../"))
+        self.assertIn("7,654 cells merged, in 321 jurisdictions.", places)
+        self.assertIn("· 987 merged", places)
+        self.assertTrue(
+            home.stage_count(board["totals"]["jurisdictions"]).startswith("321 with merged")
+        )
+        self.assertIn("7,654", str(home.numbers(board["totals"])))
+
+    def test_the_page_says_the_made_up_board_s_own_counts(self) -> None:
+        totals = support.read(support.demo_export() / "board.json")["totals"]
+        page = support.page(support.demo_site(), "leaderboard")
+        cells = f"{totals['merged_cells']:,}"
+        places = f"{totals['jurisdictions']['with_merged_cells']:,}"
+        self.assertIn(f"{cells} cells merged, in {places} jurisdictions.", page)
+
+    def test_a_board_without_them_gets_no_count_in_their_place(self) -> None:
+        old = self.without(support.site(made_up=True))
+        places = str(leaderboard.places(old, "../"))
+        self.assertIn("lead-list", places)
+        self.assertNotIn("merged", places)
+        self.assertNotIn("merged", home.stage_count(old.export.board["totals"]["jurisdictions"]))
+        self.assertNotIn("cells merged", str(home.numbers(old.export.board["totals"])))
+
+    def test_a_ring_follows_the_board_s_count_and_else_the_cells_states(self) -> None:
+        entry = {
+            "progress": {"count": 0, "of": 2},
+            "cells": [{"state": "L1"}, {"state": "open"}],
+        }
+        self.assertEqual(dots.standing(entry)[0], "started")
+        self.assertEqual(dots.standing({**entry, "merged_cells": 1})[0], "started")
+        self.assertEqual(dots.standing({**entry, "merged_cells": 0})[0], "unlit")
+        bare = {"progress": {"count": 0, "of": 2}, "cells": [{"state": "open"}]}
+        self.assertEqual(dots.standing(bare)[0], "unlit")
+        self.assertEqual(
+            dots.standing({**bare, "merged_cells": 1}), ("started", dots.STARTED_PLAIN)
+        )
+        lit = {**entry, "progress": {"count": 1, "of": 2}, "merged_cells": 0}
+        self.assertEqual(dots.standing(lit)[0], "lit")
+
+    def test_the_invented_place_is_a_ring_by_the_board_s_count(self) -> None:
+        board = support.read(support.real_export() / "board.json")
+        zedland = next(e for e in board["jurisdictions"] if e["jurisdiction"] == "ZZ")
+        self.assertGreater(zedland["merged_cells"], 0)
+        self.assertEqual(zedland["progress"]["count"], 0)
+        self.assertEqual(dots.standing(zedland)[0], "started")
 
 
 if __name__ == "__main__":
