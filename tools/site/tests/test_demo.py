@@ -29,6 +29,23 @@ class MadeUp(unittest.TestCase):
                 again = Path(folder) / path.relative_to(support.demo_export())
                 self.assertEqual(path.read_bytes(), again.read_bytes(), path.name)
 
+    def test_no_file_holds_a_source_of_a_real_place(self) -> None:
+        board = support.read(support.real_export() / "board.json")
+        invented = {e["jurisdiction"] for e in board["jurisdictions"] if e["invented"]}
+        real = [
+            support.read(path)
+            for path in support.data_files(support.real_export() / "cells")
+            if not support.read(path)["invented"]
+        ]
+        self.assertTrue(real)
+        quoted = {source["text_sha256"] for cell in real for source in cell["sources"]}
+        cells = [support.read(path) for path in support.data_files(support.demo_export() / "cells")]
+        self.assertGreater(len(cells), len(invented))
+        for cell in cells:
+            for source in cell["sources"]:
+                self.assertIn(source["jurisdiction"], invented, cell["cell"])
+                self.assertNotIn(source["text_sha256"], quoted, cell["cell"])
+
     def test_a_folder_that_holds_something_is_refused(self) -> None:
         with self.assertRaises(demo.DemoError):
             demo.write(support.real_export(), support.real_export())

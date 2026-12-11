@@ -23,15 +23,59 @@ class Menu(unittest.TestCase):
                     self.assertTrue((built / target / "index.html").is_file())
 
 
+def at_zero(site: Site) -> Site:
+    """Return the site as it is before any cell of a real place is merged."""
+    board = copy.deepcopy(dict(site.export.board))
+    board["totals"]["merged_cells"] = 0
+    board["totals"]["jurisdictions"]["with_merged_cells"] = 0
+    for entry in board["jurisdictions"]:
+        if not entry["invented"]:
+            entry["merged_cells"] = 0
+            for cell in entry["cells"]:
+                cell["state"] = "open"
+    invented = {key: cell for key, cell in site.export.cells.items() if cell["invented"]}
+    return dataclasses.replace(
+        site, export=dataclasses.replace(site.export, board=board, cells=invented)
+    )
+
+
 class Leaderboard(unittest.TestCase):
     def test_at_zero_it_says_so_and_lists_no_place_and_no_record(self) -> None:
+        site = at_zero(support.site(made_up=False))
+        places = str(leaderboard.places(site, "../"))
+        feed = str(leaderboard.feed(site, "../"))
+        self.assertIn("No place has a merged cell yet.", places)
+        self.assertIn("No cell of a real place has been merged yet.", feed)
+        self.assertNotIn("lead-list", places)
+        self.assertNotIn("feed-list", feed)
+        self.assertNotIn("Zedland", places + feed)
+
+    def test_a_merged_cell_with_no_record_lists_its_place_and_says_so(self) -> None:
+        board = support.read(support.real_export() / "board.json")
         page = support.page(support.real_site(), "leaderboard")
-        self.assertIn("No place has a merged cell yet.", page)
-        self.assertIn("No cell of a real place has been merged yet.", page)
+        rows = re.findall(r'class="lead-name" href="\.\./jurisdictions/([^/"]+)/"', page)
+        counted = [
+            entry["jurisdiction"]
+            for entry in board["jurisdictions"]
+            if not entry["invented"] and entry["merged_cells"]
+        ]
+        self.assertTrue(rows)
+        self.assertEqual(sorted(rows), sorted(counted))
+        self.assertNotIn("No place has a merged cell yet.", page)
+        self.assertNotIn("No cell of a real place has been merged yet.", page)
+        self.assertIn(leaderboard.NO_RECORD, page)
         self.assertIn("Credit is not recorded yet.", page)
-        self.assertNotIn("lead-list", page)
         self.assertNotIn("feed-list", page)
         self.assertNotIn("Zedland", page)
+
+    def test_one_cell_in_one_jurisdiction_is_said_without_an_s(self) -> None:
+        one = {"merged_cells": 1, "jurisdictions": {"with_merged_cells": 1}}
+        self.assertIn("1 cell merged, in 1 jurisdiction.", str(leaderboard.merged(one)))
+        totals = support.read(support.real_export() / "board.json")["totals"]
+        self.assertIn("cells merged</dt>", str(home.numbers(totals)))
+        self.assertIn(">cell merged</dt>", str(home.numbers({**totals, "merged_cells": 1})))
+        many = {"merged_cells": 1234, "jurisdictions": {"with_merged_cells": 2}}
+        self.assertIn("1,234 cells merged, in 2 jurisdictions.", str(leaderboard.merged(many)))
 
     def test_a_place_s_row_shows_the_board_s_own_count(self) -> None:
         board = support.read(support.demo_export() / "board.json")

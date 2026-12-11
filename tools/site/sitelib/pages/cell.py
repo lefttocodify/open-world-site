@@ -337,8 +337,8 @@ def record(cell: Mapping[str, Any]) -> Markup:
     if not cell["contributors"]:
         return h(
             "p",
-            "Nothing is recorded yet. Credit is kept in the ledger, which starts with the first "
-            "merged cells of real law.",
+            "Nothing is recorded yet. Credit is kept in the ledger, and the data files do not "
+            "carry its entries yet.",
             cls="lede",
         )
     rows = [

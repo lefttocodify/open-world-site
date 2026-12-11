@@ -11,7 +11,8 @@ What is made up: the levels, the flags, the claims, the accounts, the dates and
 every count. A cell outside Zedland is Zedland's invented cell of the same topic,
 copied under another place's name with the numbers and choices in its answer
 changed, so its rule, its cases and its quotes are still Zedland's invented law.
-The same seed gives the same files.
+A cell of a real place that EXPORT holds is left out, so that no real law stands
+under a made-up level or a made-up account. The same seed gives the same files.
 """
 
 from __future__ import annotations
@@ -225,6 +226,7 @@ class Demo:
         if not self.templates:
             raise DemoError(f"the base export holds no cell of {TEMPLATE} to copy")
         self.board["built_from"]["ledger_commit"] = commit_of("ledger")
+        self._leave_out_the_real()
         self._level_the_invented()
         self._make_up(places)
         self._count()
@@ -285,6 +287,27 @@ class Demo:
             [*(r for r in matrix["rows"] if r["cell"] != cell["cell"]), row],
             key=lambda r: r["cell"],
         )
+
+    def _leave_out_the_real(self) -> None:
+        """Take out the base's cells of real places, so that no made-up file holds real law.
+
+        Their places are left as the board shows a place with no cell: each such cell
+        is open, and its row is out of its topic's matrix.
+        """
+        for cell_id in [key for key, cell in self.cells.items() if not cell["invented"]]:
+            cell = self.cells.pop(cell_id)
+            self._entry(cell["jurisdiction"], cell["topic"]).update(
+                state="open",
+                done=False,
+                since=None,
+                flags=[],
+                marks=[],
+                human_points=0,
+                claim=None,
+                blocked_reason=None,
+            )
+            matrix = self.matrices[cell["topic"], cell["topic_version"]]
+            matrix["rows"] = [row for row in matrix["rows"] if row["cell"] != cell_id]
 
     def _level_the_invented(self) -> None:
         """Give the invented cells levels, as a ledger would."""

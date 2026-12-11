@@ -4,11 +4,12 @@ Nothing in this folder is published by any job.
 
 ## `real-export.tar.gz`
 
-An export folder as the real export of [lefttocodify/open-world-laws](https://github.com/lefttocodify/open-world-laws) wrote it: `board.json`, 47 cell files and 43 matrix files, under the contracts `board/1`, `cell/1` and `matrix/1`. It is packed because the board alone is several megabytes of JSON.
+An export folder as the real export of [lefttocodify/open-world-laws](https://github.com/lefttocodify/open-world-laws) wrote it: `board.json`, 49 cell files and 43 matrix files, under the contracts `board/1`, `cell/1` and `matrix/1`. It is packed because the board alone is several megabytes of JSON.
 
-- Written at the commit `eedf0720d81526dadd1c9354d5ae32871a110ce6` of that repository, with the text mirror pinned at `f0969ee5be892783924d99e083a30c14e62a50da` and no ledger.
+- Written at the commit `42074c72a8499f304048dc767fcc85ee21383d1c` of that repository, with the text mirror pinned at `f0969ee5be892783924d99e083a30c14e62a50da` and no ledger.
 - Written by `python tools/ci/jobs.py data --out OUT --inputs IN --cache CACHE` in that repository, and packed by `python tools/site/fixtures/pack.py pack OUT` in this one. Packing the same folder again gives the same bytes.
-- Every cell in it is a cell of Zedland or of Harbour City, which are invented. No real jurisdiction has a merged cell at that commit, so this is the site at zero.
+- 47 of its cells are cells of Zedland or of Harbour City, which are invented. The other two are Spain's, the first of a real jurisdiction: `ES:gov.head-of-state.selection` and `ES:gov.head-of-state.term-limit`. They are merged with no level, since the laws repository keeps no ledger yet, so no topic of Spain's is done and the site draws Spain as a ring.
+- The sources of Spain's two cells are articles of its Constitution, which have no heading, so each has a `title` of `null`.
 
 To read it, unpack it: `python tools/site/fixtures/pack.py unpack FOLDER`.
 
@@ -24,4 +25,4 @@ python tools/site/fixtures/demo.py --base /tmp/real-export --out /tmp/demo-expor
 python tools/site/build_site.py --data /tmp/demo-export --out /tmp/demo-site
 ```
 
-Every file it writes says in its field `fixture` that it is made up, and every page built from it carries a banner that says so. The levels, flags, claims, accounts, dates and counts are invented. A cell outside Zedland is Zedland's invented cell copied under another place's name with the numbers and choices in its answer changed, so no page built from it says what any law says.
+Every file it writes says in its field `fixture` that it is made up, and every page built from it carries a banner that says so. The levels, flags, claims, accounts, dates and counts are invented. A cell outside Zedland is Zedland's invented cell copied under another place's name with the numbers and choices in its answer changed, so no page built from it says what any law says. A cell of a real place that the real export holds is left out of the made-up one, and its place is as any other: no real law stands under a made-up level or a made-up account.

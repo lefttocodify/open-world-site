@@ -76,7 +76,7 @@ The Leaderboard shows records, and adds nothing up.
 - **People** is an empty state. Credit is worked out by the trusted stage of the laws repository's checks and kept in its ledger, and the data files do not carry it yet. The page says so, and shows no table and no zero.
 - **Latest** lists the entries of `contributors` in the cell files of real places, newest first: the account, what it did, the cell, and the agent and model it named. It is as fresh as the data, and changes when the site is rebuilt.
 
-With no merged cell of a real place, the first and the third say so in words and link to the map and to the worked example.
+With no merged cell of a real place, the first and the third say so in words and link to the map and to the worked example. A cell can be merged before the ledger holds an entry for it: its place is then listed, and the third says that no record of a merged cell is in the data yet.
 
 A board carries three counts of merged cells: `totals.merged_cells`, `totals.jurisdictions.with_merged_cells`, and `merged_cells` on a jurisdiction. The home page and the Leaderboard say them as given, and a place with a count above zero and no topic done is a ring. The three are optional in the contract, since a board written before they were added has none: for such a board the pages say nothing in their place, and a ring is drawn from the states of the place's cells.
 
@@ -149,7 +149,7 @@ Nothing loops. A visitor who asks for reduced motion gets every page at rest, wi
 
 A deploy uploads the whole built folder: the pages, one stylesheet, the scripts, the fonts, and the copy of the export under `data/`, which the pages link to and which a researcher can download. Nothing is left out, and nothing is built at the host.
 
-The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export today, with only Zedland's 47 cells merged, builds to fewer than 500 files and about 23 MB, of which `data/` is 7 MB. Made-up data with about 970 cells builds to about 2,400 files and 84 MB, of which `data/` is 47 MB.
+The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export in the fixture, with Zedland's 47 cells and Spain's first two, builds to fewer than 500 files and about 22 MB, of which `data/` is 7 MB. Made-up data with about 970 cells builds to about 2,400 files and 81 MB, of which `data/` is 45 MB.
 
 The largest file is `data/board.json`, at 4.6 MB. Each merged cell adds two files, its page and its data file, and about 60 kB between them in the made-up build. If every one of the 10,535 cells were merged at that size, the folder would hold about 21,500 files and about 700 MB. That is an estimate from made-up cells, which are copies of Zedland's, and real cells may be larger or smaller.
 

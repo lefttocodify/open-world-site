@@ -159,9 +159,18 @@ class Started(unittest.TestCase):
             )
         self.assertLessEqual({"lit", "unlit"}, seen)
 
-    def test_at_zero_no_place_on_the_map_is_lit_or_started(self) -> None:
+    def test_the_real_map_draws_a_ring_where_the_board_counts_merged_cells(self) -> None:
+        board = support.read(support.real_export() / "board.json")
         home = text(support.real_site() / "index.html")
-        self.assertIsNone(re.search(r"""class="tile (lit|started)""", home))
+        rings = set(re.findall(r'''class="tile started"[^>]*data-id="([^"]+)"''', home))
+        counted = {
+            entry["jurisdiction"]
+            for entry in board["jurisdictions"]
+            if not entry["invented"] and entry["merged_cells"] and not entry["progress"]["count"]
+        }
+        self.assertEqual(rings, counted)
+        self.assertEqual(board["totals"]["done"], 0)
+        self.assertNotIn('class="tile lit', home)
         zedland = text(support.real_site() / "jurisdictions/ZZ/index.html")
         self.assertIn("started", zedland)
 
