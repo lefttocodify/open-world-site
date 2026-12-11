@@ -1,0 +1,69 @@
+"""What the site's tests share: the two exports and the two built sites, each made once."""
+
+from __future__ import annotations
+
+import atexit
+import functools
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fixtures"))
+
+import demo
+import pack
+from sitelib import build
+
+TOOLS = Path(__file__).resolve().parents[1]
+ROOT = TOOLS.parents[1]
+SOURCE = ROOT / "site"
+SCHEMAS = TOOLS / "schemas"
+BASE_URL = "https://site.example"
+PLACES = 12
+"""How many places the tests' made-up export gives cells: enough for every kind of page."""
+
+
+@functools.cache
+def scratch() -> Path:
+    folder = Path(tempfile.mkdtemp(prefix="owl-site-tests-"))
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    return folder
+
+
+@functools.cache
+def real_export() -> Path:
+    return pack.unpack(scratch() / "real-export")
+
+
+@functools.cache
+def demo_export() -> Path:
+    out = scratch() / "demo-export"
+    demo.write(real_export(), out, places=PLACES)
+    return out
+
+
+@functools.cache
+def real_site() -> Path:
+    out = scratch() / "real-site"
+    build.build(real_export(), SOURCE, out, BASE_URL)
+    return out
+
+
+@functools.cache
+def demo_site() -> Path:
+    out = scratch() / "demo-site"
+    build.build(demo_export(), SOURCE, out, BASE_URL)
+    return out
+
+
+def data_files(folder: Path) -> list[Path]:
+    return sorted(folder.rglob("*.json"))
+
+
+def read(path: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
