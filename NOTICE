@@ -58,6 +58,14 @@ public domain under CC0 1.0. The tile map in site/map/tiles.json is
 computed from these points by tools/site/make_tiles.py and is this
 project's own work.
 
+Land, in site/map/land.json. A grid that says where there is land,
+computed by tools/site/make_land.py from Natural Earth's 1:110m land
+polygons: the file geojson/ne_110m_land.geojson of
+nvkelso/natural-earth-vector at release v5.1.2, whose SHA-256 is
+9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9.
+Natural Earth's data is in the public domain. The source file is not
+kept in this repository.
+
 Contracts and their validator, in tools/site/schemas/ and
 tools/site/sitelib/jsonschema.py. Copies of files of
 lefttocodify/open-world-laws, under Apache-2.0, at the commit that
