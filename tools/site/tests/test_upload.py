@@ -145,6 +145,8 @@ class Cloudflare:
         self.spent: set[str] = set()
         self.deaf = False
         """Whether it drops the `_headers` that comes with a deployment."""
+        self.blind = False
+        """Whether it overlooks a site's `404.html`, and answers as if the site had none."""
 
     def send(self, request: upload.Request) -> upload.Reply:  # noqa: PLR0911  (one answer for each call)
         self.asked.append(f"{request.method} {request.url}")
@@ -223,12 +225,19 @@ class Cloudflare:
         number = int(url.partition("deployment-")[2].partition(".")[0])
         path = "/" + url.split("/", 3)[3]
         deployment = self.deployments[number - 1]
-        key = deployment["manifest"].get(path + "index.html" if path.endswith("/") else path)
-        if key is None or key not in self.files:
+        manifest = deployment["manifest"]
+        sent = self.headers(deployment.get("_headers", ""), path)
+        key = manifest.get(path + "index.html" if path.endswith("/") else path)
+        if key is None:
+            # No file is at the address. Pages answers with the site's own page and
+            # 404, and with the first page and 200 for a site that has no such page.
+            page = None if self.blind else manifest.get(upload.NOT_FOUND_PAGE)
+            if page is not None:
+                return upload.Reply(404, self.files[page], sent)
+            return upload.Reply(200, self.files[manifest["/index.html"]], sent)
+        if key not in self.files:
             return upload.Reply(404, b"not found")
-        return upload.Reply(
-            200, self.files[key], self.headers(deployment.get("_headers", ""), path)
-        )
+        return upload.Reply(200, self.files[key], sent)
 
 
 class Publishing(unittest.TestCase):
@@ -277,6 +286,33 @@ class Publishing(unittest.TestCase):
         with self.assertRaisesRegex(upload.UploadError, "does not serve"):
             self.publish(cloudflare)
         self.assertEqual([each["branch"] for each in cloudflare.deployments], ["check"])
+
+    def test_an_address_with_no_file_must_be_answered_with_the_site_s_own_page(self) -> None:
+        site = upload.assets(folder({**SITE, "404.html": b"<!doctype html><title>no</title>"}))
+        pages = upload.Pages(ACCOUNT, TOKEN, PROJECT, (cloudflare := Cloudflare()).send)
+
+        def reader(url: str, sent: Any, policy: str | None) -> None:  # noqa: ANN401
+            upload.read_back(url, sent, policy, cloudflare.send, lambda _seconds: None)
+
+        upload.publish(site, pages, "abc123", lambda _line: None, reader)
+        asked = [
+            line.partition(".example")[2] for line in cloudflare.asked if "deployment-" in line
+        ]
+        self.assertEqual(asked.count(upload.NO_FILE), 2)
+        self.assertNotIn(upload.NOT_FOUND_PAGE, asked)
+        self.assertIn(upload.NOT_FOUND_PAGE, cloudflare.deployments[1]["manifest"])
+
+        pages = upload.Pages(ACCOUNT, TOKEN, PROJECT, (cloudflare := Cloudflare()).send)
+        cloudflare.blind = True
+        with self.assertRaisesRegex(upload.UploadError, "is not answered with /404.html"):
+            upload.publish(site, pages, "abc123", lambda _line: None, reader)
+        self.assertEqual([each["branch"] for each in cloudflare.deployments], ["check"])
+
+    def test_a_site_without_such_a_page_is_not_asked_for_one(self) -> None:
+        cloudflare = Cloudflare()
+        self.publish(cloudflare)
+        self.assertFalse(any(upload.NO_FILE in line for line in cloudflare.asked))
+        self.assertNotIn(upload.NOT_FOUND_PAGE, {asset.path for asset in self.site})
 
     def test_the_headers_file_goes_with_each_deployment_as_a_file_of_the_form(self) -> None:
         cloudflare = Cloudflare()

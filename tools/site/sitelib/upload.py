@@ -18,7 +18,9 @@ A file's key is the first 32 hexadecimal digits of the BLAKE3 hash of its
 content in base64 followed by its extension. Pages accepts any key and serves
 nothing for a wrong one, so after each deployment this reads files back from the
 deployment's own address and compares them with what was sent. It also reads
-the first page's content security policy, which must be the one in `_headers`.
+the first page's content security policy, which must be the one in `_headers`,
+and asks for an address that has no file, which must be answered with the
+site's `404.html` and the status 404.
 The site is deployed to a branch that is not the production branch first, and
 to production only when that reading back agrees.
 """
@@ -60,6 +62,12 @@ WAIT = 5.0
 REFUSED = (401, 403)
 NOT_ALLOWED = 405
 OK = 200
+NOT_FOUND = 404
+NOT_FOUND_PAGE = "/404.html"
+"""The page Pages answers with, and the status 404, at an address that has no file.
+Without it at the root, Pages answers such an address with the first page and 200."""
+NO_FILE = "/an-address-with-no-page/"
+"""An address the site has no file at, asked for to see how a deployment answers it."""
 
 # What Cloudflare's own tool leaves out of a site, by the list in its source
 # (`packages/wrangler/src/pages/validate.ts` of cloudflare/workers-sdk, as read on
@@ -385,7 +393,13 @@ class Pages:
 
 
 def sample(site: Sequence[Asset], count: int = SAMPLE) -> list[Asset]:
-    """Return the files to read back: the first page, the largest file, and some spread evenly."""
+    """Return the files to read back: the first page, the largest file, and some spread evenly.
+
+    The page for an address with no file is not among them. What counts is how
+    Pages answers where no file is, so `read_back` asks for it as a visitor meets
+    it, and not at the page's own address.
+    """
+    site = [asset for asset in site if asset.path != NOT_FOUND_PAGE]
     chosen = {asset.path: asset for asset in site if asset.path == "/index.html"}
     largest = max(site, key=lambda asset: asset.size)
     chosen.setdefault(largest.path, largest)
@@ -419,12 +433,14 @@ def read_back(
     """Read some files back from a deployment, and compare them with what was sent.
 
     With a `policy`, the first page must also come back with it as its content
-    security policy. A new deployment may take a moment to answer, so each file
-    is tried a few times.
+    security policy. A site that holds a `404.html` must answer an address that
+    has no file with that page and the status 404. A new deployment may take a
+    moment to answer, so each file is tried a few times.
 
     Raises:
-        UploadError: a file is not served, or is served with other content, or
-            the first page is served without the policy.
+        UploadError: a file is not served, or is served with other content, the
+            first page is served without the policy, or an address with no file
+            is not answered with the site's own page and 404.
     """
     for asset in sample(site):
         wanted = hashlib.sha256(asset.file.read_bytes()).hexdigest()
@@ -447,6 +463,30 @@ def read_back(
             break
         else:
             raise UploadError(f"{url}{served_at(asset.path)} {said}")
+    for asset in site:
+        if asset.path == NOT_FOUND_PAGE:
+            no_file(url, asset, send, wait)
+
+
+def no_file(url: str, page: Asset, send: Send, wait: Callable[[float], None]) -> None:
+    """Ask a deployment for an address that has no file, and compare the answer with the page.
+
+    Raises:
+        UploadError: the answer is not the status 404 with the site's `404.html`.
+    """
+    wanted = hashlib.sha256(page.file.read_bytes()).hexdigest()
+    status = 0
+    for attempt in range(TRIES):
+        if attempt:
+            wait(WAIT)
+        reply = send(Request("GET", url + NO_FILE, {"User-Agent": AGENT}))
+        status = reply.status
+        if status == NOT_FOUND and hashlib.sha256(reply.body).hexdigest() == wanted:
+            return
+    raise UploadError(
+        f"{url}{NO_FILE} has no file, and is not answered with {NOT_FOUND_PAGE} and the "
+        f"status {NOT_FOUND} (last status {status})"
+    )
 
 
 def plan(site: Sequence[Asset], settings: str | None = None) -> str:

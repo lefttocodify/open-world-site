@@ -1,7 +1,9 @@
 """What every page shares: the head, the menu, the footer with the notice, and the links.
 
 Every link a page writes is relative to the page, so the built site works from
-any folder of any file server.
+any folder of any file server. The one page that differs is the page for an
+address with no page: the host serves it at any address, so its links start at
+the root of the site.
 """
 
 from __future__ import annotations
@@ -68,11 +70,23 @@ class Page:
     scripts: Sequence[str] = field(default_factory=tuple)
     """The page's own scripts, by file name in the folder of the scripts."""
     body_class: str = ""
+    anywhere: bool = False
+    """Whether the host serves the page at addresses other than its own, as it does the
+    page for an address with no page. Its links then start at the root of the site."""
 
 
 def root_of(path: str) -> str:
     """Return the relative path from a page to the site's root, ending in a slash."""
     return "../" * path.count("/") or "./"
+
+
+def root_for(page: Page) -> str:
+    """Return what a page's links into the site begin with.
+
+    That is the relative path to the root, or `/` for a page that the host serves
+    at any address.
+    """
+    return "/" if page.anywhere else root_of(page.path)
 
 
 def menu(site: Site, page: Page, root: str) -> Markup:
@@ -121,7 +135,7 @@ def fixture_banner(export: Export) -> Markup | None:
 
 def render(site: Site, page: Page) -> str:
     """Return a page's whole HTML document."""
-    root = root_of(page.path)
+    root = root_for(page)
     board = site.export.board
     assets = f"{root}assets/{site.version}/"
     scripts = [h("script", type="module", src=assets + name) for name in page.scripts]
