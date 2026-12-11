@@ -18,11 +18,23 @@ uvx --python 3.12 pre-commit install
 
 ## What a change must pass
 
-- **One code style.** `uvx --python 3.12 pre-commit run --all-files` runs every lint hook. [docs/style.md](docs/style.md) gives the rules, which this repository shares with the other Open World Laws repositories.
+- **One code style.** `uvx --python 3.12 pre-commit run --all-files` runs every lint hook. [docs/style.md](docs/style.md) gives the rules, which this repository shares with the other Open World Laws repositories. One hook is this repository's own: [Biome](https://biomejs.dev), at one pinned version, formats and lints the site's CSS and JavaScript.
 - **Self-contained commits.** Each commit does one thing and passes the checks on its own. Its message follows [docs/style.md](docs/style.md).
-- **Tests.** `uv run --python 3.12 --no-project python -m unittest discover -s tools/lint/tests` runs the unit tests.
+- **Tests.** `uv run --python 3.12 --no-project python tools/run_tests.py` runs every unit test. A test lives in a folder named `tests` beside the code it tests, and the command finds every such folder. The site's tests build the whole site twice, from the real export in the fixture and from made-up data, and check every link, every page's weight and the form of its HTML.
 
 CI runs the same checks on every pull request. A maintainer reviews and merges it.
+
+## Build the site
+
+The generator needs Python 3.12 and nothing else. It reads a folder of exported data files and writes a folder of static files:
+
+```sh
+python tools/site/fixtures/pack.py unpack /tmp/real-export
+python tools/site/build_site.py --data /tmp/real-export --out /tmp/site
+python -m http.server --directory /tmp/site
+```
+
+That builds the site at zero, from the fixture. To see the pages with data in them, build from made-up data, which every page then says it is: [tools/site/fixtures/README.md](tools/site/fixtures/README.md) gives the commands. [docs/site.md](docs/site.md) says how the site is put together and what its design rests on.
 
 ## What the site may say
 
