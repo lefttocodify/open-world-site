@@ -29,6 +29,7 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | The pages | `sitelib/pages/` | One module for each kind of page |
 | The file an agent reads | `sitelib/join.py`, `refresh_join.py`, `site/join/` | Writes `/join.txt` from copies of the laws repository's prompt and AGENTS.md |
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
+| What the host sends | `sitelib/headers.py` | Writes `_headers`: the content security policy, and long caching for the versioned folders |
 | Deploying | `sitelib/upload.py`, `sitelib/blake3.py`, `deploy_site.py` | Uploads a built folder to Cloudflare Pages and reads it back |
 
 The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages, `home.css`, `pages.css` and `more.css`. The scripts in `site/assets/js/` are plain modules, served as they are. In the built folder the stylesheet, the scripts and the land are under `assets/<version>/`, and the fonts under `fonts/<version>/`. Each version is a hash of what the folder holds, so a file at such an address never changes: a build with other content has another address, and a browser can keep the file for a year. No library is used, and nothing is fetched from another site when a page loads.
@@ -136,6 +137,15 @@ Cloudflare Pages takes at most 20,000 files for a site on its free plan and 100,
 
 Cloudflare's own tool leaves some names out of a site: `functions`, `_worker.js`, `_redirects`, `_routes.json` and `.wrangler` at the root, and `node_modules` and `.git` at any depth. A file left out in silence would be a broken link, so `deploy_site.py` refuses a folder that holds one of them and names it. Deeper than the root, the first five are names like any other and are uploaded.
 
+## What the host sends with each answer
+
+The build writes `_headers` at the root of the folder, which Cloudflare Pages reads as a setting. It has two kinds of rule.
+
+- **A content security policy on every answer.** It allows the site's own scripts, style sheets, images, fonts and data, and nothing from any other address: no script or style written into a page, no frame, no form. A page loads nothing from elsewhere, so the policy changes nothing a visitor sees, and keeps it that way. One thing is allowed beyond files: a `style` attribute on an element, since each dot's size and colour are given in one. A browser that does not know that directive, which is one from before 2023, shows the dots without their sizes and colours.
+- **Long caching for `assets/` and `fonts/`.** Each holds one folder named by a hash of its content, so a file there never changes, and a browser may keep it for a year without asking. The pages, the data and `/join.txt` carry no such header, and are asked for again each time.
+
+`tools/site/tests/test_headers.py` holds the file to what Pages takes, which is 100 rules and 2,000 characters a line, and checks that no page of either built site needs what the policy forbids.
+
 ## How it is deployed
 
 The workflow `.github/workflows/deploy.yml` runs on each push to `main`, and by hand. It has two jobs, and the split between them is the point:
@@ -145,8 +155,8 @@ The workflow `.github/workflows/deploy.yml` runs on each push to `main`, and by 
 
 While the repository variable `SITE_DEPLOY` is not `on`, the `deploy` job is a dry run: it says how many files and bytes it would send, reads no secret and opens no connection. To switch the deploy on, put the two secrets in the environment and set `SITE_DEPLOY` to `on`. The Pages project is `open-world-laws`, named once at the top of the workflow.
 
-`sitelib/upload.py` sends a site as Cloudflare's own tool does: it asks the project for a short-lived upload token, asks which files Pages does not hold yet, sends those, records the keys, and creates a deployment from a manifest of path and key. A file's key is the first 32 hexadecimal digits of the BLAKE3 hash of its content in base64 followed by its extension. Python has no BLAKE3, so `sitelib/blake3.py` is one, held by a test to the vectors that the BLAKE3 team publishes. It hashes about two megabytes a second, which is 13 seconds for today's site and would be several minutes for a full one.
+`sitelib/upload.py` sends a site as Cloudflare's own tool does: it asks the project for a short-lived upload token, asks which files Pages does not hold yet, sends those, records the keys, and creates a deployment from a manifest of path and key. `_headers` is not a file that Pages serves, so it is not in the manifest: it goes with the request that creates the deployment, as a file of the form. A file's key is the first 32 hexadecimal digits of the BLAKE3 hash of its content in base64 followed by its extension. Python has no BLAKE3, so `sitelib/blake3.py` is one, held by a test to the vectors that the BLAKE3 team publishes. It hashes about two megabytes a second, which is 13 seconds for today's site and would be several minutes for a full one.
 
-Pages accepts a wrong key and then serves nothing for it. So the upload never trusts its own success: it deploys first to the branch `check`, which is not production, reads the first page, the largest file and a spread of others back from that deployment's own address, and compares each with what it sent. Only when they agree does it deploy to the project's production branch, and then it reads back again. A failure at any step fails the job, and production keeps what it had.
+Pages accepts a wrong key and then serves nothing for it. So the upload never trusts its own success: it deploys first to the branch `check`, which is not production, reads the first page, the largest file and a spread of others back from that deployment's own address, and compares each with what it sent. The first page must also come back with the content security policy that `_headers` gives it, which shows that Pages took the file. Only when they agree does it deploy to the project's production branch, and then it reads back again. A failure at any step fails the job, and production keeps what it had.
 
 Two things wait. The export's files have no public address yet, so the deploy builds from the fixture, which is the real export at the commit its README names; when the laws repository publishes its data, the `build` job fetches it in place of the fixture. And the upload has run only against a made-up Cloudflare in the tests, since no token existed when it was written: the first real run is the first test against the real service, which is why it goes to `check` first.

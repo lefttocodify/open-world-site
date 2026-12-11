@@ -118,8 +118,20 @@ class Listing(unittest.TestCase):
         self.assertTrue(all(len(batch) == 1 for batch in upload.batches(found, size=1)))
 
 
+HEADERS = """/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+"""
+POLICY = "default-src 'none'; script-src 'self'"
+
+
 class Cloudflare:
-    """A made-up Cloudflare Pages: it keeps what it is sent, and serves a deployment by its keys."""
+    """A made-up Cloudflare Pages: it keeps what it is sent, and serves a deployment by its keys.
+
+    It serves a deployment with the headers of the `_headers` that came with it,
+    read with a few lines of its own and not with the code under test.
+    """
 
     def __init__(self, held: set[str] | None = None, *, forget: bool = False) -> None:
         self.files: dict[str, bytes] = {}
@@ -131,8 +143,10 @@ class Cloudflare:
         self.forget = forget
         """Whether an upload token stops working after one use."""
         self.spent: set[str] = set()
+        self.deaf = False
+        """Whether it drops the `_headers` that comes with a deployment."""
 
-    def send(self, request: upload.Request) -> tuple[int, bytes]:  # noqa: PLR0911  (one answer for each call)
+    def send(self, request: upload.Request) -> upload.Reply:  # noqa: PLR0911  (one answer for each call)
         self.asked.append(f"{request.method} {request.url}")
         token = request.headers.get("Authorization", "").removeprefix("Bearer ")
         if request.url.startswith("https://deployment-"):
@@ -152,16 +166,17 @@ class Cloudflare:
             if self.forget:
                 self.spent.add(token)
             return self.assets(request.url.rsplit("/", 1)[1], json.loads(request.body or b""))
-        return 404, b"{}"
+        return upload.Reply(404, b"{}")
 
-    def answer(self, result: object) -> tuple[int, bytes]:
-        return 200, json.dumps({"success": True, "result": result, "errors": []}).encode()
+    def answer(self, result: object) -> upload.Reply:
+        body = json.dumps({"success": True, "result": result, "errors": []}).encode()
+        return upload.Reply(200, body)
 
-    def refuse(self) -> tuple[int, bytes]:
+    def refuse(self) -> upload.Reply:
         body = {"success": False, "result": None, "errors": [{"message": "not allowed"}]}
-        return 403, json.dumps(body).encode()
+        return upload.Reply(403, json.dumps(body).encode())
 
-    def assets(self, call: str, payload: Any) -> tuple[int, bytes]:  # noqa: ANN401
+    def assets(self, call: str, payload: Any) -> upload.Reply:  # noqa: ANN401
         if call == "check-missing":
             known = self.held | set(self.files)
             return self.answer([key for key in payload["hashes"] if key not in known])
@@ -174,27 +189,46 @@ class Cloudflare:
         self.recorded = set(payload["hashes"])
         return self.answer(None)
 
-    def deploy(self, request: upload.Request) -> tuple[int, bytes]:
+    def deploy(self, request: upload.Request) -> upload.Reply:
         kind = request.headers["Content-Type"]
         boundary = kind.split("boundary=")[1]
-        fields = {}
+        fields: dict[str, Any] = {"files": {}}
         for part in (request.body or b"").decode().split(f"--{boundary}")[1:-1]:
             head, _, value = part.strip("\r\n").partition("\r\n\r\n")
-            fields[head.split('name="')[1].split('"')[0]] = value
+            name = head.split('name="')[1].split('"')[0]
+            fields[name] = value
+            if "filename=" in head:
+                fields["files"][name] = head.split('filename="')[1].split('"')[0]
         fields["manifest"] = json.loads(fields["manifest"])
+        if self.deaf:
+            fields.pop("_headers", None)
         self.deployments.append(fields)
         return self.answer(
             {"id": "d", "url": f"https://deployment-{len(self.deployments)}.example"}
         )
 
-    def serve(self, url: str) -> tuple[int, bytes]:
+    def headers(self, written: str, path: str) -> dict[str, str]:
+        """Return the headers that a `_headers` file gives a path: `/*`, or a folder's `*`."""
+        found: dict[str, str] = {}
+        applies = False
+        for line in written.splitlines():
+            if not line.startswith(" "):
+                applies = line == "/*" or (line.endswith("/*") and path.startswith(line[:-1]))
+            elif applies:
+                name, _, value = line.strip().partition(": ")
+                found[name.lower()] = value
+        return found
+
+    def serve(self, url: str) -> upload.Reply:
         number = int(url.partition("deployment-")[2].partition(".")[0])
         path = "/" + url.split("/", 3)[3]
-        manifest = self.deployments[number - 1]["manifest"]
-        key = manifest.get(path + "index.html" if path.endswith("/") else path)
+        deployment = self.deployments[number - 1]
+        key = deployment["manifest"].get(path + "index.html" if path.endswith("/") else path)
         if key is None or key not in self.files:
-            return 404, b"not found"
-        return 200, self.files[key]
+            return upload.Reply(404, b"not found")
+        return upload.Reply(
+            200, self.files[key], self.headers(deployment.get("_headers", ""), path)
+        )
 
 
 class Publishing(unittest.TestCase):
@@ -204,13 +238,14 @@ class Publishing(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.site = upload.assets(folder(SITE))
 
-    def publish(self, cloudflare: Cloudflare) -> str:
+    def publish(self, cloudflare: Cloudflare, settings: str | None = None) -> str:
         pages = upload.Pages(ACCOUNT, TOKEN, PROJECT, cloudflare.send)
+        self.said: list[str] = []
 
-        def reader(url: str, site: Any) -> None:  # noqa: ANN401
-            upload.read_back(url, site, cloudflare.send, lambda _seconds: None)
+        def reader(url: str, site: Any, policy: str | None) -> None:  # noqa: ANN401
+            upload.read_back(url, site, policy, cloudflare.send, lambda _seconds: None)
 
-        return upload.publish(self.site, pages, "abc123", lambda _line: None, reader)
+        return upload.publish(self.site, pages, "abc123", self.said.append, reader, settings)
 
     def test_the_site_goes_to_the_check_branch_and_then_to_production(self) -> None:
         cloudflare = Cloudflare()
@@ -236,10 +271,40 @@ class Publishing(unittest.TestCase):
     def test_a_deployment_that_serves_something_else_never_reaches_production(self) -> None:
         cloudflare = Cloudflare()
         original = cloudflare.serve
-        cloudflare.serve = lambda url: (200, b"other") if url.endswith(".css") else original(url)  # type: ignore[method-assign]
+        cloudflare.serve = lambda url: (  # type: ignore[method-assign]
+            upload.Reply(200, b"other") if url.endswith(".css") else original(url)
+        )
         with self.assertRaisesRegex(upload.UploadError, "does not serve"):
             self.publish(cloudflare)
         self.assertEqual([each["branch"] for each in cloudflare.deployments], ["check"])
+
+    def test_the_headers_file_goes_with_each_deployment_as_a_file_of_the_form(self) -> None:
+        cloudflare = Cloudflare()
+        self.publish(cloudflare, HEADERS)
+        self.assertEqual(len(cloudflare.deployments), 2)
+        for deployment in cloudflare.deployments:
+            self.assertEqual(deployment["_headers"], HEADERS.rstrip("\n"))
+            self.assertEqual(deployment["files"], {"_headers": "_headers"})
+            self.assertNotIn("/_headers", deployment["manifest"])
+        self.assertTrue(any("carries the policy" in line for line in self.said))
+
+    def test_a_site_without_the_file_sends_none_and_checks_no_policy(self) -> None:
+        cloudflare = Cloudflare()
+        self.publish(cloudflare)
+        self.assertNotIn("_headers", cloudflare.deployments[0])
+        self.assertFalse(any("policy" in line for line in self.said))
+
+    def test_a_first_page_without_the_policy_never_reaches_production(self) -> None:
+        cloudflare = Cloudflare()
+        cloudflare.deaf = True
+        with self.assertRaisesRegex(upload.UploadError, "without the content security policy"):
+            self.publish(cloudflare, HEADERS)
+        self.assertEqual([each["branch"] for each in cloudflare.deployments], ["check"])
+
+    def test_the_policy_is_read_from_the_file_for_the_first_page(self) -> None:
+        self.assertEqual(upload.policy_of(HEADERS), POLICY)
+        self.assertIsNone(upload.policy_of(None))
+        self.assertIsNone(upload.policy_of("/assets/*\n  Cache-Control: no-store\n"))
 
     def test_an_upload_token_that_ran_out_is_asked_for_again(self) -> None:
         cloudflare = Cloudflare(forget=True)
@@ -258,8 +323,23 @@ class Publishing(unittest.TestCase):
 
     def test_the_real_site_fits_the_limits_and_a_plan_sends_nothing(self) -> None:
         site = upload.assets(support.real_site())
-        self.assertIn(f"{len(site)} files", upload.plan(site))
+        settings = upload.settings(support.real_site())
+        self.assertIn(f"{len(site)} files", upload.plan(site, settings))
+        self.assertIn(
+            "_headers goes with the deployment, with 3 rules", upload.plan(site, settings)
+        )
+        self.assertIn("holds no _headers", upload.plan(site))
         self.assertLess(len(site), upload.MOST_FILES)
+        self.assertNotIn("/_headers", {asset.path for asset in site})
+
+    def test_a_headers_file_that_pages_would_not_take_is_refused(self) -> None:
+        self.assertIsNone(upload.settings(folder(SITE)))
+        for written in (b"  X: y\n", b"/*\n  no colon\n", b"/*\n  X: " + b"y" * 2000 + b"\n"):
+            with self.subTest(written=written[:20]), self.assertRaises(upload.UploadError):
+                upload.settings(folder(SITE | {"_headers": written}))
+        many = "".join(f"/{number}\n  X: y\n" for number in range(101)).encode()
+        with self.assertRaisesRegex(upload.UploadError, "101 rules"):
+            upload.settings(folder(SITE | {"_headers": many}))
 
 
 if __name__ == "__main__":
