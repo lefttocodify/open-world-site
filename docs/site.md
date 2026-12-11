@@ -28,6 +28,7 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | The page shell | `sitelib/shell.py`, `site/templates/page.html` | The head, the menu, the footer with the notice |
 | The pages | `sitelib/pages/` | One module for each kind of page |
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
+| Deploying | `sitelib/upload.py`, `sitelib/blake3.py`, `deploy_site.py` | Uploads a built folder to Cloudflare Pages and reads it back |
 
 The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages. The scripts in `site/assets/js/` are plain modules, served as they are. No library is used, and nothing is fetched from another site when a page loads.
 
@@ -47,7 +48,7 @@ Behind the dots lies the land, as small unlit dots on a grid three times as fine
 
 The geometry comes from the logo's own generator: a grid of dots on a disc, unlit dots small and lit dots large, lit below a rising curve.
 
-- **A jurisdiction's dot** is small and unlit while it has no merged cell. With a merged cell and none done, it is a ring: the place is started, and the ring's label says what its cells' states say, such as "Merged, waiting for a second reading". Once a topic of its is done the dot is lit, and its size grows with the share of its launch topics that are done, as the export's `progress` gives it. The ring is read from the states of the cells in the board, and is a state and not a count. The board may give a count of merged cells for a jurisdiction, in the optional key `merged`; the map's label shows it where it is present, and the site never adds one up.
+- **A jurisdiction's dot** is small and unlit while it has no merged cell. With a merged cell and none done, it is a ring: the place is started, and the ring's label says what its cells' states say, such as "Merged, waiting for a second reading". Once a topic of its is done the dot is lit, and its size grows with the share of its launch topics that are done, as the export's `progress` gives it. The ring is read from the states of the cells in the board, and is a state and not a count. A board may give a count of merged cells for a jurisdiction, in the optional key `merged_cells`; the map's label shows it where it is present, and the site never adds one up.
 - **The lit colour** of a dot comes from where the dot is, on one gradient that runs from the lower left to the upper right, violet to magenta to orange, as in the logo. Colour is not a second scale: the size says how much, and the gradient says only "lit".
 - **The gradient is kept for lit things**: progress, and the one primary action of a page. Compare is drawn in ink, because its marks say what a law's text says, which is not progress.
 
@@ -109,4 +110,19 @@ A deploy uploads the whole built folder: the pages, one stylesheet, the scripts,
 
 The largest file is `data/board.json`, at 4.6 MB. Each merged cell adds two files, its page and its data file, and about 60 kB between them in the made-up build. If every one of the 10,535 cells were merged at that size, the folder would hold about 21,500 files and about 700 MB. That is an estimate from made-up cells, which are copies of Zedland's, and real cells may be larger or smaller.
 
-Cloudflare Pages takes at most 20,000 files for a site on its free plan and 100,000 on a paid plan, and no file over 25 MiB, by its [limits page](https://developers.cloudflare.com/pages/platform/limits/) as read on 10 December 2026. So the deploy fits the free plan until about 9,800 cells are merged, and the deploy job should fail with a clear message, and not upload a part of the site, if the built folder ever holds more files than the plan allows.
+Cloudflare Pages takes at most 20,000 files for a site on its free plan and 100,000 on a paid plan, and no file over 25 MiB, by its [limits page](https://developers.cloudflare.com/pages/platform/limits/) as read on 10 December 2026. So the deploy fits the free plan until about 9,800 cells are merged. `deploy_site.py` refuses a folder with more files than that, or with a file over the size, before it sends anything, and CI's `site` job runs the same check on every pull request.
+
+## How it is deployed
+
+The workflow `.github/workflows/deploy.yml` runs on each push to `main`, and by hand. It has two jobs, and the split between them is the point:
+
+- `build` holds no secret. It builds the site from the real export kept in `tools/site/fixtures/`, runs `check_site.py` on it, and keeps the folder as an artifact. It never builds from made-up data.
+- `deploy` runs in the protected environment `deploy`, which only `main` can use and which holds the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It builds nothing and installs nothing. It fetches the folder that `build` made and runs `tools/site/deploy_site.py`, which is Python's standard library only, so no other code runs beside the token.
+
+While the repository variable `SITE_DEPLOY` is not `on`, the `deploy` job is a dry run: it says how many files and bytes it would send, reads no secret and opens no connection. To switch the deploy on, put the two secrets in the environment and set `SITE_DEPLOY` to `on`. The Pages project is `open-world-laws`, named once at the top of the workflow.
+
+`sitelib/upload.py` sends a site as Cloudflare's own tool does: it asks the project for a short-lived upload token, asks which files Pages does not hold yet, sends those, records the keys, and creates a deployment from a manifest of path and key. A file's key is the first 32 hexadecimal digits of the BLAKE3 hash of its content in base64 followed by its extension. Python has no BLAKE3, so `sitelib/blake3.py` is one, held by a test to the vectors that the BLAKE3 team publishes. It hashes about two megabytes a second, which is 13 seconds for today's site and would be several minutes for a full one.
+
+Pages accepts a wrong key and then serves nothing for it. So the upload never trusts its own success: it deploys first to the branch `check`, which is not production, reads the first page, the largest file and a spread of others back from that deployment's own address, and compares each with what it sent. Only when they agree does it deploy to the project's production branch, and then it reads back again. A failure at any step fails the job, and production keeps what it had.
+
+Two things wait. The export's files have no public address yet, so the deploy builds from the fixture, which is the real export at the commit its README names; when the laws repository publishes its data, the `build` job fetches it in place of the fixture. And the upload has run only against a made-up Cloudflare in the tests, since no token existed when it was written: the first real run is the first test against the real service, which is why it goes to `check` first.

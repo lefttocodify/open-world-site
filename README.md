@@ -14,7 +14,7 @@ Open World Laws encodes the world's written law in Lean 4, one topic in one juri
 
 ## Where things are
 
-- `tools/site/`: the generator. `build_site.py` writes the site, `check_site.py` checks what was written, and `sitelib/` holds the code of both.
+- `tools/site/`: the generator. `build_site.py` writes the site, `check_site.py` checks what was written, `deploy_site.py` uploads it, and `sitelib/` holds their code.
 - `site/`: what the generator reads beside the data: the templates, the styles, the scripts, the fonts, the brand files and the tile map.
 - `tools/site/fixtures/`: a real export to test against, and a script that writes made-up data for design work.
 - [docs/site.md](docs/site.md): how the site is put together.
