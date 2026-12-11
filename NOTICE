@@ -1,0 +1,25 @@
+Open World Site
+Copyright 2026 Open World Laws contributors
+https://lefttocodify.com
+
+This repository holds the website of Open World Laws: the generator
+that writes it, its templates, styles and scripts.
+
+Code (Python, JavaScript, CSS, the templates and the workflows) is
+licensed under the Apache License, Version 2.0. See LICENSE.
+
+The site's own words and its documentation are licensed under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0).
+See LICENSE-DATA. Give credit as: Open World Laws contributors,
+lefttocodify.com
+
+The name "Open World Laws" and the logo are under neither licence.
+See TRADEMARKS.md.
+
+The data the site shows comes from lefttocodify/open-world-laws and
+is licensed there. Law text quoted in that data stays under its
+publisher's terms.
+
+Third-party files that this repository holds, such as fonts and
+browser libraries, are listed below, each with its source and its
+licence.
