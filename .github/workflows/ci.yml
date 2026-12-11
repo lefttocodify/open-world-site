@@ -47,7 +47,7 @@ jobs:
           checksum: f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
           enable-cache: false
       - name: Run every unit test
-        run: uv run --python 3.12 --no-project python -m unittest discover -s tools/lint/tests
+        run: uv run --python 3.12 --no-project python tools/run_tests.py
 
   commits:
     if: github.event_name == 'pull_request'
