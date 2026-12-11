@@ -1214,7 +1214,7 @@
           ]
         },
         "title": {
-          "description": "The provision's title, as the publisher gives it; null where the publisher gives none.",
+          "description": "The provision's title, as the publisher gives it; null where the provision has none.",
           "anyOf": [
             {
               "type": "null"
