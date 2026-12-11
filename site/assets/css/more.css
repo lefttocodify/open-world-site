@@ -70,3 +70,197 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* About: the walk-through. A line of small dots runs down the page, and the mark
+   of each step sits on it, growing from an unlit dot to a lit one. */
+
+.about-head {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.about-head .lede {
+  max-width: 46rem;
+}
+
+.about-head .invented {
+  margin-bottom: 0;
+}
+
+.walk {
+  display: grid;
+}
+
+.walk-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 5fr) minmax(0, 6fr);
+  gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.walk-step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.25rem;
+  width: 0.5rem;
+  background:
+    radial-gradient(circle, var(--unlit) 0.14rem, transparent 0.17rem) center top / 0.5rem 0.9rem
+    repeat-y;
+}
+
+.walk-step:last-child {
+  padding-bottom: 0;
+}
+
+.walk-step:last-child::before {
+  bottom: auto;
+  height: 1.5rem;
+}
+
+.walk-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.walk-dot .glyph {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.walk-says {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding-top: 0.6rem;
+  color: var(--ink-2);
+}
+
+.walk-says h3 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.walk-shows {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1.5px dashed var(--ink);
+  border-radius: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.walk-shows .source-text {
+  margin-top: 0;
+}
+
+.walk-question {
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.08;
+}
+
+.walk-branch,
+.walk-human {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.walk-human {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.walk-levels {
+  gap: 0;
+  padding-block: 0.5rem;
+}
+
+.walk-levels li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.15rem 0.9rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.walk-levels li:first-child {
+  border-top: 0;
+}
+
+.walk-levels .state-words {
+  font-weight: 600;
+}
+
+.level-note {
+  grid-column: 2;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.limits .lede {
+  margin-top: 1rem;
+}
+
+.limits-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  margin-block: 2.5rem;
+}
+
+.limits-list li {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.limits-list h3 {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.limits-list p {
+  color: var(--ink-2);
+}
+
+@media (max-width: 60rem) {
+  .walk-step {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+
+  .walk-step::before {
+    left: 0.5rem;
+  }
+
+  .walk-dot {
+    width: 1.5rem;
+    height: 3rem;
+  }
+
+  .walk-dot .glyph {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .walk-shows {
+    grid-column: 2;
+  }
+}

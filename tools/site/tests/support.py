@@ -16,7 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fixtures"))
 
 import demo
 import pack
-from sitelib import build
+from sitelib import build, export, join, tilemap
+from sitelib.shell import Site
 
 TOOLS = Path(__file__).resolve().parents[1]
 ROOT = TOOLS.parents[1]
@@ -58,6 +59,23 @@ def demo_site() -> Path:
     out = scratch() / "demo-site"
     build.build(demo_export(), SOURCE, out, BASE_URL)
     return out
+
+
+def site(made_up: bool) -> Site:
+    """Return what a build makes its pages from, for the real data or the made-up data."""
+    return Site(
+        export=export.load(demo_export() if made_up else real_export()),
+        tiles=tilemap.read(SOURCE / "map" / "tiles.json"),
+        templates=build.read_templates(SOURCE / "templates"),
+        version="test",
+        base_url=BASE_URL,
+        join=join.read(SOURCE / "join"),
+    )
+
+
+def page(built: Path, path: str) -> str:
+    """Return the page of a built site at a path such as `about`."""
+    return (built / path / "index.html").read_text(encoding="utf-8")
 
 
 def data_files(folder: Path) -> list[Path]:

@@ -45,6 +45,12 @@ The line a person copies is `Read https://lefttocodify.com/join.txt and follow i
 
 Two checks keep it from drifting. The build refuses copies that are not the files the record names. And the workflow `Drift` compares the copies with the laws repository's `main` on each pull request and each day, and fails when they differ. To bring them back in step, run `python3 tools/site/refresh_join.py --laws CHECKOUT --commit SHA` against a checkout, read what changed, and send the new copies as a pull request.
 
+## About
+
+About follows one cell from the words of a law to its answer, in six steps: the question, the text, the rule beside its quote, the cases the kernel checks, the second reading, and the answer with its five outcomes. Each step shows a piece of the worked example, Zedland's minimum wage, taken from that cell's data file when the site is built: the question, the snapshot with the quoted words marked, the general branch and a point left to a person, one case, and the answer. Every piece is labelled as invented law. A build from data without that cell keeps the steps and shows no piece.
+
+The page ends with what the project is not: the export's notice, the limits, and a link to the disclaimer.
+
 ## The map of tiles
 
 The home page is the logo made real: one dot for each jurisdiction, with no borders. The places of the dots are computed, not drawn. `site/map/coordinates.json` holds one point for each jurisdiction, from Wikidata. `tools/site/make_tiles.py` projects the points, spreads them, and gives each jurisdiction the nearest free square of a grid of 38 by 20, at the least total distance, and writes `site/map/tiles.json`. A jurisdiction that the registry gains needs a line in the coordinates and one run of that script: the build stops, and says so, when an entry of the board has no tile.

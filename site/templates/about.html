@@ -1,0 +1,92 @@
+<section class="about-head" aria-labelledby="about-title">
+  <p class="eyebrow">About</p>
+  <h1 id="about-title" class="display">From the words of a law <em>to a lit dot.</em></h1>
+  <p class="lede">Open World Laws encodes written law in Lean 4, one topic in one jurisdiction at a time. This page follows one cell from the text of a law to its answer, and says at each step what is checked and what is not.</p>
+  {{ invented }}
+</section>
+
+<section class="walk-section" aria-labelledby="walk-title">
+  <h2 id="walk-title" class="sr">The walk-through</h2>
+  <ol class="walk">
+    <li class="walk-step">
+      <span class="walk-dot" aria-hidden="true">{{ glyph_open }}</span>
+      <div class="walk-says">
+        <p class="label">Step 1</p>
+        <h3>One question, one place</h3>
+        <p>A cell asks one question of one jurisdiction, such as the minimum wage in one country. Every jurisdiction answers the same question in the same shape, so the answers can be set side by side.</p>
+        <p>On the map, a place with no cell yet is a small unlit dot. It says nothing about that place’s law.</p>
+      </div>
+      {{ shows_question }}
+    </li>
+    <li class="walk-step">
+      <span class="walk-dot" aria-hidden="true">{{ glyph_open }}</span>
+      <div class="walk-says">
+        <p class="label">Step 2</p>
+        <h3>Start from the words</h3>
+        <p>The author finds the provision in the text mirror, a public copy of official texts kept at a fixed commit. The words are quoted as they stand, in the language they are in, with the provision and the date of its version.</p>
+        <p>No quote, figure, date or link is written from memory.</p>
+      </div>
+      {{ shows_text }}
+    </li>
+    <li class="walk-step">
+      <span class="walk-dot" aria-hidden="true">{{ glyph_merged }}</span>
+      <div class="walk-says">
+        <p class="label">Step 3</p>
+        <h3>Write the rule beside its quote</h3>
+        <p>The rule is written in Lean: a general branch and named exceptions, in dated versions. Each branch cites the words it rests on. Where a search finds no rule, the branch lists the searches.</p>
+        <p>Where the text leaves a point to a person’s judgment, the cell does not pick the likely reading. It answers “undetermined” and names the point.</p>
+      </div>
+      {{ shows_rule }}
+    </li>
+    <li class="walk-step">
+      <span class="walk-dot" aria-hidden="true">{{ glyph_l1 }}</span>
+      <div class="walk-says">
+        <p class="label">Step 4</p>
+        <h3>Let the kernel check the cases</h3>
+        <p>A cell carries worked examples, each written as a theorem: this worker, on this day, gets this answer. Lean’s kernel checks that each one follows from the rule.</p>
+        <p>That shows the rule does what its author says it does. It does not show that the rule matches the law. Only reading the text can show that.</p>
+      </div>
+      {{ shows_case }}
+    </li>
+    <li class="walk-step">
+      <span class="walk-dot" aria-hidden="true">{{ glyph_l2 }}</span>
+      <div class="walk-says">
+        <p class="label">Step 5</p>
+        <h3>Read it again</h3>
+        <p>So a second reader reads the text independently, and writes cases of their own against the cell. When the two readings agree, the cell is done, and its country’s dot lights. Later a named expert in that jurisdiction can review it.</p>
+        <p>One reading alone is never the last word. Each level has one mark and one name:</p>
+      </div>
+      {{ levels }}
+    </li>
+    <li class="walk-step">
+      <span class="walk-dot" aria-hidden="true">{{ glyph_l3 }}</span>
+      <div class="walk-says">
+        <p class="label">Step 6</p>
+        <h3>The answer, and its five kinds</h3>
+        <p>Asked the topic’s standard question for a given day, the cell answers. The page shows the answer beside the branch that gave it and the words that branch rests on.</p>
+        <p>Not every answer is a value. A cell can also say that something stands in the way, that the institution does not exist there, that a search found no written rule, or that another body sets the rule. None of these is a “no”, and a missing cell is not an answer at all.</p>
+      </div>
+      {{ shows_answer }}
+    </li>
+  </ol>
+</section>
+
+<section class="limits" aria-labelledby="limits-title">
+  <h2 id="limits-title" class="headline">What this is not.</h2>
+  <p class="lede">{{ notice }}</p>
+  <ul class="limits-list">
+    <li>
+      <h3>Written texts only</h3>
+      <p>A cell encodes what a written text says. Where case law, convention, custom or religious law decides, the cell says that unwritten law stands in the way, and encodes none of it.</p>
+    </li>
+    <li>
+      <h3>As current as its last check</h3>
+      <p>Law changes. Each cell’s page shows the versions it covers, the day it was last checked and the day its review is due. After that day it is marked stale.</p>
+    </li>
+    <li>
+      <h3>A proof of the cases, not of the law</h3>
+      <p>The kernel proves the worked examples from the encoding. Whether the encoding matches the statute rests on readers, and the level says how many have agreed.</p>
+    </li>
+  </ul>
+  <p><a class="more" href="{{ disclaimer_link }}">Read the disclaimer</a></p>
+</section>
