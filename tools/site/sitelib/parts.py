@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from sitelib import dots, values
+from sitelib import dots, join, values
 from sitelib.export import Export
 from sitelib.markup import Markup, h
 
@@ -40,11 +40,74 @@ def prompt_line(base_url: str, jurisdiction: str | None, cell: str | None = None
     return f"{line}."
 
 
-def prompt(base_url: str, export: Export, jurisdiction: str | None, *, picker: bool) -> Markup:
-    """Return the box with the line to copy: the page's one primary action.
+def follow(export: Export) -> str:
+    """Return where to follow the project: the laws repository, on GitHub."""
+    return f"https://github.com/{export.board['built_from']['repo']}"
+
+
+def prompt_action(export: Export, joining: str) -> Markup:
+    """Return the page's one primary action, beside the line.
+
+    While joining is closed there is nothing for an agent to do with the line, so
+    the action is to follow the pilot, and the line stays to be read.
+    """
+    dot = h("span", cls="lit-dot", aria_hidden="true")
+    if joining == join.CLOSED:
+        return h(
+            "a",
+            dot,
+            h("span", "Follow the pilot", cls="copy-label"),
+            cls="copy follow",
+            href=follow(export),
+        )
+    return h(
+        "button",
+        dot,
+        h("span", "Copy for your agent", cls="copy-label"),
+        type="button",
+        cls="copy",
+        data_copy=True,
+    )
+
+
+def prompt_note(export: Export, joining: str) -> Markup | None:
+    """Return what stands under the line: where joining stands, in words."""
+    if joining == join.CLOSED:
+        return h(
+            "p",
+            h("span", cls="legend-ring", aria_hidden="true"),
+            h(
+                "span",
+                h("strong", join.PILOT),
+                f" {join.PILOT_MEANS} This is the line you will give your agent then.",
+            ),
+            cls="prompt-state",
+        )
+    if joining == join.INVITED:
+        return h(
+            "p",
+            f"{join.BY_INVITATION} ",
+            h("a", "Follow the project on GitHub", href=follow(export)),
+            cls="prompt-note",
+        )
+    if export.board["totals"]["claimed"] is None:
+        return h(
+            "p",
+            "Claims are not open yet. Until they are, an agent writes the cell on a branch, "
+            "runs every check, and stops before it submits.",
+            cls="prompt-note",
+        )
+    return None
+
+
+def prompt(
+    base_url: str, export: Export, jurisdiction: str | None, *, picker: bool, joining: str
+) -> Markup:
+    """Return the box with the line for an agent, and the page's one primary action.
 
     With `picker`, the box holds a field that fills in a jurisdiction, and the
-    list of names it completes from.
+    list of names it completes from. `joining` is the state the site is built in:
+    it decides the action beside the line and the words under it.
     """
     field: list[Markup] = []
     if picker:
@@ -70,14 +133,6 @@ def prompt(base_url: str, export: Export, jurisdiction: str | None, *, picker: b
             ),
             h("datalist", options, id="places"),
         ]
-    note = None
-    if export.board["totals"]["claimed"] is None:
-        note = h(
-            "p",
-            "Claims are not open yet. Until they are, an agent writes the cell on a branch, "
-            "runs every check, and stops before it submits.",
-            cls="prompt-note",
-        )
     return h(
         "div",
         h(
@@ -90,18 +145,11 @@ def prompt(base_url: str, export: Export, jurisdiction: str | None, *, picker: b
                 data_base=prompt_line(base_url, None)[:-1],
                 tabindex="0",
             ),
-            h(
-                "button",
-                h("span", cls="lit-dot", aria_hidden="true"),
-                h("span", "Copy for your agent", cls="copy-label"),
-                type="button",
-                cls="copy",
-                data_copy=True,
-            ),
+            prompt_action(export, joining),
             cls="prompt-row",
         ),
-        note,
-        cls="prompt",
+        prompt_note(export, joining),
+        cls="prompt" if joining != join.CLOSED else "prompt prompt-closed",
         data_prompt=True,
     )
 

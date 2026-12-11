@@ -1,4 +1,4 @@
-"""The home page: the count, the line to copy and the world of dots."""
+"""The home page: the count, the line for an agent and the world of dots."""
 
 # The pages' words use the typographic apostrophe, which this rule takes for a slip.
 # ruff: noqa: RUF001
@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from sitelib import dots, parts, values
+from sitelib import dots, join, parts, values
 from sitelib.markup import Markup, fill, h
 from sitelib.shell import Page, Site
 
@@ -85,6 +85,14 @@ def scale() -> Markup:
             style += ";" + dots.lit_style(0.1 + 0.8 * share, 0.9 - 0.7 * share, 0.05)
         steps.append(h("i", cls="on" if index else None, style=style))
     return h("span", steps, cls="legend-scale", aria_hidden="true")
+
+
+HERO_LINES = {
+    join.CLOSED: "The first country is being written now.",
+    join.INVITED: "Point your agent at a country.",
+    join.OPEN: "Point your agent at a country.",
+}
+"""The second line of the headline, by the state of joining."""
 
 
 def stage_count(places: Mapping[str, Any]) -> str:
@@ -185,7 +193,10 @@ def page(site: Site) -> Page:
             "done": values.number(done),
             "cells": values.number(cells),
             "jurisdictions": values.number(totals["jurisdictions"]["in_total"]),
-            "prompt": parts.prompt(site.base_url, site.export, None, picker=True),
+            "hero_line": HERO_LINES[site.joining],
+            "prompt": parts.prompt(
+                site.base_url, site.export, None, picker=True, joining=site.joining
+            ),
             "world": dots.world_map(on_map(site), site.tiles, root, "map"),
             "scale": scale(),
             "stage_count": stage_count(totals["jurisdictions"]),
@@ -216,5 +227,5 @@ def page(site: Site) -> Page:
         ),
         content=content,
         scripts=("world.js",),
-        body_class="home",
+        body_class=f"home joining-{site.joining}",
     )

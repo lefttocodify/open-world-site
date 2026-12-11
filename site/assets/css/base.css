@@ -396,6 +396,41 @@ main > article > header:first-child {
   font-size: 0.875rem;
 }
 
+/* While joining is closed: the line stays to be read, in a quieter ink, the
+   action beside it is a link, and the words under it say where the pilot stands. */
+
+.prompt-closed .prompt-line {
+  color: var(--ink-3);
+}
+
+.prompt-state {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 1.25rem 0;
+  font-family: var(--serif);
+  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+
+.prompt-state strong {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.prompt-state .legend-ring {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  transform: translateY(0.05em);
+}
+
+a.copy {
+  text-decoration: none;
+}
+
 .copy {
   position: relative;
   display: inline-flex;
