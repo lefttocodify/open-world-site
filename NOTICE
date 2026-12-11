@@ -66,6 +66,13 @@ nvkelso/natural-earth-vector at release v5.1.2, whose SHA-256 is
 Natural Earth's data is in the public domain. The source file is not
 kept in this repository.
 
+Test vectors for BLAKE3, in tools/site/tests/blake3_vectors.json. The
+input lengths and the first 32 bytes of each plain hash from
+test_vectors/test_vectors.json of BLAKE3-team/BLAKE3, at commit
+3d2992d47ca48a023da9f20dd458d1dadc3ab895, which that project releases
+under CC0 1.0. The BLAKE3 in tools/site/sitelib/blake3.py is this
+project's own, written from the BLAKE3 paper.
+
 Contracts and their validator, in tools/site/schemas/ and
 tools/site/sitelib/jsonschema.py. Copies of files of
 lefttocodify/open-world-laws, under Apache-2.0, at the commit that
