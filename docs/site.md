@@ -31,7 +31,7 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
 | Deploying | `sitelib/upload.py`, `sitelib/blake3.py`, `deploy_site.py` | Uploads a built folder to Cloudflare Pages and reads it back |
 
-The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages, `home.css`, `pages.css` and `more.css`. The scripts in `site/assets/js/` are plain modules, served as they are. No library is used, and nothing is fetched from another site when a page loads.
+The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages, `home.css`, `pages.css` and `more.css`. The scripts in `site/assets/js/` are plain modules, served as they are. In the built folder the stylesheet, the scripts and the land are under `assets/<version>/`, and the fonts under `fonts/<version>/`. Each version is a hash of what the folder holds, so a file at such an address never changes: a build with other content has another address, and a browser can keep the file for a year. No library is used, and nothing is fetched from another site when a page loads.
 
 Every page is whole without its scripts: the counts, the map, the tables and the quotes are in the HTML. The scripts add motion, the copy button, the search for a place, and the sorting and linking on Compare.
 

@@ -68,6 +68,7 @@ def site(made_up: bool) -> Site:
         tiles=tilemap.read(SOURCE / "map" / "tiles.json"),
         templates=build.read_templates(SOURCE / "templates"),
         version="test",
+        fonts="test",
         base_url=BASE_URL,
         join=join.read(SOURCE / "join"),
     )
@@ -76,6 +77,12 @@ def site(made_up: bool) -> Site:
 def page(built: Path, path: str) -> str:
     """Return the page of a built site at a path such as `about`."""
     return (built / path / "index.html").read_text(encoding="utf-8")
+
+
+def assets(built: Path) -> Path:
+    """Return the one folder of a built site that holds its styles and scripts."""
+    (folder,) = (built / "assets").iterdir()
+    return folder
 
 
 def data_files(folder: Path) -> list[Path]:
