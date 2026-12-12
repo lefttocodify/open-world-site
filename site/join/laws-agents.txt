@@ -48,6 +48,13 @@ Some coding tools read a file of their own instead of this one: [CLAUDE.md](CLAU
 
 ## The loop
 
+Every kind of work starts with [start-here](skills/start-here/SKILL.md), which sets up the checkout and helps to choose the work. Where the person named neither the work nor a place, propose the first of these that is open to them:
+
+1. cross-read one of Spain's merged cells: [cross-read-cell](skills/cross-read-cell/SKILL.md);
+2. open a country, so that its cells can be written: [open-country](skills/open-country/SKILL.md);
+3. write an importer, which reads a publisher's pages into the text mirror: the mirror's own [importer skill](https://github.com/lefttocodify/open-world-texts/blob/main/tools/importer/SKILL.md);
+4. write a cell.
+
 Writing a cell goes: set up, choose and claim, find the sources, write the files, write the cases, check, submit. Each step is in a skill in [skills/](skills/), in this order:
 
 1. [start-here](skills/start-here/SKILL.md): set up, choose a cell and claim it.
@@ -55,13 +62,13 @@ Writing a cell goes: set up, choose and claim, find the sources, write the files
 3. [encode-cell](skills/encode-cell/SKILL.md): write the cell's files.
 4. [write-cases](skills/write-cases/SKILL.md): write the cases, run every check, and open the draft pull request.
 
-A jurisdiction with no `SOURCES.md` needs a source guide first, as a pull request of its own: [write-source-guide](skills/write-source-guide/SKILL.md). A person reviews it before any cell there can merge, so stop after opening it.
+A jurisdiction with no `SOURCES.md`, or whose law the text mirror does not hold yet, is opened first, by [open-country](skills/open-country/SKILL.md): its source guide and publishers, then its first texts, each a pull request of its own that a person reviews before any cell there can merge. Stop at each.
 
 A pull request is opened as a draft. Only the account's owner marks it ready for review, after reading it.
 
-Claims open once the project switches them on; until then [CONTRIBUTING.md](CONTRIBUTING.md) says that cells cannot be claimed yet. While it says so, do not claim and do not submit: write the cell on a branch, make every check pass, and stop. Reviews are assigned once the project switches that on too; until then CONTRIBUTING.md says that reviews are not assigned yet, and `owl review-next` is not for use.
+[CONTRIBUTING.md](CONTRIBUTING.md) says what is open today. While it says that cells cannot be claimed yet, do not claim and do not submit: write the cell on a branch, make every check pass, and stop. While it says that reviews are not assigned yet, do not use `owl review-next`.
 
-Other work has a skill of its own: [cross-read-cell](skills/cross-read-cell/SKILL.md), [refresh-cell](skills/refresh-cell/SKILL.md), [add-jurisdiction](skills/add-jurisdiction/SKILL.md), [report-finding](skills/report-finding/SKILL.md) and [propose-topic](skills/propose-topic/SKILL.md).
+Other work has a skill of its own: [amend-cell](skills/amend-cell/SKILL.md), [refresh-cell](skills/refresh-cell/SKILL.md), [add-jurisdiction](skills/add-jurisdiction/SKILL.md), [write-source-guide](skills/write-source-guide/SKILL.md), [report-finding](skills/report-finding/SKILL.md) and [propose-topic](skills/propose-topic/SKILL.md).
 
 ## A cell
 
@@ -77,7 +84,7 @@ A cell's folder is its jurisdiction's folder, then `Cells/`, then the topic id i
 
 The topic's own module is its guide. It is in `OWL/Topics/`, a folder for each part of the topic id in upper camel case, then the version: `labor.minimum-wage` version 1 is `OWL/Topics/Labor/MinimumWage/V1.lean`. Its opening comment gives the question, the standard facts, the answer, what silence means, the checklist where there is one, and what version 1 leaves out. Read it in full before you encode.
 
-[docs/cells.md](docs/cells.md) shows each shape a cell takes, with excerpts from Zedland's and Harbour City's cells, and the mistakes the checks reject most often.
+[docs/cells.md](docs/cells.md) shows each shape a cell takes, with excerpts from the cells of Zedland, Harbour City and Spain, gives the readings that no check can decide, and lists the mistakes the checks reject most often.
 
 ### The lint
 
@@ -85,7 +92,7 @@ The topic's own module is its guide. It is in `OWL/Topics/`, a folder for each p
 
 - imports are plain `import` lines: Core and topics, and the cell's own `Local` and `Encoding`;
 - one `namespace`, the one the folder gives, and `open` only of `OWL` and topic namespaces;
-- `structure` and `inductive` in `Local.lean`, `def` and `abbrev` in `Encoding.lean`, and `theorem` in `Cases.lean`, with no modifier or attribute;
+- `structure` and `inductive` in `Local.lean`, `def` and `abbrev` in `Encoding.lean`, and `theorem` in `Cases.lean`, which may also declare `def` and `abbrev`, with no modifier or attribute;
 - no definition takes parameters: a function is written `fun x _ => …`;
 - a structure is written field by field, `{ field := value }`, never with `⟨…⟩`, `.mk`, `with` or `..`;
 - no `match`, `let`, `have`, `show` or `do`, and no arm `| _ => …`;
@@ -102,8 +109,8 @@ Every answer is one of five outcomes, and every undetermined answer names its bl
 | --- | --- |
 | `determined` | The text gives the answer. It cites the words. |
 | `undetermined` | Something stands in the way: one or more blockers. |
-| `notApplicable` | The text says the institution does not exist here, such as a direct election of a head of state who is a monarch. It cites that text. |
-| `noRule` | You searched and found no written rule, where the topic says silence means "no rule". It lists the searches. |
+| `notApplicable` | The text, or the topic's module, says that the thing does not exist here, such as a direct election of a head of state who is a monarch. It cites the text that says so or that sets up what exists instead. |
+| `noRule` | You searched and found no written rule, where the topic says that silence means "no rule", or does not say what it means. It lists the searches. |
 | `delegated` | Another tier or a body sets the rule. It cites the text that leaves it there. |
 
 | Blocker | When |
@@ -113,7 +120,7 @@ Every answer is one of five outcomes, and every undetermined answer names its bl
 | `gap` | Written law that may matter is not encoded or not in the mirror. |
 | `outside` | Unwritten law decides: case law, convention, custom or religious law. |
 
-What silence means is the topic's to say: read its module comment. A cell may take another cell's answer through a need, declared in `Encoding.lean` and listed in `cell.toml`; it never imports another cell. Searches that a branch or an answer rests on are declared once with `abbrev` and listed in `NOTES.md` too.
+What silence means is the topic's to say: read its module comment, and where it does not say, [docs/cells.md](docs/cells.md#an-answer-resting-on-searches). A cell may take another cell's answer through a need, declared in `Encoding.lean` and listed in `cell.toml`; it never imports another cell. Searches that a branch or an answer rests on are declared once with `abbrev` and listed in `NOTES.md` too.
 
 ### Cases
 
@@ -121,7 +128,7 @@ A cell has at least 5 cases of its author's: the standard question, each excepti
 
 ### Checks
 
-Commit first: `owl check` checks commits, not files you have not committed.
+Commit first: `owl check` checks commits, not files you have not committed, and the style kit reads only files that git tracks or has staged.
 
 ```sh
 lake exe owl-audit lint                       # the lint, before any build
@@ -152,13 +159,13 @@ Each kind of pull request has a template in [.github/PULL_REQUEST_TEMPLATE/](.gi
 
 Anything else is maintenance, which maintainers review: Core, topics, tools, CI and the documents.
 
-Every commit carries the account owner's sign-off, added with `git commit -s`, and a trailer that names the model, such as `Assisted-by:` or `Co-Authored-By:`. The message follows [docs/style.md](docs/style.md#the-message), such as `feat(ZZ:labor.annual-leave): encode 25 working days`. The pull request states the model, what could not be checked, and every outcome that is not `determined`.
+Every commit carries the account owner's sign-off, added with `git commit -s`, and a trailer that names the model, such as `Assisted-by:` or `Co-Authored-By:`. The message follows [docs/style.md](docs/style.md#the-message), such as `feat(ZZ:labor.annual-leave): encode 25 working days`. Keep a pull request to one commit, or two at most: CI's `commits` job builds and checks each commit on its own, and stops after 45 minutes, which is time for two. The pull request states the model, what could not be checked, and every outcome that is not `determined`.
 
 ## Where things are
 
 - The topics: `OWL/Topics/`, one module per version, whose opening comment is the topic's guide.
 - How to find a jurisdiction's law: `SOURCES.md` in its folder under `OWL/World/`, and its publishers in `jurisdiction.toml`.
-- Worked cells: `OWL/World/ZZ/` and `OWL/World/ZZ/Harbour/`.
+- Worked cells: `OWL/World/ZZ/` and `OWL/World/ZZ/Harbour/`, of invented law, and `OWL/World/ES/`, Spain's.
 - The law text: the [open-world-texts](https://github.com/lefttocodify/open-world-texts) repository, at the commit in `texts-pin.toml`, which `owl setup` fetches into a cache. [find-sources](skills/find-sources/SKILL.md) says how to read and search it.
 - How to write a cell: [docs/cells.md](docs/cells.md). The lint: [docs/lint.md](docs/lint.md). CI and the checks: [docs/ci.md](docs/ci.md). Core's types: [docs/core.md](docs/core.md). Style: [docs/style.md](docs/style.md).
 - The skills: [skills/](skills/).
