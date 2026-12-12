@@ -24,6 +24,10 @@ KINDS = (
     ("Write a cell", "write a new cell"),
 )
 """The kinds of work, as the Join page heads them and as the prompt names them, in order."""
+NOT_OPEN = ("Claims are not open", "when claims open")
+"""Words that say claims are closed: a note under the line, and one under the home page's counts."""
+NOT_GIVEN = "— is a count that the data does not give yet."
+"""What an open site says of a count that the export leaves out."""
 
 
 def text(site: Path, page: str) -> str:
@@ -86,6 +90,8 @@ class Closed(unittest.TestCase):
         self.assertIn("The first country is being written now.", home)
         self.assertNotIn("Point your agent", home)
         self.assertNotIn("Claims are not open yet", home)
+        self.assertIn("these counts begin when claims open", home)
+        self.assertNotIn(NOT_GIVEN, home)
         self.assertIn("opens with the beta", text(self.site, "join/index.html"))
 
     def test_the_file_for_agents_begins_by_saying_not_to_claim(self) -> None:
@@ -120,7 +126,10 @@ class Invited(unittest.TestCase):
                 self.assertIn("Copy for your agent", words)
                 self.assertIn(join.BY_INVITATION, words)
                 self.assertNotIn(join.PILOT, words)
-        self.assertIn("Point your agent at a country.", text(self.site, "index.html"))
+        home = text(self.site, "index.html")
+        self.assertIn("Point your agent at a country.", home)
+        self.assertIn("these counts begin when claims open", home)
+        self.assertNotIn(NOT_GIVEN, home)
         self.assertIn("by invitation for now", text(self.site, "join/index.html"))
 
     def test_the_file_for_agents_begins_by_asking_whether_the_person_is_invited(self) -> None:
@@ -149,6 +158,29 @@ class Open(unittest.TestCase):
                 self.assertNotIn(join.BY_INVITATION, words)
                 self.assertNotIn("Follow the pilot", words)
         self.assertIn("Copy the line for this cell", text(self.site, UNWRITTEN))
+
+    def test_no_page_says_claims_are_not_open_whatever_the_board_counts(self) -> None:
+        counted = {
+            self.site: support.real_export(),
+            support.demo_site(): support.demo_export(),
+        }
+        claimed = []
+        for site, export in counted.items():
+            claimed.append(support.read(export / "board.json")["totals"]["claimed"])
+            for page in site.rglob("*.html"):
+                words = page.read_text(encoding="utf-8")
+                for said in NOT_OPEN:
+                    self.assertNotIn(said, words, page)
+            for page in PAGES:
+                self.assertNotIn('class="prompt-note"', text(site, page), page)
+        self.assertIsNone(claimed[0])
+        self.assertIsNotNone(claimed[1])
+
+    def test_a_count_of_claims_the_export_does_not_give_is_only_not_shown(self) -> None:
+        home = text(self.site, "index.html")
+        self.assertIn("<dt>claimed now</dt><dd>—</dd>", home)
+        self.assertIn(NOT_GIVEN, home)
+        self.assertNotIn(NOT_GIVEN, text(support.demo_site(), "index.html"))
 
     def test_the_join_page_names_the_kinds_of_work_in_the_order_of_the_prompt(self) -> None:
         words = text(self.site, "join/index.html")

@@ -85,9 +85,8 @@ class Numbers(unittest.TestCase):
     def test_a_count_the_export_does_not_give_is_not_shown_as_zero(self) -> None:
         totals = support.read(support.real_export() / "board.json")["totals"]
         self.assertIsNone(totals["claimed"])
-        self.assertIn(
-            "Claims are not open yet", text(support.real_site_with("open") / "index.html")
-        )
+        for site in (support.real_site(), support.real_site_with("open")):
+            self.assertIn("<dt>claimed now</dt><dd>—</dd>", text(site / "index.html"))
 
 
 class MadeUp(unittest.TestCase):

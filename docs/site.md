@@ -10,7 +10,7 @@ The laws repository writes the folder after each merge to its `main`, and serves
 
 Three rules follow from that, and the tests hold the site to them:
 
-- Every number on a page is a number the export wrote. The site adds nothing up, and where the export gives `null`, as it does for claims before they open, the page says that the number is not known and shows no zero.
+- Every number on a page is a number the export wrote. The site adds nothing up, and where the export gives `null`, as it does for the count of claims, the page says that the number is not known and shows no zero.
 - A jurisdiction without a merged cell for a topic has no answer. It is drawn as an unlit dot and never as "no".
 - Zedland and Harbour City are invented. They are on no map and in no count, and every page of theirs says so.
 
@@ -55,6 +55,8 @@ A site is built in one of three states of joining, named to the build with `--jo
 | `open` | Shown, and copied with one click | "Copy for your agent" | Nothing: the file begins with the copied texts |
 
 While joining is closed, the home page's headline says that the first country is being written now, and the words under the line say that the pilot is running and that joining opens with the beta. Join says what will happen, not what happens. A place's page offers no line to copy for a cell. The pages and the file say the same thing in the same words, which are in `sitelib/join.py`.
+
+An open site never says that claims are not open, whatever the board counts. The export may give `null` for the count of claims while cells can be claimed. On an open site that is only a number the page does not show: the home page puts a dash in its place and says that the data does not give the count yet, where a closed or invited site says that the count begins when claims open.
 
 Without `--joining`, a site is closed. That is the safe side: a visitor who copies the line while nothing answers a claim has been sent nowhere. A site built from made-up data is for design work and reaches no visitor, so without `--joining` it shows the open state.
 
