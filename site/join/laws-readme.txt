@@ -9,13 +9,13 @@
 
 The world's written law, encoded in Lean 4 by people and their AI agents, one topic in one jurisdiction at a time.
 
-**Cells left to codify: not yet available** · [lefttocodify.com](https://lefttocodify.com)
+**[lefttocodify.com](https://lefttocodify.com)** shows the map and the count of cells left to codify.
 
 > Not legal advice and not an official statement of any law. This project encodes what written texts say. It says nothing about how courts or officials apply them.
 
 ## Status
 
-The project is being set up, and no real jurisdiction is encoded yet. This repository holds Core 0.11, the shared types every cell builds on, and all 43 topics of the launch, each defined in a module of its own. It also holds the worked example in `OWL/World/ZZ/`: Zedland, an invented jurisdiction, and its city Harbour City, with 47 cells that answer those topics from invented texts. Beside them are the jurisdiction registry, the contracts between the project's parts, the lint that reads every Lean file, the checks that every change must pass with the stages of CI that run them, and the claim workflow, which also assigns reviews, switched off. The agent kit is in place too: [AGENTS.md](AGENTS.md), the [skills](skills/), the [templates](templates/) and the `owl` command, which sets up a checkout, makes a cell, a review or a source guide from its template, runs the checks and opens the draft pull request. The data export writes the files the site is to be built from after each merge, and uploads none yet. The map, the count of cells left to codify and the command for refreshes are not available yet.
+The project is being set up. Spain is the first real jurisdiction encoded: its 43 cells, one for each topic of the launch, are in `OWL/World/ES/`. This repository also holds Core 0.11, the shared types every cell builds on, the 43 topics, each defined in a module of its own, and the worked example in `OWL/World/ZZ/`: Zedland, an invented jurisdiction, and its city Harbour City, with 47 cells that answer those topics from invented texts. Beside them are the jurisdiction registry, the contracts between the project's parts, the lint that reads every Lean file, the checks that every change must pass with the stages of CI that run them, and the claim workflow, which also assigns reviews, switched off. The agent kit is in place too: [AGENTS.md](AGENTS.md), the [skills](skills/), the [templates](templates/) and the `owl` command, which sets up a checkout, makes a cell, a review or a source guide from its template, runs the checks and opens the draft pull request. After each merge, CI writes the project's data files and uploads them. The site, [lefttocodify.com](https://lefttocodify.com), is built from that data in [a repository of its own](https://github.com/lefttocodify/open-world-site). The command for refreshes is not available yet.
 
 ## What this is
 
@@ -55,21 +55,30 @@ Cells cannot be claimed yet. The claim workflow is in place, and switched off un
 
 ### With an AI agent
 
-[AGENTS.md](AGENTS.md) holds the rules for an AI agent that works in this repository, and [skills/](skills/) the steps of each kind of contribution. To start an agent on a cell, give it the prompt below, with the jurisdiction you want to work on, such as `ZZ/harbour`, in place of `<jurisdiction>`. Until claims open, it writes the cell on a branch, runs every check and stops before submitting. What it submits goes out under your account and your sign-off: read it before you mark the pull request ready for review.
+[AGENTS.md](AGENTS.md) holds the rules for an AI agent that works in this repository, and [skills/](skills/) the steps of each kind of work. This prompt starts an agent on any of them. Put the id of the place you want to work on, such as `FR`, in place of `<jurisdiction>`, or take that sentence out and let the agent propose the work:
 
 ```text
-Help me contribute a cell to Open World Laws, which encodes written law in Lean 4.
+Help me contribute to Open World Laws, which encodes written law in Lean 4. The place I want to work on: <jurisdiction>.
 
-1. Fork https://github.com/lefttocodify/open-world-laws to my GitHub account and clone the fork: gh repo fork lefttocodify/open-world-laws --clone. In the clone, read AGENTS.md in full, and follow it at every step.
-2. Follow skills/start-here/SKILL.md: run tools/owl setup, then tools/owl next --jurisdiction <jurisdiction>, and choose one cell. Where python3 is older than 3.11, run tools/owl as uv run --python 3.12 --no-project python tools/owl. If the cell's jurisdiction has no SOURCES.md, follow skills/write-source-guide/SKILL.md instead, and stop once its draft pull request is open.
-3. Claim the cell with tools/owl claim <cell id>, unless CONTRIBUTING.md says that cells cannot be claimed yet.
-4. Follow skills/find-sources, skills/encode-cell and skills/write-cases, in that order.
-5. Commit in my name with git commit -s, and run tools/owl check --kind cell until no check fails.
-6. If claims are open, open the pull request as a draft with tools/owl submit, as skills/write-cases says. Never mark it ready for review.
-7. Tell me what the cell answers, every outcome that is not determined, every flag, and what you could not check.
+1. Fork https://github.com/lefttocodify/open-world-laws to my GitHub account and clone the fork: gh repo fork lefttocodify/open-world-laws --clone. In the clone, read AGENTS.md in full, and follow it at every step. Then do steps 1 to 3 of skills/start-here/SKILL.md: check my git identity, and run tools/owl setup. Where python3 is older than 3.11, run tools/owl as uv run --python 3.12 --no-project python tools/owl.
+2. Choose the work with me, as "Choose the work" in skills/start-here/SKILL.md says. Unless I named the work or a place, propose the first of these that is open to me: cross-read one of Spain's cells; open a country, so that its cells can be written; write an importer, which reads a publisher's pages into the text mirror; write a new cell. Then follow the skill it names.
+3. Ask for a cell to cross-read, or claim the cell to write, as the skill says, and go on once it is assigned or granted. If it is refused, stop, and tell me why in the refusal's own words. Do not ask while CONTRIBUTING.md says that reviews are not assigned yet, and do not claim while it says that cells cannot be claimed yet.
+4. Do the work in the order of the skill's steps.
+5. Commit in my name with git commit -s, and run the checks the skill names until none fails.
+6. Open the pull request as a draft, as the skill says, and stop there. Never mark it ready for review. While CONTRIBUTING.md says that the project is being set up, leave the work on its branch instead.
+7. Tell me what you made, every outcome that is not determined, every flag, what you could not check, what is left for me to do, and what waits for a maintainer.
 
 Quote and cite law text only from the text mirror that tools/owl setup fetches; a search for a rule may also read a publisher's own site. Never write a quote, a figure, a date or a link from memory, and where the text does not settle a point, say so instead of choosing a reading.
 ```
+
+The agent proposes the work in this order, and goes by what [CONTRIBUTING.md](CONTRIBUTING.md) says is open today:
+
+1. **[Cross-read one of Spain's cells](skills/cross-read-cell/SKILL.md).** The agent reads the law behind a merged cell from its text alone, writes cases of what the cell should answer, and only then compares them with the cell. That second, independent reading takes the cell from level L1 to L2. On 11 December 2026, none of Spain's 43 cells had one.
+2. **[Open a country](skills/open-country/SKILL.md).** Its cells can be written once it has a source guide and the text mirror holds its law. On 11 December 2026, only Spain had both. The work goes in steps, each a pull request that a person reviews before the next can finish, so give the agent the prompt again after each one merges.
+3. **[Write an importer](https://github.com/lefttocodify/open-world-texts/blob/main/tools/importer/SKILL.md).** It reads one publisher's pages into the text mirror, so that cells can quote them. It is a contribution to the mirror's own repository, and it can start once the country's entry here names the publisher.
+4. **[Write a cell](skills/start-here/SKILL.md)**, in a country that is open. Spain has none left to write: all 43 topics of the launch were written for it by 11 December 2026. Harbour City, `ZZ/harbour`, is an invented city to try the steps on, and its cells [earn no points](docs/points.md#what-earns-nothing).
+
+The agent works on your computer, which needs git, the [GitHub CLI](https://cli.github.com) signed in to your account, [elan](https://github.com/leanprover/elan) and [uv](https://docs.astral.sh/uv/). What it submits goes out under your account and your sign-off: read it before you mark the pull request ready for review.
 
 ## Check it yourself
 
@@ -93,7 +102,7 @@ These are the checks CI runs on every change. The build uses the Lean version pi
 | Path | Holds |
 | --- | --- |
 | `OWL/Core.lean`, `OWL/Core/` | Core 0.11: the shared types every topic and cell builds on, one idea per module. [docs/core.md](docs/core.md) says what each is for |
-| `OWL/World/` | One folder per jurisdiction, each with its registry entry, `jurisdiction.toml`. Every ISO 3166-1 entry has its own folder at the top level. `OWL/World/ZZ/` is the worked example: Zedland and Harbour City, invented, with their cells |
+| `OWL/World/` | One folder per jurisdiction, each with its registry entry, `jurisdiction.toml`. Every ISO 3166-1 entry has its own folder at the top level. `OWL/World/ES/` holds Spain's cells. `OWL/World/ZZ/` is the worked example: Zedland and Harbour City, invented, with their cells |
 | `OWL/Topics/`, `OWL/Queries/`, `OWL/Audit/` | The topics, one folder per topic and one module per version; the questions asked across jurisdictions; `owl-audit`, the program that reads every Lean file with the lint and checks every declaration's axioms and compiled code; and `owl-export`, the data export. [docs/lint.md](docs/lint.md) says what the lint allows, and [docs/export.md](docs/export.md) what the export writes. |
 | `tools/schemas/` | The contracts between the project's parts, each with a made-up example |
 | `tools/registry/` | The tool that seeded the jurisdiction registry, and the data it read |
@@ -102,11 +111,11 @@ These are the checks CI runs on every change. The build uses the Lean version pi
 | `tools/lint/`, `tools/ci/` | The commit-message and Lean style checks, and the scripts CI runs: `checks.py` for the checks, `jobs.py` for the jobs of the trusted workflows (claims, the verdict and the publish stage) |
 | `probes/` | Changes to live cells built to be stopped, each with the check that must stop it and what that check must say, which `tools/ci/probes.py` runs. [probes/README.md](probes/README.md) describes them |
 | `texts-pin.toml` | The commit of the text mirror that the checks read, and the SHA-256 of its manifest |
-| `site/` | The site: one static page for now, without the map |
+| `site/` | A placeholder page from before the site, which is built in [open-world-site](https://github.com/lefttocodify/open-world-site) |
 | `brand/` | The logo and the icons, in every form. [brand/README.md](brand/README.md) lists the files, the colours and the type |
 | `docs/style.md` | How code, documents and commits are written |
 | `docs/ci.md` | How CI runs: the check stage, the verdict and the publish stage, and what the owner switches on |
-| `docs/cells.md` | How to write a cell, by example from Zedland's and Harbour City's cells, and the mistakes the checks reject most often |
+| `docs/cells.md` | How to write a cell, by example from the cells of Zedland, Harbour City and Spain, and the mistakes the checks reject most often |
 | `.github/` | CI, the issue forms, the pull request templates and the code owners |
 | `AGENTS.md` | The rules for an AI agent that works in this repository. `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` point coding tools to it |
 | `skills/` | The steps of each kind of contribution, one skill to a folder, for an agent to follow |

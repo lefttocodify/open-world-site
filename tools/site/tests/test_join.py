@@ -54,9 +54,9 @@ class Prompt(unittest.TestCase):
 
     def test_the_real_prompt_names_the_repository_and_its_rules(self) -> None:
         prompt = join.prompt(join.read(FOLDER).readme)
-        self.assertTrue(prompt.startswith("Help me contribute a cell to Open World Laws"))
+        self.assertTrue(prompt.startswith("Help me contribute to Open World Laws"))
         self.assertIn("read AGENTS.md in full", prompt)
-        self.assertIn("<jurisdiction>", prompt)
+        self.assertIn("The place I want to work on: <jurisdiction>.", prompt)
 
 
 class Text(unittest.TestCase):
@@ -75,6 +75,14 @@ class Text(unittest.TestCase):
             ]
         )
         self.assertLess(len(added), 1500)
+
+    def test_an_agent_whose_person_named_no_place_is_not_told_to_ask_for_one(self) -> None:
+        """The prompt proposes work that needs no place, such as a cross-read."""
+        source = join.read(FOLDER)
+        self.assertIn("propose the first of these that is open to me", join.prompt(source.readme))
+        head = join.text(source, join.OPEN).partition(join.prompt(source.readme))[0]
+        self.assertIn("propose the work as its step 2 says", head)
+        self.assertNotIn("ask them which jurisdiction", head)
 
     def test_both_sites_serve_it_and_the_line_names_it(self) -> None:
         source = join.read(FOLDER)
