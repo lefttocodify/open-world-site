@@ -93,7 +93,7 @@ def prompt_note(export: Export, joining: str) -> Markup | None:
     if export.board["totals"]["claimed"] is None:
         return h(
             "p",
-            "Claims are not open yet. Until they are, an agent writes the cell on a branch, "
+            "Claims are not open yet. Until they are, an agent does its work on a branch, "
             "runs every check, and stops before it submits.",
             cls="prompt-note",
         )
