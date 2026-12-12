@@ -25,7 +25,7 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | Words for values | `sitelib/values.py`, `sitelib/show.py` | Show a value by its shape: an amount, a duration, a choice, an outcome |
 | Parts of an answer | `sitelib/facets.py` | Finds the parts of a topic's answer that can be compared |
 | The dots | `sitelib/dots.py`, `sitelib/tilemap.py`, `sitelib/landmap.py` | The glyph of each state, the lit colour, the map of tiles and the land behind it |
-| The page shell | `sitelib/shell.py`, `site/templates/page.html` | The head, the menu, the footer with the notice |
+| The page shell | `sitelib/shell.py`, `site/templates/page.html` | The head, the menu, the footer with the notice and the contact address |
 | The pages | `sitelib/pages/` | One module for each kind of page, and one for the page of an address with no page |
 | The file an agent reads | `sitelib/join.py`, `refresh_join.py`, `site/join/` | Writes `/join.txt` from copies of the laws repository's prompt and AGENTS.md |
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
@@ -66,7 +66,9 @@ Two checks keep it from drifting. The build refuses copies that are not the file
 
 About follows one cell from the words of a law to its answer, in six steps: the question, the text, the rule beside its quote, the cases the kernel checks, the second reading, and the answer with its five outcomes. Each step shows a piece of the worked example, Zedland's minimum wage, taken from that cell's data file when the site is built: the question, the snapshot with the quoted words marked, the general branch and a point left to a person, one case, and the answer. Every piece is labelled as invented law. A build from data without that cell keeps the steps and shows no piece.
 
-The page ends with what the project is not: the export's notice, the limits, and a link to the disclaimer.
+The page ends with what the project is not: the export's notice, the limits, and a link to the disclaimer. Under them is the address to write to, as the word "Contact" and a `mailto:` link.
+
+The footer of every page gives the same address in the same words, the page for an address with no page among them. The address is written once, as `CONTACT` in `sitelib/shell.py`, and the footer and About both take it from `contact()` there: to change it, change that line.
 
 ## The Leaderboard and the feed
 
