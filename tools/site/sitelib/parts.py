@@ -71,7 +71,12 @@ def prompt_action(export: Export, joining: str) -> Markup:
 
 
 def prompt_note(export: Export, joining: str) -> Markup | None:
-    """Return what stands under the line: where joining stands, in words."""
+    """Return what stands under the line: where joining stands, in words.
+
+    An open site has nothing to say there, whatever the board counts. A count of
+    claims that the export does not give is a number the pages do not show, and
+    says nothing about whether a cell can be claimed.
+    """
     if joining == join.CLOSED:
         return h(
             "p",
@@ -88,13 +93,6 @@ def prompt_note(export: Export, joining: str) -> Markup | None:
             "p",
             f"{join.BY_INVITATION} ",
             h("a", "Follow the project on GitHub", href=follow(export)),
-            cls="prompt-note",
-        )
-    if export.board["totals"]["claimed"] is None:
-        return h(
-            "p",
-            "Claims are not open yet. Until they are, an agent does its work on a branch, "
-            "runs every check, and stops before it submits.",
             cls="prompt-note",
         )
     return None

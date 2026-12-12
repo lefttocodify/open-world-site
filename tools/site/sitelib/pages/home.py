@@ -184,13 +184,31 @@ def topics(site: Site, root: str) -> Markup:
     return h("ul", items, cls="topic-links")
 
 
+def unknown_note(totals: dict[str, Any], joining: str) -> Markup:
+    """Return the words under the counts that say what a dash stands for, or nothing.
+
+    While joining is not open, a dash is a count that begins when claims open. On
+    an open site that would say claims are closed, so the words there say only
+    that the data does not give the count.
+    """
+    if totals["claimed"] is not None and totals["today"]["landed"] is not None:
+        return Markup("")
+    if joining == join.OPEN:
+        return h("p", f"{parts.UNKNOWN} is a count that the data does not give yet.", cls="caption")
+    return h(
+        "p",
+        f"{parts.UNKNOWN} is not recorded yet: these counts begin when claims open "
+        "and the ledger of merged cells is kept.",
+        cls="caption",
+    )
+
+
 def page(site: Site) -> Page:
     """Return the home page."""
     root = "./"
     board = site.export.board
     totals = board["totals"]
     done, cells = totals["done"], totals["cells"]
-    unknown = totals["claimed"] is None or totals["today"]["landed"] is None
     content = fill(
         site.template("home"),
         {
@@ -209,14 +227,7 @@ def page(site: Site) -> Page:
             "stage_count": stage_count(totals["jurisdictions"]),
             "mark": live_mark(done, cells),
             "numbers": numbers(totals),
-            "unknown_note": h(
-                "p",
-                f"{parts.UNKNOWN} is not recorded yet: these counts begin when claims open "
-                "and the ledger of merged cells is kept.",
-                cls="caption",
-            )
-            if unknown
-            else Markup(""),
+            "unknown_note": unknown_note(totals, site.joining),
             "glyph_open": dots.glyph("open"),
             "glyph_l1": dots.glyph("L1"),
             "glyph_l2": dots.glyph("L2"),
