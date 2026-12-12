@@ -17,6 +17,13 @@ PAGES = ("index.html", "join/index.html", "jurisdictions/ES/index.html")
 """The pages that hold the line: the home page, Join, and a place."""
 UNWRITTEN = "jurisdictions/PT/index.html"
 """A place with open cells, where a card offers the line for its cell."""
+KINDS = (
+    ("Cross-read one of Spain\u2019s cells", "cross-read one of Spain's cells"),
+    ("Open a country", "open a country"),
+    ("Write an importer", "write an importer"),
+    ("Write a cell", "write a new cell"),
+)
+"""The kinds of work, as the Join page heads them and as the prompt names them, in order."""
 
 
 def text(site: Path, page: str) -> str:
@@ -142,6 +149,20 @@ class Open(unittest.TestCase):
                 self.assertNotIn(join.BY_INVITATION, words)
                 self.assertNotIn("Follow the pilot", words)
         self.assertIn("Copy the line for this cell", text(self.site, UNWRITTEN))
+
+    def test_the_join_page_names_the_kinds_of_work_in_the_order_of_the_prompt(self) -> None:
+        words = text(self.site, "join/index.html")
+        prompt = join.prompt(join.read(support.SOURCE / "join").readme)
+        in_prompt = [said for _heading, said in KINDS]
+        self.assertEqual(sorted(in_prompt, key=prompt.index), in_prompt)
+        on_page = [f"<h3>{heading}</h3>" for heading, _said in KINDS]
+        self.assertEqual(sorted(on_page, key=words.index), on_page)
+
+    def test_the_join_page_says_what_an_agent_proposes_today(self) -> None:
+        words = text(self.site, "join/index.html")
+        self.assertIn("for Spain it proposes a cross-read", words)
+        self.assertIn("no source guide yet it proposes opening it", words)
+        self.assertNotIn("lists the cells that can be claimed", words)
 
     def test_the_file_for_agents_is_the_copied_texts_and_nothing_before_them(self) -> None:
         served = text(self.site, "join.txt")

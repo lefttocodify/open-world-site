@@ -17,15 +17,22 @@ COMMIT_SHOWN = 7
 
 WRITTEN_BY = "Open World Laws is written by people and their AI agents, one cell at a time."
 YOUR_PART = (
-    "You pick a country. Your agent finds the law, writes the cell and checks it. "
+    "You pick a country. Your agent proposes the work that is open there, and does it. "
     "You read what it did, and sign it off."
 )
+TODAY = (
+    "Today, for Spain it proposes a cross-read of one of its cells, and for a country with "
+    "no source guide yet it proposes opening it."
+)
+"""What an agent proposes on the day the project opens. The laws repository's README says
+the same, with the day; the words change here when that does."""
 ONE_LINE = Markup("Give your agent <em>one line.</em>")
 NOW = {
     "eyebrow": "Join",
     "title": ONE_LINE,
-    "lede": f"{WRITTEN_BY} {YOUR_PART}",
+    "lede": f"{WRITTEN_BY} {YOUR_PART} {TODAY}",
     "steps_title": "What happens to your country’s dot.",
+    "kinds_title": "Four kinds of work, in the order your agent proposes them.",
     "more_title": "What the line tells your agent.",
     "file_first": "",
     "by_hand": "The same steps are open to a person.",
@@ -35,7 +42,7 @@ WORDS = {
     join.INVITED: NOW
     | {
         "eyebrow": "Join · by invitation for now",
-        "lede": f"{WRITTEN_BY} {join.BY_INVITATION} {YOUR_PART}",
+        "lede": f"{WRITTEN_BY} {join.BY_INVITATION} {YOUR_PART} {TODAY}",
         "file_first": (
             " While joining is by invitation, the file begins by telling an agent to ask "
             "whether its person is invited before it claims a cell."
@@ -51,6 +58,7 @@ WORDS = {
             "and you read what it did and sign it off."
         ),
         "steps_title": "What will happen to your country’s dot.",
+        "kinds_title": "Four kinds of work, in the order your agent will propose them.",
         "more_title": "What the line will tell your agent.",
         "file_first": (
             " Until joining opens, the file begins by telling an agent that it is not open "
@@ -62,12 +70,12 @@ WORDS = {
 """What the page says in each state of joining."""
 DESCRIPTIONS = {
     join.OPEN: (
-        "Give your AI agent one line. It finds the law of the country you pick, writes "
-        "one cell and checks it, and you read it and sign it off."
+        "Give your AI agent one line. It proposes the work that is open in the country "
+        "you pick, does it and checks it, and you read it and sign it off."
     ),
     join.INVITED: (
-        "Joining is by invitation for now. Give your AI agent one line: it finds the law of "
-        "the country you pick, writes one cell and checks it, and you read it and sign it off."
+        "Joining is by invitation for now. Give your AI agent one line: it proposes the "
+        "work that is open in the country you pick, and you read what it did and sign it off."
     ),
     join.CLOSED: (
         "The pilot is running, and joining opens with the beta. Then you give your AI agent "
