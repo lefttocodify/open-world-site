@@ -277,6 +277,7 @@ class Demo:
         self._level_the_invented()
         self._make_up(places)
         self._count()
+        self._pay()
 
     def _when(self) -> datetime.date:
         """Return a made-up day, more likely a recent one."""
@@ -497,6 +498,38 @@ class Demo:
                     open=sum(c["state"] == "open" for c in of_topic),
                     blocked=sum(c["state"] == "blocked" for c in of_topic),
                 )
+
+    def _pay(self) -> None:
+        """Give each made-up account made-up points, ordered and ranked as the contract says.
+
+        The points are invented and follow from no cell. Two accounts are given
+        the same points, so that a rank is shared and the next one skipped.
+        """
+        rng = self.rng
+        paid = sorted((rounded(rng.randint(40, 900)) for _ in ACCOUNTS), reverse=True)
+        paid[2] = paid[1]
+        paid[-1] = 0
+        listed: list[Json] = []
+        for index, (name, points) in enumerate(zip(ACCOUNTS, paid, strict=True)):
+            pending = rounded(rng.randint(5, 120)) if index % 3 else 0
+            same = listed[-1] if listed and listed[-1]["paid"] == points else None
+            listed.append(
+                {
+                    "account": account(name),
+                    "rank": same["rank"] if same else index + 1,
+                    "paid": points,
+                    "pending": pending,
+                    "last_paid": (
+                        (self.today - datetime.timedelta(days=len(ACCOUNTS) - index)).isoformat()
+                        if points
+                        else None
+                    ),
+                    "rules": [{"rule": "cell", "paid": points, "pending": pending}],
+                    "firsts": [],
+                    "models": [],
+                }
+            )
+        self.board["contributors"] = listed
 
     def files(self) -> dict[str, Json]:
         """Return every file of the made-up export by its path, each marked as made up."""

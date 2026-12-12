@@ -321,6 +321,10 @@
   border-bottom: 1px solid var(--line);
 }
 
+.lead-accounts li {
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+}
+
 .lead-rank,
 .lead-count {
   font-family: var(--mono);
@@ -431,6 +435,10 @@
 @media (max-width: 48rem) {
   .lead-list li {
     grid-template-columns: 1.5rem 2.25rem minmax(0, 1fr);
+  }
+
+  .lead-accounts li {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
   }
 
   .lead-strip,
