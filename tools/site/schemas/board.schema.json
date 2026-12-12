@@ -66,6 +66,20 @@
       "items": {
         "$ref": "#/$defs/correction"
       }
+    },
+    "contributors": {
+      "description": "Every account with points paid or pending, as points/1 gives them, in its order; null where the ledger was not read, as before the ledger branch exists. Optional; the export always writes it.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contributor_points"
+          }
+        }
+      ]
     }
   },
   "$defs": {
@@ -520,6 +534,74 @@
       "type": "string",
       "pattern": "^[0-9a-f]{40}$"
     },
+    "contributor_points": {
+      "description": "One account's points: paid and pending, by rule, with its firsts and the agents and models it named.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account",
+        "rank",
+        "paid",
+        "pending",
+        "last_paid",
+        "rules",
+        "firsts",
+        "models"
+      ],
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/account",
+          "description": "The account."
+        },
+        "rank": {
+          "description": "Its place by paid points: 1 for the most, and the same place for the same points, with the places after a tie skipped.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "paid": {
+          "description": "The points paid: each rule whose condition is met.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "description": "The points recorded and not paid yet: work on a revision that has not reached L2 or L3 settling some answer, and disputes still open.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_paid": {
+          "description": "The day of the last points paid, or null when none are paid. Of two accounts with the same paid points, the one whose last points were paid first comes first.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/date"
+            }
+          ]
+        },
+        "rules": {
+          "description": "The points by rule, in the order of the formula; a rule appears only where the ledger records something for the account under it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule_points"
+          }
+        },
+        "firsts": {
+          "description": "The firsts that the cells the account wrote reached, that stand: by day, then by cell, then first-done, completes-country and completes-topic.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/first_reached"
+          }
+        },
+        "models": {
+          "description": "Each agent and model the account named for its credited work that stands, with how many entries named them, most first; an entry that named neither is not counted.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/model_used"
+          }
+        }
+      }
+    },
     "correction": {
       "description": "A change to a determined answer after merge, with the reason the ledger records for it.",
       "type": "object",
@@ -569,6 +651,31 @@
       "type": "string",
       "format": "date",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "first_reached": {
+      "description": "A first that a cell the account wrote reached, as the ledger records it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first", "cell", "revision", "date"],
+      "properties": {
+        "first": {
+          "description": "first-done: its jurisdiction's first cell done; completes-country: the cell that made every launch topic of an ISO 3166-1 jurisdiction done; completes-topic: the cell that made every cell of its topic in the total done.",
+          "enum": ["first-done", "completes-country", "completes-topic"]
+        },
+        "cell": {
+          "$ref": "#/$defs/cell_id",
+          "description": "The cell."
+        },
+        "revision": {
+          "description": "The revision that was done.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "$ref": "#/$defs/date",
+          "description": "The day it was reached: the day the cell reached its level."
+        }
+      }
     },
     "flag": {
       "description": "A flag beside the level: partial, stale, disputed, restricted-source, under-re-review or checklist-behind.",
@@ -638,6 +745,43 @@
       "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model, a check by a second model and not by a second person.",
       "enum": ["provisional", "dual-model"]
     },
+    "model_used": {
+      "description": "An agent and a model that an account named for its work, as it stated them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "model", "entries"],
+      "properties": {
+        "agent": {
+          "description": "The agent used, as the account stated it, or null.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "model": {
+          "description": "The model used, as the account stated it, or null.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "entries": {
+          "description": "How many entries of the ledger named them.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
     "name": {
       "description": "A name in one language.",
       "type": "object",
@@ -702,6 +846,44 @@
         "official": {
           "description": "Whether the publisher is official. False for a secondary source.",
           "type": "boolean"
+        }
+      }
+    },
+    "rule": {
+      "description": "A rule of the formula, by its name in formula.",
+      "enum": [
+        "cell",
+        "cross_read",
+        "refresh",
+        "amendment",
+        "scan",
+        "first_done",
+        "provision",
+        "dispute",
+        "source_guide",
+        "interaction_record",
+        "importer"
+      ]
+    },
+    "rule_points": {
+      "description": "One rule's points for an account.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "paid", "pending"],
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/rule",
+          "description": "The rule."
+        },
+        "paid": {
+          "description": "The points paid under it.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "description": "The points recorded under it and not paid yet.",
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
