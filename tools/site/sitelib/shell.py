@@ -1,5 +1,8 @@
 """What every page shares: the head, the menu, the footer with the notice, and the links.
 
+The footer gives the address to write to, which is `CONTACT` here and is written
+nowhere else: the pages that show it take it from `contact`.
+
 Every link a page writes is relative to the page, so the built site works from
 any folder of any file server. The one page that differs is the page for an
 address with no page: the host serves it at any address, so its links start at
@@ -25,6 +28,8 @@ MENU = (
     ("About", "about/"),
 )
 COMMIT_SHOWN = 7
+CONTACT = "karla@lefttocodify.com"
+"""The address to write to about the project. Change it here, and every page follows."""
 
 
 MADE_UP = "Made-up data"
@@ -114,6 +119,11 @@ def built_from(export: Export) -> Markup:
     return Markup(f"Built from {source['repo']} at {link}, data generated on {day}.")
 
 
+def contact() -> Markup:
+    """Return the word "Contact" and the address, as a link that opens a message to it."""
+    return Markup(f"Contact: {h('a', CONTACT, href=f'mailto:{CONTACT}')}")
+
+
 def fixture_banner(export: Export) -> Markup | None:
     """Return the banner that a site built from made-up data carries on every page."""
     if export.fixture is None:
@@ -158,6 +168,7 @@ def render(site: Site, page: Page) -> str:
             "law_text": board["licence"]["law_text"],
             "built_from": built_from(site.export),
             "repo": board["built_from"]["repo"],
+            "contact": contact(),
             "sprite": dots.sprite(),
         },
     )

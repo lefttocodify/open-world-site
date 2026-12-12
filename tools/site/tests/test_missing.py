@@ -28,7 +28,7 @@ class Missing(unittest.TestCase):
         links = LINK.findall(page)
         self.assertGreater(len(links), 10)
         for link in links:
-            self.assertRegex(link, r"^(/(?!/)|https://|#)", link)
+            self.assertRegex(link, r"^(/(?!/)|https://|mailto:|#)", link)
         for link in (f"/assets/{support.assets(support.real_site()).name}/site.css", "/about/"):
             self.assertIn(f'"{link}"', page)
         self.assertIn('<a class="more" href="/">See the map</a>', page)

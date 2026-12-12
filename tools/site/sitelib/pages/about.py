@@ -1,4 +1,4 @@
-"""The About page: one cell followed from the text of a law to its answer.
+"""The About page: one cell followed from the text of a law to its answer, and how to write in.
 
 The walk-through's own sentences are in the template. What it shows beside them
 comes from one cell's data file, Zedland's minimum wage, which is invented and
@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from sitelib import dots, parts, show, values
+from sitelib import dots, parts, shell, show, values
 from sitelib.markup import Markup, fill, h
 from sitelib.pages import cell as cells
 from sitelib.shell import Page, Site
@@ -179,6 +179,7 @@ def page(site: Site) -> Page:
             "levels": levels(),
             "notice": site.export.board["notice"],
             "disclaimer_link": f"https://github.com/{repo}/blob/main/DISCLAIMER.md",
+            "contact": shell.contact(),
         },
     )
     return Page(

@@ -241,6 +241,11 @@
   color: var(--ink-2);
 }
 
+.about-contact {
+  margin-top: 1rem;
+  color: var(--ink-2);
+}
+
 @media (max-width: 60rem) {
   .walk-step {
     grid-template-columns: 3rem minmax(0, 1fr);
