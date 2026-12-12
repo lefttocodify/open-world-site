@@ -1,10 +1,14 @@
-"""The Leaderboard page: places by topics done, and the newest records of merged cells.
+"""The Leaderboard page: places by topics done, accounts by points, and the newest records.
 
 Nothing here is added up. A place's row shows the export's own `progress`, and
-its cells drawn one by one in their states. The feed lists the ledger's entries
-that the cell files carry. Credit for people is not in the data yet, and the page
-says so in place of a table.
+its cells drawn one by one in their states. An account's row shows the points
+the board gives it, in the board's own order and with the board's own rank.
+While the board carries no points, the page says so in place of a list. The
+feed lists the ledger's entries that the cell files carry.
 """
+
+# The page's words use the typographic apostrophe, which this rule takes for a slip.
+# ruff: noqa: RUF001
 
 from __future__ import annotations
 
@@ -18,6 +22,7 @@ from sitelib.shell import Page, Site
 
 SECTION = "leaderboard/"
 PLACES_SHOWN = 30
+PEOPLE_SHOWN = 100
 FEED_SHOWN = 60
 ROLE_WORDS = {
     "author": "wrote",
@@ -32,6 +37,12 @@ ROLE_WORDS = {
 """What each role of the cell contract did, as the feed says it."""
 NO_RECORD = "No record of a merged cell is in the data yet."
 """What the feed says of merged cells whose files carry no entry of the ledger."""
+NO_CREDIT = "Credit is not recorded yet."
+"""What People says while the board carries no points."""
+NO_POINTS = "No account has points yet."
+"""What People says of a board whose points were computed, and are nobody's."""
+REMOVED = "removed account"
+"""What stands for an account whose owner asked for its login to be removed."""
 
 
 def empty(title: str, *words: object) -> Markup:
@@ -119,6 +130,53 @@ def places(site: Site, root: str) -> Markup:
     return Markup((said or "") + h("ol", rows, cls="lead-list") + (more or ""))
 
 
+def people(site: Site, root: str) -> Markup:
+    """Return each account with its points paid and pending, as the board gives them.
+
+    The laws repository computes the points from its ledger, and the board
+    carries them in `contributors`. The key is optional in the contract, and
+    null while no ledger is read: the page then says that credit is not
+    recorded yet. The order, the rank and the points are the board's, and
+    nothing is added up or sorted here.
+    """
+    listed = site.export.board.get("contributors")
+    if listed is None:
+        return empty(
+            NO_CREDIT,
+            "Who gets credit for a cell, and how much, is worked out by the trusted stage of the "
+            "project’s checks and kept in its ledger. No author and no page writes it. When the "
+            "data files carry the ledger’s credit, this table lists each account with it, as "
+            "the ledger gives it.",
+        )
+    if not listed:
+        return empty(
+            NO_POINTS,
+            "The ledger is read, and it records no points for any account so far. The first "
+            "accounts with points will be listed here, as the ledger gives them.",
+        )
+    rows = [
+        h(
+            "li",
+            h("span", str(entry["rank"]), cls="lead-rank"),
+            h("span", str(entry["account"]["login"] or REMOVED), cls="lead-name"),
+            h(
+                "span",
+                f"{values.plural(entry['paid'], 'point')} paid · "
+                f"{values.number(entry['pending'])} pending",
+                cls="lead-count",
+            ),
+        )
+        for entry in listed[:PEOPLE_SHOWN]
+    ]
+    more = None
+    if len(listed) > PEOPLE_SHOWN:
+        more = h(
+            "p",
+            h("a", "Every account, in the board’s data", cls="more", href=f"{root}data/board.json"),
+        )
+    return Markup(h("ol", rows, cls="lead-list lead-accounts") + (more or ""))
+
+
 def feed(site: Site, root: str) -> Markup:
     """Return the newest entries of the ledger that the cell files of real places carry.
 
@@ -183,6 +241,7 @@ def page(site: Site) -> Page:
         {
             "generated": values.date(str(site.export.board["generated_at"])[:10]),
             "places": places(site, root),
+            "people": people(site, root),
             "feed": feed(site, root),
         },
     )
@@ -190,8 +249,8 @@ def page(site: Site) -> Page:
         path="leaderboard/index.html",
         title="Leaderboard · Open World Laws",
         description=(
-            "The places with the most topics done, and the newest records of merged cells, "
-            "as the data files give them."
+            "The places with the most topics done, each account's points, and the newest "
+            "records of merged cells, as the data files give them."
         ),
         content=content,
         section=SECTION,

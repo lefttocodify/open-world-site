@@ -6,6 +6,7 @@ import copy
 import dataclasses
 import re
 import unittest
+from typing import Any
 
 import support
 from sitelib import dots, jsonschema
@@ -22,6 +23,18 @@ class Menu(unittest.TestCase):
                 with self.subTest(site=built.name, item=name):
                     self.assertIn(f'href="../{target}"', page)
                     self.assertTrue((built / target / "index.html").is_file())
+
+
+PERSON = re.compile(
+    r'<li><span class="lead-rank">([^<]*)</span><span class="lead-name">([^<]*)</span>'
+    r'<span class="lead-count">([^<]*)</span></li>'
+)
+"""A row of People: the rank, the account and its points."""
+
+
+def with_board(site: Site, board: dict[str, Any]) -> Site:
+    """Return the site as it would be with another board."""
+    return dataclasses.replace(site, export=dataclasses.replace(site.export, board=board))
 
 
 def at_zero(site: Site) -> Site:
@@ -65,9 +78,61 @@ class Leaderboard(unittest.TestCase):
         self.assertNotIn("No place has a merged cell yet.", page)
         self.assertNotIn("No cell of a real place has been merged yet.", page)
         self.assertIn(leaderboard.NO_RECORD, page)
-        self.assertIn("Credit is not recorded yet.", page)
+        self.assertIn(leaderboard.NO_CREDIT, page)
+        self.assertNotIn("lead-accounts", page)
         self.assertNotIn("feed-list", page)
         self.assertNotIn("Zedland", page)
+
+    def test_people_lists_each_account_with_the_board_s_points_in_its_order(self) -> None:
+        listed = support.read(support.demo_export() / "board.json")["contributors"]
+        self.assertGreater(len(listed), 5)
+        self.assertLess(len({entry["rank"] for entry in listed}), len(listed))
+        page = support.page(support.demo_site(), "leaderboard")
+        rows = PERSON.findall(page.partition('id="people-title"')[2].partition("</section>")[0])
+        self.assertEqual(
+            rows,
+            [
+                (
+                    str(entry["rank"]),
+                    entry["account"]["login"],
+                    f"{entry['paid']:,} point{'' if entry['paid'] == 1 else 's'} paid · "
+                    f"{entry['pending']:,} pending",
+                )
+                for entry in listed
+            ],
+        )
+        self.assertNotIn(leaderboard.NO_CREDIT, page)
+
+    def test_people_says_so_while_the_board_carries_no_points(self) -> None:
+        site = support.site(made_up=False)
+        self.assertIsNone(site.export.board["contributors"])
+        older = {key: value for key, value in site.export.board.items() if key != "contributors"}
+        for board in (site.export.board, older):
+            said = str(leaderboard.people(with_board(site, board), "../"))
+            self.assertIn(leaderboard.NO_CREDIT, said)
+            self.assertNotIn("lead-list", said)
+
+    def test_people_tells_points_that_are_nobody_s_from_points_not_recorded(self) -> None:
+        site = support.site(made_up=False)
+        said = str(
+            leaderboard.people(with_board(site, site.export.board | {"contributors": []}), "")
+        )
+        self.assertIn(leaderboard.NO_POINTS, said)
+        self.assertNotIn(leaderboard.NO_CREDIT, said)
+        self.assertNotIn("lead-list", said)
+
+    def test_people_shows_a_removed_account_and_no_more_rows_than_it_may(self) -> None:
+        site = support.site(made_up=True)
+        (first, *_) = site.export.board["contributors"]
+        gone = first | {"account": {"account_id": 7, "login": None}}
+        many = [gone] + [first] * leaderboard.PEOPLE_SHOWN
+        said = str(
+            leaderboard.people(with_board(site, site.export.board | {"contributors": many}), "../")
+        )
+        rows = PERSON.findall(said)
+        self.assertEqual(len(rows), leaderboard.PEOPLE_SHOWN)
+        self.assertEqual(rows[0][1], leaderboard.REMOVED)
+        self.assertIn('href="../data/board.json"', said)
 
     def test_one_cell_in_one_jurisdiction_is_said_without_an_s(self) -> None:
         one = {"merged_cells": 1, "jurisdictions": {"with_merged_cells": 1}}
