@@ -10,22 +10,18 @@ import unittest
 from pathlib import Path
 
 import support
-from sitelib import jsonschema
+from sitelib import contracts
 
 
 def problems(folder: Path) -> list[str]:
-    validators = {
-        name: jsonschema.Validator(support.read(support.SCHEMAS / f"{name}.schema.json"))
-        for name in ("board", "cell", "matrix")
-    }
     found = []
     for path in support.data_files(folder):
         data = support.read(path)
         contract = str(data.get("schema", "")).partition("/")[0]
-        if contract not in validators:
+        if contract not in contracts.NAMES:
             found.append(f"{path.name}: names no contract the site reads")
             continue
-        found += [f"{path.name}: {error}" for error in validators[contract].errors(data)]
+        found += [f"{path.name}: {error}" for error in contracts.errors(contract, data)]
     return found
 
 
@@ -39,8 +35,12 @@ class Contracts(unittest.TestCase):
     def test_a_file_that_breaks_a_contract_is_caught(self) -> None:
         board = support.read(support.real_export() / "board.json")
         board["totals"]["left"] = "many"
-        validator = jsonschema.Validator(support.read(support.SCHEMAS / "board.schema.json"))
-        self.assertNotEqual(validator.errors(board), [])
+        self.assertNotEqual(contracts.errors(contracts.BOARD, board), [])
+
+    def test_a_file_is_held_to_the_contract_for_its_kind_whatever_it_says_it_is(self) -> None:
+        board = support.read(support.real_export() / "board.json")
+        self.assertEqual(contracts.errors(contracts.BOARD, board), [])
+        self.assertNotEqual(contracts.errors(contracts.CELL, board), [])
 
     def test_the_fixture_s_source_is_recorded(self) -> None:
         built_from = support.read(support.real_export() / "board.json")["built_from"]

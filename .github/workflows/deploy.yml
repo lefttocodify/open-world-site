@@ -1,8 +1,25 @@
 # Deploy: build the site and upload it to Cloudflare Pages. See docs/site.md.
 #
-# - build holds no secret. It builds the site with Python's standard library,
-#   from the real export kept in tools/site/fixtures/, checks the folder, and
-#   keeps it for the next job. It never builds from made-up data. The repository
+# It runs on each push to main, by hand, and every 15 minutes. A push and a run
+# by hand always build and deploy. A scheduled run first asks whether the live
+# site is behind, and ends there when it is not: the site is behind when it was
+# not built from this commit, or when the board it serves is not the board at
+# the address of the data, which the laws repository fills after each merge to
+# its main. The schedule is the only tie between the two repositories: nothing
+# is sent from one to the other, and neither holds a token for the other.
+#
+# One run at a time, and a run that waits gives way to a newer one. A scheduled
+# run can so take the place of a push's run. That is why it compares the
+# commit, and not the board alone: the push is then deployed by it.
+#
+# - build holds no secret. It fetches the export from the public address that
+#   the repository variable SITE_DATA_URL names, with no credential, and refuses
+#   it whole when a file breaks its contract, is over the size, or is of another
+#   export than the board: the run fails, and the live site keeps what it has.
+#   While the variable is not set, it takes the real export kept in
+#   tools/site/fixtures/ instead. It builds the site with Python's standard
+#   library, checks the folder, and keeps it for the next job. It never builds
+#   from made-up data. The repository
 #   variable SITE_JOINING says whether a visitor can join: "closed", "invited"
 #   or "open". While it is not set the site is built closed, and a value that is
 #   none of the three fails the build.
@@ -19,6 +36,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -29,6 +48,7 @@ concurrency:
 
 env:
   PAGES_PROJECT: open-world-laws
+  SITE_URL: https://lefttocodify.com
 
 jobs:
   build:
@@ -37,21 +57,46 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read # check out the commit
+    outputs:
+      # "false" when a scheduled run found the live site up to date, and built nothing.
+      behind: ${{ steps.look.outputs.behind }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the site from the real export, and check it
+      - name: On a schedule, ask whether the live site is behind
+        id: look
+        if: github.event_name == 'schedule'
+        env:
+          DATA_URL: ${{ vars.SITE_DATA_URL }}
+        run: >-
+          python3 tools/site/check_live.py --site "$SITE_URL" --commit "$GITHUB_SHA"
+          --data "$DATA_URL" --result "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the export, or take the fixture's while no address is set
+        if: steps.look.outputs.behind != 'false'
+        env:
+          DATA_URL: ${{ vars.SITE_DATA_URL }}
+        run: |
+          if [ -n "$DATA_URL" ]; then
+            python3 tools/site/fetch_export.py --url "$DATA_URL" --out "$RUNNER_TEMP/export" \
+              --summary "$GITHUB_STEP_SUMMARY"
+          else
+            python3 tools/site/fixtures/pack.py unpack "$RUNNER_TEMP/export"
+            echo "Built from the export in the fixture: SITE_DATA_URL is not set." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Build the site from it, and check it
+        if: steps.look.outputs.behind != 'false'
         env:
           JOINING: ${{ vars.SITE_JOINING || 'closed' }}
         run: |
-          python3 tools/site/fixtures/pack.py unpack "$RUNNER_TEMP/export"
-          python3 tools/site/build_site.py --data "$RUNNER_TEMP/export" --out "$RUNNER_TEMP/site" --joining "$JOINING"
+          python3 tools/site/build_site.py --data "$RUNNER_TEMP/export" --out "$RUNNER_TEMP/site" \
+            --base-url "$SITE_URL" --joining "$JOINING" --commit "$GITHUB_SHA"
           python3 tools/site/check_site.py "$RUNNER_TEMP/site"
           python3 tools/site/deploy_site.py --site "$RUNNER_TEMP/site" --project "$PAGES_PROJECT" --dry-run
           tar -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/site.tar" .
       - name: Keep the built folder for the deploy
+        if: steps.look.outputs.behind != 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -62,7 +107,7 @@ jobs:
   deploy:
     name: deploy
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.behind != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: deploy

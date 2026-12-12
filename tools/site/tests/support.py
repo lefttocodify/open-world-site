@@ -26,6 +26,8 @@ SCHEMAS = TOOLS / "schemas"
 BASE_URL = "https://site.example"
 PLACES = 12
 """How many places the tests' made-up export gives cells: enough for every kind of page."""
+COMMIT = "0f1e2d3c4b" * 4
+"""A made-up commit of this repository, which the tests' real site says it was built from."""
 
 
 @functools.cache
@@ -50,7 +52,7 @@ def demo_export() -> Path:
 @functools.cache
 def real_site() -> Path:
     out = scratch() / "real-site"
-    build.build(real_export(), SOURCE, out, BASE_URL)
+    build.build(real_export(), SOURCE, out, BASE_URL, commit=COMMIT)
     return out
 
 
