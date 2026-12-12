@@ -4,7 +4,8 @@
 # site builds the website twice, from the real export in the fixture and from
 # made-up data, and fails on a broken link inside it, a page over the size
 # budget, broken HTML, or a folder that Cloudflare Pages would not take. It runs
-# Python's standard library only, and it uploads nothing.
+# Python's standard library only, and it uploads nothing. The first build names
+# its commit, as the deploy's does.
 name: CI
 
 on:
@@ -66,7 +67,8 @@ jobs:
       - name: Build the site from the real export in the fixture, and check it
         run: |
           python3 tools/site/fixtures/pack.py unpack "$RUNNER_TEMP/real-export"
-          python3 tools/site/build_site.py --data "$RUNNER_TEMP/real-export" --out "$RUNNER_TEMP/real-site"
+          python3 tools/site/build_site.py --data "$RUNNER_TEMP/real-export" --out "$RUNNER_TEMP/real-site" \
+            --commit "$GITHUB_SHA"
           python3 tools/site/check_site.py "$RUNNER_TEMP/real-site"
       - name: Build it in the other two states of joining, and check each
         run: |

@@ -8,11 +8,17 @@ The styles, the scripts and the land are written under `assets/<version>/`, and
 the fonts under `fonts/<version>/`, where each version is a hash of what the
 folder holds. A file under such a folder never changes, so a browser may keep
 it for as long as it likes: a build with other content has another address.
+
+A build that is told the commit of this repository it runs on writes it to
+`built.json` at the root. The deploy builds so, and a later run reads the file
+from the live site to see whether the site is behind this repository.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
+import re
 import shutil
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -28,6 +34,9 @@ STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css", "more.c
 VERSION_LENGTH = 10
 FONTS_FROM_STYLES = 'url("../fonts/'
 """How a style sheet in `site/assets/css/` names a font, beside it in `site/fonts/`."""
+BUILT = "built.json"
+"""The file that names the commit of this repository a site was built from."""
+COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
 class BuildError(Exception):
@@ -110,18 +119,39 @@ def joining_for(export: exports.Export, joining: str | None) -> str:
     return joining
 
 
-def build(data: Path, source: Path, out: Path, base_url: str, joining: str | None = None) -> Built:
+def built_from(commit: str) -> str:
+    """Return what `built.json` holds for a site built from a commit of this repository.
+
+    Raises:
+        BuildError: it is not the 40 hexadecimal digits of a commit.
+    """
+    if not COMMIT.fullmatch(commit):
+        raise BuildError(f"{commit!r} is not the 40 hexadecimal digits of a commit")
+    return json.dumps({"commit": commit}) + "\n"
+
+
+def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what the site says)
+    data: Path,
+    source: Path,
+    out: Path,
+    base_url: str,
+    joining: str | None = None,
+    commit: str | None = None,
+) -> Built:
     """Write the site built from the export in `data` and the files in `source` to `out`.
 
     `joining` is `closed`, `invited` or `open`: see `joining_for` for what a build
-    without it shows.
+    without it shows. `commit` is the commit of this repository the build runs
+    on, which is written to `built.json`; without it, no such file is written.
 
     Raises:
         BuildError: `out` holds files already, the export or the tile map cannot
-            be used, or `joining` is not one of the three states.
+            be used, `joining` is not one of the three states, or `commit` is
+            not a commit's hash.
     """
     if out.exists() and any(out.iterdir()):
         raise BuildError(f"{out} is not empty")
+    stamp = built_from(commit) if commit is not None else None
     try:
         export = exports.load(data)
         tiles = tilemap.read(source / "map" / "tiles.json")
@@ -158,4 +188,7 @@ def build(data: Path, source: Path, out: Path, base_url: str, joining: str | Non
     (out / "join.txt").write_text(join_text, encoding="utf-8")
     (out / headers.NAME).write_text(headers.text(), encoding="utf-8")
     files += 4 + copy_tree(data, out / "data")
+    if stamp is not None:
+        (out / BUILT).write_text(stamp, encoding="utf-8")
+        files += 1
     return Built(written, written + files, site.joining)

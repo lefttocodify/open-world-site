@@ -6,6 +6,8 @@ This page is for someone who changes the site. It says what the site reads, how 
 
 The site is built from one folder of data files, written by the export of [lefttocodify/open-world-laws](https://github.com/lefttocodify/open-world-laws): `board.json`, one file for each merged cell under `cells/`, and one file for each topic version under `matrix/`. Their shapes are fixed by the contracts `board/1`, `cell/1` and `matrix/1`, whose schemas are copied in [tools/site/schemas/](../tools/site/schemas/README.md).
 
+The laws repository writes the folder after each merge to its `main`, and serves it at a public address. A deploy fetches it from there, as [Where the data comes from](#where-the-data-comes-from) says. The tests and the checks of a pull request read a copy of it, kept in [tools/site/fixtures/](../tools/site/fixtures/README.md).
+
 Three rules follow from that, and the tests hold the site to them:
 
 - Every number on a page is a number the export wrote. The site adds nothing up, and where the export gives `null`, as it does for claims before they open, the page says that the number is not known and shows no zero.
@@ -21,6 +23,7 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | Part | Where | What it does |
 | --- | --- | --- |
 | Reading the data | `sitelib/export.py` | Loads the folder and refuses one whose files disagree with its board |
+| Fetching the data | `sitelib/fetch.py`, `sitelib/contracts.py`, `fetch_export.py` | Reads an export from its public address, and refuses one that breaks a contract or is not whole |
 | Writing HTML | `sitelib/markup.py` | `h()` builds elements and escapes every string from the data; `fill()` fills a template; `web_link()` writes a link whose target comes from the data |
 | Words for values | `sitelib/values.py`, `sitelib/show.py` | Show a value by its shape: an amount, a duration, a choice, an outcome |
 | Parts of an answer | `sitelib/facets.py` | Finds the parts of a topic's answer that can be compared |
@@ -31,6 +34,7 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
 | What the host sends | `sitelib/headers.py` | Writes `_headers`: the content security policy, and long caching for the versioned folders |
 | Deploying | `sitelib/upload.py`, `sitelib/blake3.py`, `deploy_site.py` | Uploads a built folder to Cloudflare Pages and reads it back |
+| Whether to deploy | `sitelib/live.py`, `check_live.py` | Asks whether the live site was built from this commit and serves the newest board |
 
 The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages, `home.css`, `pages.css` and `more.css`. The scripts in `site/assets/js/` are plain modules, served as they are. In the built folder the stylesheet, the scripts and the land are under `assets/<version>/`, and the fonts under `fonts/<version>/`. Each version is a hash of what the folder holds, so a file at such an address never changes: a build with other content has another address, and a browser can keep the file for a year. No library is used, and nothing is fetched from another site when a page loads.
 
@@ -69,6 +73,8 @@ About follows one cell from the words of a law to its answer, in six steps: the 
 The page ends with what the project is not: the export's notice, the limits, and a link to the disclaimer. Under them is the address to write to, as the word "Contact" and a `mailto:` link.
 
 The footer of every page gives the same address in the same words, the page for an address with no page among them. The address is written once, as `CONTACT` in `sitelib/shell.py`, and the footer and About both take it from `contact()` there: to change it, change that line.
+
+At `lefttocodify.com` the address is not served as the build wrote it. The Cloudflare zone of that domain has the setting Email Address Obfuscation on, which rewrites the address on the way out: the link leads to `/cdn-cgi/l/email-protection`, its text is "[email protected]", and the page gains one script from `/cdn-cgi/`. In a browser that runs scripts, that script puts the address and the `mailto:` link back. A visitor without scripts gets the rewritten link, and the page it opens asks for scripts and gives no address. So what the custom domain serves differs from the build in that one link and that one added script, as read on 11 December 2026. The deploy's read-back does not see it: it reads each deployment at its own address under `pages.dev`, where the setting does not apply. The setting is the zone's, and nothing in this repository changes it.
 
 ## The Leaderboard and the feed
 
@@ -155,7 +161,7 @@ A page may weigh 300 kB, counted as its HTML with the styles, scripts and fonts 
 
 A deploy uploads the whole built folder: the pages, one stylesheet, the scripts, the fonts, and the copy of the export under `data/`, which the pages link to and which a researcher can download. Nothing is left out, and nothing is built at the host.
 
-The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export in the fixture, with Zedland's 47 cells and Spain's 43, builds to 554 files and about 31 MB, of which `data/` is 12 MB. Made-up data with about 940 cells builds to about 2,300 files and 81 MB, of which `data/` is 46 MB.
+The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export in the fixture, with Zedland's 47 cells and Spain's 43, builds to 554 files and about 31 MB, of which `data/` is 12 MB. A deploy's build holds one file more, `built.json`, which names the commit it was built from. Made-up data with about 940 cells builds to about 2,300 files and 81 MB, of which `data/` is 46 MB.
 
 The largest file is `data/board.json`, at 4.6 MB. Each merged cell adds two files, its page and its data file, and about 60 kB between them in the made-up build. If every one of the 10,535 cells were merged at that size, the folder would hold about 21,500 files and about 700 MB. That is an estimate from made-up cells, which are copies of Zedland's. Real cells are larger: Spain's 43 add about 190 kB each, which for every cell would be about 2 GB.
 
@@ -178,12 +184,44 @@ The build writes `404.html` at the root of the folder. Cloudflare Pages answers 
 
 The host serves the page at any address, so its links start at the root of the site, with `/`, where every other page's links are relative to the page. It is the one page that does not open from a folder of a file server at another path. It says that nothing is at the address and links to the map, under the same menu and over the same notice as every page.
 
+## Where the data comes from
+
+The laws repository's publish stage writes the export after each merge to its `main`, checks every file against its contract, and uploads the folder to a bucket that is served at a public address. The deploy reads the address from the repository variable `SITE_DATA_URL`. It is a variable and not a secret: the address is public, and reading it takes no credential. While the variable is not set, the deploy builds from the export in the fixture.
+
+`tools/site/fetch_export.py --url URL --out OUT` fetches the export. It asks for `board.json`, and then for the files the board lists: the file of each merged cell, and the file of each topic at its version. It never asks the address what it holds. A file the board does not list, such as the file of a cell whose merge was reverted, stays in the bucket and is not read. Each file is written as it was read, and those bytes are what the site serves under `data/`.
+
+The export is refused whole, and no folder is written, when a file:
+
+- is not answered with the status 200, a redirect among the other answers;
+- is over 25 MiB, which is the largest file Cloudflare Pages serves;
+- is not one JSON object, or breaks its contract, by the copies in `tools/site/schemas/`;
+- says it is made up, in its field `fixture`;
+- holds another cell or topic than its path names;
+- is of another export than the board.
+
+The last is there because the bucket is filled one file at a time. While an upload runs, the address can hold the new board beside the cells of the export before it. So every file must carry the board's own `built_from`, which names the commit, the ledger's commit and the pin of the texts, and the board's `generated_at`. A file of another export, or a listed file that is not there, may only mean that an upload is running: the fetch waits half a minute and starts again from the board, twice, before it gives up.
+
+A refused export fails the run. Nothing is built or deployed, and the live site keeps the data it has. The contracts are strict: a schema allows no field that it does not name. So when a contract gains a field, the deploy refuses every export that carries it until the copies here are the new schemas. The fetch's message names the file and the field. Nothing compares the copies with the laws repository yet, so a refused deploy is the first sign of such a change.
+
+A cell's page over its budget fails the deploy too, as it fails the check of a pull request, and the live site then keeps the data it has until the budget or the page is changed here.
+
+The fetch asks for one file at a time, each over a connection of its own. Run by hand on 11 December 2026, it took 42 seconds for the 134 files of that day's export. For all 10,535 cells that would be the better part of an hour, so it has to ask for several files at once well before then.
+
 ## How it is deployed
 
-The workflow `.github/workflows/deploy.yml` runs on each push to `main`, and by hand. It has two jobs, and the split between them is the point:
+The workflow `.github/workflows/deploy.yml` runs on each push to `main`, by hand, and every 15 minutes. It has two jobs, and the split between them is the point:
 
-- `build` holds no secret. It builds the site from the real export kept in `tools/site/fixtures/`, in the state of joining that the repository variable `SITE_JOINING` names, runs `check_site.py` on it, and keeps the folder as an artifact. It never builds from made-up data.
+- `build` holds no secret. It fetches the export, or takes the fixture's while `SITE_DATA_URL` is not set, and builds the site from it, in the state of joining that the repository variable `SITE_JOINING` names and with the commit it runs on. It runs `check_site.py` on the folder and keeps it as an artifact. It never builds from made-up data, which the fetch refuses.
 - `deploy` runs in the protected environment `deploy`, which only `main` can use and which holds the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It builds nothing and installs nothing. It fetches the folder that `build` made and runs `tools/site/deploy_site.py`, which is Python's standard library only, so no other code runs beside the token.
+
+A push and a run by hand always build and deploy. A scheduled run first asks whether the live site is behind, with `tools/site/check_live.py`, and ends there when it is not, having built nothing. The site is behind when either of two things holds:
+
+- Its `built.json` does not name the commit the run is on. The deploy's build writes that file at the root of the site, with the commit of this repository it was built from.
+- The board it serves at `data/board.json` is not, byte for byte, the board at the data's address. Each export writes a new board, so new data is a new board.
+
+The schedule is the only tie between the two repositories. Nothing is sent from one to the other, and neither holds a token for the other. So the site shows a merge in the laws repository once that repository has uploaded its export, within about 15 minutes and the few minutes a deploy takes. GitHub may start a scheduled run late, and it stops the schedules of a public repository that has seen no activity for 60 days.
+
+One run goes at a time, and of the runs that wait only the newest is kept. A scheduled run can so take the place of a push's run that was waiting. That is why a scheduled run compares the commit as well as the board: it then deploys the push itself.
 
 While the repository variable `SITE_DEPLOY` is not `on`, the `deploy` job is a dry run: it says how many files and bytes it would send, reads no secret and opens no connection. To switch the deploy on, put the two secrets in the environment and set `SITE_DEPLOY` to `on`. The Pages project is `open-world-laws`, named once at the top of the workflow.
 
@@ -191,4 +229,4 @@ While the repository variable `SITE_DEPLOY` is not `on`, the `deploy` job is a d
 
 Pages accepts a wrong key and then serves nothing for it. So the upload never trusts its own success: it deploys first to the branch `check`, which is not production, reads the first page, the largest file and a spread of others back from that deployment's own address, and compares each with what it sent. The first page must also come back with the content security policy that `_headers` gives it, which shows that Pages took the file. It then asks for an address that has no file, which must be answered with the site's `404.html` and the status 404. Only when they agree does it deploy to the project's production branch, and then it reads back again. A failure at any step fails the job, and production keeps what it had.
 
-Two things wait. The export's files have no public address yet, so the deploy builds from the fixture, which is the real export at the commit its README names; when the laws repository publishes its data, the `build` job fetches it in place of the fixture. And the upload's question about an address with no file has run only against a made-up Cloudflare in the tests. The upload itself first ran against the real service on 11 December 2026, before that question was added.
+The upload has run against the real service since 11 December 2026, and so has its question about an address with no file. The fetch was run by hand against the real address on that day, and wrote the folder that the laws repository's own run had kept as its artifact, byte for byte. In the tests, the upload runs against a made-up Cloudflare and the fetch against a made-up address.

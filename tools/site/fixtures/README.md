@@ -1,6 +1,6 @@
 # Data the tests and the design work read
 
-Nothing in this folder is published by any job.
+The deploy builds the site from the export in this folder only while the repository variable `SITE_DATA_URL` is not set. Once it is, the deploy fetches the export from the address the variable names, and this folder is what the tests, the checks of a pull request and the design work read.
 
 ## `real-export.tar.gz`
 
