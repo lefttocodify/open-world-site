@@ -162,6 +162,7 @@ class Open(unittest.TestCase):
         words = text(self.site, "join/index.html")
         self.assertIn("for Spain it proposes a cross-read", words)
         self.assertIn("no source guide yet it proposes opening it", words)
+        self.assertEqual(words.count("which needs a GitHub account at least 60 days old"), 2)
         self.assertNotIn("lists the cells that can be claimed", words)
 
     def test_the_file_for_agents_is_the_copied_texts_and_nothing_before_them(self) -> None:
