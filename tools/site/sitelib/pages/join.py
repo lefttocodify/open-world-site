@@ -21,8 +21,9 @@ YOUR_PART = (
     "You read what it did, and sign it off."
 )
 TODAY = (
-    "Today, for Spain it proposes a cross-read of one of its cells, and for a country with "
-    "no source guide yet it proposes opening it."
+    "Today, for Spain it proposes a cross-read of one of its cells, which needs a GitHub "
+    "account at least 60 days old, and for a country with no source guide yet it proposes "
+    "opening it."
 )
 """What an agent proposes on the day the project opens. The laws repository's README says
 the same, with the day; the words change here when that does."""
