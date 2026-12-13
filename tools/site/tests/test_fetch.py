@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import support
-from sitelib import export, fetch
+from sitelib import audit, build, export, fetch
 
 URL = "https://data.example"
 BOARD = "board.json"
@@ -109,6 +109,28 @@ class Whole(unittest.TestCase):
         self.assertEqual(fetched.size, sum(len(address.files[name]) for name in wanted))
         self.assertIn(board["built_from"]["commit"], fetched.describe())
         self.assertIn(board["generated_at"], fetched.describe())
+
+    def test_an_export_whose_source_names_who_asked_for_its_text_is_taken_and_built(self) -> None:
+        """A deploy fetches, then builds. The contract gained the key after the fixture."""
+        address = real()
+        board = json.loads(address.files[BOARD])
+        path = next(p for _, p in fetch.listed(board) if p.startswith("cells/ES/"))
+        asked = {"account_id": 9000000001, "login": "an-account-that-asked"}
+        address.change(path, lambda data: data["sources"][0].update(requested_by=asked))
+        _, out = address.taken()
+        self.assertEqual(address.waited, [])
+        self.assertEqual((out / path).read_bytes(), address.files[path])
+        cell = support.read(out / path)
+        self.assertEqual(cell["sources"][0]["requested_by"], asked)
+        site = out.parent / "site"
+        build.build(out, support.SOURCE, site, support.BASE_URL)
+        jurisdiction, _, topic = cell["cell"].partition(":")
+        page = site / "cells" / jurisdiction / topic / "index.html"
+        self.assertTrue(page.is_file())
+        self.assertEqual(audit.check(site), [])
+        self.assertEqual((site / "data" / path).read_bytes(), address.files[path])
+        same = support.real_site_with("closed") / "cells" / jurisdiction / topic / "index.html"
+        self.assertEqual(page.read_bytes(), same.read_bytes())
 
     def test_every_file_of_the_fixture_is_of_one_export(self) -> None:
         address = real()

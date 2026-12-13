@@ -1,4 +1,8 @@
-"""Tests of how a cell's page shows a source: with a title or without, and as first published."""
+"""Tests of how a cell's page shows a source: with a title or without, and as first published.
+
+A source may also name the account that asked the text mirror for its text. No page
+shows that account yet, and the tests hold that such a source breaks nothing.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +17,8 @@ from sitelib import audit, jsonschema, shell
 from sitelib.pages import cell as cells
 
 EXAMPLE = "ZZ:labor.minimum-wage"
+REQUESTER = {"account_id": 9000000001, "login": "an-account-that-asked"}
+"""A made-up account, in the shape the contract gives the account that asked for a text."""
 
 
 def untitled() -> tuple[dict[str, Any], str]:
@@ -26,6 +32,13 @@ def first_published() -> dict[str, Any]:
     """Return the worked example with its first source held as its gazette first published it."""
     cell = copy.deepcopy(support.site(made_up=False).export.cells[EXAMPLE])
     cell["sources"][0]["first_published"] = True
+    return cell
+
+
+def requested() -> dict[str, Any]:
+    """Return the worked example with its first source naming the account that asked for it."""
+    cell = copy.deepcopy(support.site(made_up=False).export.cells[EXAMPLE])
+    cell["sources"][0]["requested_by"] = dict(REQUESTER)
     return cell
 
 
@@ -103,6 +116,78 @@ class FirstPublished(unittest.TestCase):
         self.assertEqual(held, [])
         for page in sorted((support.real_site() / "cells").rglob("*.html")):
             self.assertNotIn(self.LABEL, page.read_text(encoding="utf-8"), page)
+
+
+class RequestedBy(unittest.TestCase):
+    def test_the_contract_takes_the_key_as_an_account_and_as_nothing_else(self) -> None:
+        cell = requested()
+        validator = jsonschema.Validator(support.read(support.SCHEMAS / "cell.schema.json"))
+        self.assertEqual(validator.errors(cell), [])
+        cell["sources"][0]["requested_by"]["login"] = None
+        self.assertEqual(validator.errors(cell), [])
+        for other in (None, REQUESTER["login"], {"login": REQUESTER["login"]}, {}):
+            cell["sources"][0]["requested_by"] = other
+            with self.subTest(other=other):
+                self.assertNotEqual(validator.errors(cell), [])
+
+    def test_the_made_up_export_names_an_account_for_some_sources_and_for_not_all(self) -> None:
+        cells = [support.read(path) for path in support.data_files(support.demo_export() / "cells")]
+        sources = [source for cell in cells for source in cell["sources"]]
+        asked = [source["requested_by"] for source in sources if "requested_by" in source]
+        self.assertTrue(asked)
+        self.assertLess(len(asked), len(sources))
+        for account in asked:
+            self.assertTrue(str(account["login"]).startswith("made-up-"), account)
+
+    def test_the_made_up_ledger_records_the_same_account_for_the_snapshot(self) -> None:
+        def snapshot(entry: dict[str, Any]) -> tuple[str, ...]:
+            return tuple(
+                str(entry[key]) for key in ("jurisdiction", "provision", "version", "language")
+            )
+
+        for path in support.data_files(support.demo_export() / "cells"):
+            cell = support.read(path)
+            said = {snapshot(source): source.get("requested_by") for source in cell["sources"]}
+            for revision in cell["revisions"]:
+                kept = {snapshot(cited): cited["requested_by"] for cited in revision["sources"]}
+                self.assertEqual(kept, said, cell["cell"])
+
+    def test_the_page_of_such_a_cell_is_sound_and_is_the_page_without_the_key(self) -> None:
+        """Whether a page names the account is not decided, so the page is what it was."""
+        site = support.site(made_up=False)
+        cell = requested()
+        given = dataclasses.replace(
+            site,
+            export=dataclasses.replace(site.export, cells={**site.export.cells, EXAMPLE: cell}),
+        )
+        page = shell.render(given, cells.page(given, cell))
+        written = support.scratch() / "requested-source.html"
+        written.write_text(page, encoding="utf-8")
+        self.assertEqual(audit.read(written).problems, [])
+        self.assertNotIn(str(REQUESTER["login"]), page)
+        self.assertEqual(page, shell.render(site, cells.page(site, site.export.cells[EXAMPLE])))
+
+    def test_the_site_built_from_the_made_up_export_has_the_page_of_each_such_cell(self) -> None:
+        built = support.demo_site()
+        found = 0
+        for path in support.data_files(support.demo_export() / "cells"):
+            cell = support.read(path)
+            if any("requested_by" in source for source in cell["sources"]):
+                jurisdiction, _, topic = cell["cell"].partition(":")
+                page = built / "cells" / jurisdiction / topic / "index.html"
+                self.assertTrue(page.is_file(), cell["cell"])
+                found += 1
+        self.assertGreater(found, 0)
+
+    def test_the_fixture_holds_no_such_source(self) -> None:
+        """The real export in the fixture was written before the key, so it is given above."""
+        held = [
+            source
+            for cell in support.site(made_up=False).export.cells.values()
+            for source in cell["sources"]
+            if "requested_by" in source
+        ]
+        self.assertEqual(held, [])
 
 
 if __name__ == "__main__":

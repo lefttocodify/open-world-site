@@ -8,7 +8,9 @@ job publishes it. Every file says so in its field `fixture`, which the contracts
 keep for made-up files and which puts a banner on every page built from it.
 
 What is made up: the levels, the flags, the claims, the accounts, the reviews, the
-dates and every count. A cell outside Zedland is Zedland's invented cell of the same topic,
+dates and every count. The account that asked the text mirror for a source's text
+is made up as well, for two sources of each three, and the others name none.
+A cell outside Zedland is Zedland's invented cell of the same topic,
 copied under another place's name with the numbers and choices in its answer
 changed, so its rule, its cases and its quotes are still Zedland's invented law.
 A cell of a real place that EXPORT holds is left out, so that no real law stands
@@ -67,6 +69,8 @@ NOT_APPLICABLE = "Made up: the text says the institution does not exist here"
 NOT_DONE_FLAGS = frozenset({"partial", "disputed", "under-re-review"})
 REVIEW_NUMBERS = (2, 400)
 """The least and the most a made-up review's number can be."""
+UNREQUESTED = 3
+"""Of each this many made-up sources, one names no account that asked for its text."""
 
 HOURS_IN_MONTH = 170
 PERCENT = 100
@@ -243,6 +247,22 @@ def reviews_for(cell: Json, level: str, rng: random.Random) -> list[Json]:
     return sorted(reviews, key=lambda review: review["number"])
 
 
+def requester(source: Json) -> Json | None:
+    """Return the made-up account that asked the text mirror for a source's text, or None.
+
+    It follows from the snapshot alone, so every cell that cites a snapshot names
+    the same account, and no draw of the seed is spent on it. None stands for a
+    snapshot that records no such account, as the project's own imports do.
+    """
+    snapshot = "/".join(
+        str(source[key]) for key in ("jurisdiction", "provision", "version", "language")
+    )
+    pick = int(commit_of(f"requester of {snapshot}"), 16)
+    if pick % UNREQUESTED == 0:
+        return None
+    return account(ACCOUNTS[pick // UNREQUESTED % len(ACCOUNTS)])
+
+
 def cited(source: Json) -> Json:
     """Return a cell's source as a revision of the ledger records a snapshot it cites."""
     return {
@@ -253,7 +273,7 @@ def cited(source: Json) -> Json:
         "publisher": source["publisher"],
         "tier": source["tier"],
         "fetched_at": None,
-        "requested_by": None,
+        "requested_by": source.get("requested_by"),
     }
 
 
@@ -302,6 +322,11 @@ class Demo:
         cell["trust"] = trust_for(level, cell["trust"]["marks"], settles, when, self.rng)
         cell["contributors"] = people(level, commit, when, self.rng)
         cell["reviews"] = reviews_for(cell, level, self.rng)
+        for source in cell["sources"]:
+            source.pop("requested_by", None)
+            asked = requester(source)
+            if asked is not None:
+                source["requested_by"] = asked
         cell["revisions"] = [
             {
                 "revision": 1,
