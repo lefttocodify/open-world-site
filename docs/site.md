@@ -131,6 +131,8 @@ A count of days is shown with its kind. Calendar days are "days", working days s
 
 A source is headed by its provision's title. A provision without one, such as an article of a constitution, is headed by its id. A wording that the text mirror holds as its official gazette first published it carries the label "As first published; the publisher's record lists no later change naming the provision", which are the contract's words. It is not said to be the wording in force on a day.
 
+A source may name the account that asked the text mirror for its text, in `requested_by`. No page shows that account. The cell's data file under `data/` carries it, as the export wrote it.
+
 ## Type
 
 Instrument Serif sets the headlines and the large numbers, Instrument Sans the interface, and JetBrains Mono the labels, the counts and the line to copy. All three are served from the site, with their licences beside them.

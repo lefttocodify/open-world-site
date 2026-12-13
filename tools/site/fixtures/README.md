@@ -11,6 +11,7 @@ An export folder as the real export of [lefttocodify/open-world-laws](https://gi
 - 47 of its cells are cells of Zedland or of Harbour City, which are invented. The other 43 are Spain's, the first of a real jurisdiction: one for each topic of the launch. They are merged with no level, since the laws repository keeps no ledger yet, so no topic of Spain's is done and the site draws Spain as a ring.
 - 28 of Spain's cells list a review, and each of those reviews is a dual-model reading: 27 cells list one and `ES:gov.legislature.dissolution` lists two. Zedland's minimum wage lists a cross-read. No other cell lists a review.
 - No source in it is held as first published, since the mirror at that pin marks none. The tests give a source that key themselves.
+- No source in it names the account that asked the text mirror for its text, in `requested_by`: the export at that commit was written before `cell/1` had the key. The made-up export below gives sources that key, and the tests give it to a source of one of Spain's cells themselves.
 - Many of Spain's sources have a `title` of `null`. Every source of `ES:gov.head-of-state.selection` and of `ES:gov.head-of-state.term-limit` is an article of the Constitution, which has no heading.
 
 To read it, unpack it: `python tools/site/fixtures/pack.py unpack FOLDER`.
@@ -27,4 +28,4 @@ python tools/site/fixtures/demo.py --base /tmp/real-export --out /tmp/demo-expor
 python tools/site/build_site.py --data /tmp/demo-export --out /tmp/demo-site
 ```
 
-Every file it writes says in its field `fixture` that it is made up, and every page built from it carries a banner that says so. The levels, flags, claims, accounts, dates and counts are invented. A cell outside Zedland is Zedland's invented cell copied under another place's name with the numbers and choices in its answer changed, so no page built from it says what any law says. A cell of a real place that the real export holds is left out of the made-up one, and its place is as any other: no real law stands under a made-up level or a made-up account.
+Every file it writes says in its field `fixture` that it is made up, and every page built from it carries a banner that says so. The levels, flags, claims, accounts, dates and counts are invented. So is the account that asked the text mirror for a source's text: two sources of each three name one, in `requested_by`, and the others name none. A cell outside Zedland is Zedland's invented cell copied under another place's name with the numbers and choices in its answer changed, so no page built from it says what any law says. A cell of a real place that the real export holds is left out of the made-up one, and its place is as any other: no real law stands under a made-up level or a made-up account.
