@@ -45,6 +45,8 @@ Lean cannot tell whether an encoding matches the statute. Reading settles that, 
 | L2 | Kernel-checked, two independent readings |
 | L3 | Reviewed by a named expert in that jurisdiction |
 
+A cell is [done](tools/schemas/README.md#board1-the-board) at L2. L3, an expert's review on top of that, is an optional extra: no expert is listed yet, and nothing in the project waits for one.
+
 Once there are cells at L2, a random sample of them is re-read every month and the error rate found is published.
 
 An encoding never guesses. Where the law is vague on purpose, it says a person must decide and names the clause. Where the law is silent, or leaves the matter to another body, it says that instead.
