@@ -115,6 +115,8 @@ A cell has one of the states below. Each has one glyph, told apart by shape as w
 | `L2` | A magenta ring with a core | L2 · Kernel-checked, two independent readings |
 | `L3` | An orange disc | L3 · Reviewed by a named expert |
 
+A cell is done at `L2`, as the export's `done` says. An expert's review, `L3`, is an optional extra that nothing waits for: no page shows it as a step a cell must take, and the steps on the home page, About and Join end at the mark of `L2`. The page of a cell at `L2` or `L3` that the export does not count as done says so after the note of its level.
+
 `merged` is the state the export gives a merged cell while the ledger holds no level for it. Flags and marks, such as `stale` or `provisional`, are small badges beside the glyph and never a state of their own.
 
 A cell's file also lists its reviews, each with its number and its kind: a cross-read, by an account that did not write the cell, or a dual-model reading, by a second model run from the author's own account. A kind is a badge as well, and never a state: a reviewed cell keeps the glyph and the label of its state. On a place's page the card of a cell carries one badge for each kind of review the cell has. On the cell's page each review is a line beside the flags and marks, with its number and what its kind means, and a cell with no review says so. Neither kind is said to give a level, since a level is the ledger's alone, and a dual-model reading is said to give none. The ledger's mark `dual-model` stands for the same reading, so a card that carries it gets no second badge for that kind.
