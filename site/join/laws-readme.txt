@@ -42,10 +42,10 @@ Lean cannot tell whether an encoding matches the statute. Reading settles that, 
 | Level | Meaning |
 | --- | --- |
 | L1 | Kernel-checked, single reading |
-| L2 | Kernel-checked, two independent readings |
+| L2 | Kernel-checked, read a second time: cross-read by an account that did not write it, or read blind by a second model from a maintainer's account |
 | L3 | Reviewed by a named expert in that jurisdiction |
 
-A cell is [done](tools/schemas/README.md#board1-the-board) at L2. L3, an expert's review on top of that, is an optional extra: no expert is listed yet, and nothing in the project waits for one.
+A second model's reading counts only where that model differs from the model of every writer of the cell ([GOVERNANCE.md](GOVERNANCE.md#cross-reads)), and the data says which kind of reading a cell's L2 rests on. A cell is [done](tools/schemas/README.md#board1-the-board) at L2. L3, an expert's review on top of that, is an optional extra: no expert is listed yet, and nothing in the project waits for one.
 
 Once there are cells at L2, a random sample of them is re-read every month and the error rate found is published.
 
