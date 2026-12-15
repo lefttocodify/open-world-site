@@ -76,6 +76,7 @@ class Steps(unittest.TestCase):
 class Notes(unittest.TestCase):
     def test_the_note_of_two_readings_says_done_and_the_expert_s_says_extra(self) -> None:
         self.assertIn("That makes a cell done.", cells.LEVEL_NOTES["L2"])
+        self.assertIn("That makes a cell done.", cells.READ_TWICE)
         self.assertIn("That review is an extra", cells.LEVEL_NOTES["L3"])
         self.assertIn("a cell is done at two independent readings", cells.LEVEL_NOTES["L3"])
         for state in ("merged", "L1"):
@@ -84,9 +85,10 @@ class Notes(unittest.TestCase):
     def test_about_gives_each_level_its_note_and_names_the_expert_s_mark_once(self) -> None:
         page = support.page(support.demo_site(), "about")
         for state in ("merged", "L1", "L2", "L3"):
+            more = f" {cells.SECOND_READING}" if state == "L2" else ""
             self.assertIn(
                 f'<span class="state-words">{dots.STATE_LABELS[state]}</span>'
-                f'<span class="level-note">{cells.LEVEL_NOTES[state]}</span>',
+                f'<span class="level-note">{cells.LEVEL_NOTES[state]}{more}</span>',
                 page,
             )
         self.assertEqual(page.count(EXPERT_MARK), 1)
@@ -100,7 +102,9 @@ class CellPages(unittest.TestCase):
             trust = cell["trust"]
             level, done = trust["level"], trust["done"]
             block = trust_block(cell)
-            self.assertIn(f"<p>{cells.LEVEL_NOTES[level]}", block, cell["cell"])
+            by_a_model = trust["rests_on"] == "dual-model"
+            note = cells.READ_TWICE if by_a_model else cells.LEVEL_NOTES[level]
+            self.assertIn(f"<p>{note}", block, cell["cell"])
             self.assertEqual(
                 cells.HELD_BACK in block, level in ("L2", "L3") and not done, cell["cell"]
             )

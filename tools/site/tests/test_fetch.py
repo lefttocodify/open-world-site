@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 
 import support
-from sitelib import audit, build, export, fetch
+from sitelib import audit, build, dots, export, fetch
+from sitelib.pages import cell as cells
 
 URL = "https://data.example"
 BOARD = "board.json"
@@ -131,6 +132,76 @@ class Whole(unittest.TestCase):
         self.assertEqual((site / "data" / path).read_bytes(), address.files[path])
         same = support.real_site_with("closed") / "cells" / jurisdiction / topic / "index.html"
         self.assertEqual(page.read_bytes(), same.read_bytes())
+
+    def test_an_export_that_says_what_each_level_rests_on_is_taken_and_built(self) -> None:
+        """The contracts gained `rests_on` and `raises` after the fixture was written.
+
+        The export is the fixture's as an export that knows the keys writes it:
+        every cell says what its level rests on, and one of Spain's cells is at
+        L2 on the dual-model reading it lists.
+        """
+        address = real()
+        board = json.loads(address.files[BOARD])
+        read = [
+            path
+            for _, path in fetch.listed(board)
+            if path.startswith("cells/ES/")
+            and [r["kind"] for r in json.loads(address.files[path])["reviews"]] == ["dual-model"]
+        ]
+        path = read[0]
+        raised = json.loads(address.files[path])
+        who = {"account_id": 9000000002, "login": "a-maintainer"}
+        entry = {
+            "role": "author",
+            "account": who,
+            "revision": 1,
+            "commit": OTHER_COMMIT,
+            "agent": None,
+            "model": "example-model-a",
+            "date": "2026-12-11",
+            "withdrawn": None,
+        }
+        second = {**entry, "role": "second-model", "model": "example-model-b", "raises": True}
+        level = {"rests_on": "dual-model", "done": True, "marks": ["provisional", "dual-model"]}
+
+        def keyed(data: dict[str, Any]) -> None:
+            for place in data.get("jurisdictions", []):
+                for cell in place["cells"]:
+                    cell["rests_on"] = None
+                    if cell["cell"] == raised["cell"]:
+                        cell.update(level, state="L2", since="2026-12-11")
+            for row in data.get("rows", []):
+                row["trust"]["rests_on"] = None
+                if row["cell"] == raised["cell"]:
+                    row["trust"].update(level, level="L2", revision=1)
+            if "trust" in data:
+                data["trust"]["rests_on"] = None
+            if data.get("cell") == raised["cell"]:
+                data["trust"].update(level, level="L2", revision=1)
+                data["contributors"] = [entry, second]
+
+        for name in list(address.files):
+            address.change(name, keyed)
+        _, out = address.taken()
+        self.assertEqual(address.waited, [])
+        for name in address.files:
+            self.assertEqual((out / name).read_bytes(), address.files[name], name)
+        site = out.parent / "site"
+        build.build(out, support.SOURCE, site, support.BASE_URL)
+        self.assertEqual(audit.check(site), [])
+        jurisdiction, _, topic = raised["cell"].partition(":")
+        page = (site / "cells" / jurisdiction / topic / "index.html").read_text(encoding="utf-8")
+        self.assertIn(dots.STATE_LABELS["L2"], page)
+        self.assertIn(cells.READ_TWICE, page)
+        self.assertIn(cells.BY_A_MODEL, page)
+        self.assertIn(f"{cells.MODEL_READ} {cells.RAISED}", page)
+        place = (site / "jurisdictions" / jurisdiction / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(place.count(dots.RESTS_LABELS["dual-model"]), 1)
+        other = read[1].removeprefix("cells/").removesuffix(".json")
+        page = (site / "cells" / other / "index.html").read_text(encoding="utf-8")
+        self.assertIn(dots.STATE_LABELS["merged"], page)
+        self.assertIn(f"{cells.MODEL_READ}</li>", page)
+        self.assertNotIn(cells.RAISED, page)
 
     def test_every_file_of_the_fixture_is_of_one_export(self) -> None:
         address = real()

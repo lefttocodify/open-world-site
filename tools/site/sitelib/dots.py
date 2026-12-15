@@ -80,6 +80,16 @@ REVIEW_LABELS = {
     "dual-model": "Dual-model reading",
 }
 """The kinds of review a cell file lists. A kind is a badge, and never a state or a level."""
+RESTS_LABELS = {
+    "dual-model": "Second reading by a model",
+}
+"""What stands beside a level for what it rests on, `rests_on` in the data, where words must say it.
+
+A level that rests on a dual-model reading is the same level, and the cell as
+done as any other. The badge says that its second reading is a second model's,
+and no reader's from another account. A cross-read and an expert's review are
+what the labels of `L2` and `L3` say already, so they get no badge.
+"""
 
 
 def colour(position: float) -> str:
@@ -199,18 +209,31 @@ def glyph(state: str, **attributes: object) -> Markup:
     )
 
 
-def badges(names: Sequence[str], reviews: Sequence[Mapping[str, Any]] = ()) -> Markup:
+def badges(
+    names: Sequence[str],
+    reviews: Sequence[Mapping[str, Any]] = (),
+    rests_on: str | None = None,
+) -> Markup:
     """Return flags and marks as small badges, and after them each kind of review a cell has.
 
     A kind is shown once, however many reviews of it the cell has. The mark
     `dual-model` is the ledger's word for the same reading, so a cell that carries
     it gets no second badge for that kind.
+
+    `rests_on` is what the export says the cell's level rests on. Where words must
+    say it, its badge comes first, beside the level. It stands for the reading the
+    level rests on, so neither the mark nor the kind of that reading is said again.
     """
+    names = list(names)
     kinds = dict.fromkeys(str(review["kind"]) for review in reviews)
-    if "dual-model" in names:
+    rests = RESTS_LABELS.get(rests_on or "")
+    if rests is not None and rests_on in names:
+        names.remove(rests_on)
+    if rests is not None or "dual-model" in names:
         kinds.pop("dual-model", None)
     return h(
         "span",
+        h("span", rests, cls=f"badge rests-{rests_on}") if rests is not None else None,
         [h("span", FLAG_LABELS.get(n, n), cls=f"badge badge-{n}") for n in names],
         [h("span", REVIEW_LABELS[kind], cls=f"badge review-{kind}") for kind in kinds],
         cls="badges",

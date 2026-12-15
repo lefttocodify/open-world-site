@@ -135,13 +135,22 @@ def exhibits(site: Site, root: str) -> dict[str, Markup]:
 
 
 def levels() -> Markup:
-    """Return the marks of a merged cell, each with its name and what it means."""
+    """Return the marks of a merged cell, each with its name and what it means.
+
+    The note of `L2` is followed by who its second reading is by: another
+    account, or a maintainer's own with another model.
+    """
     rows = [
         h(
             "li",
             dots.glyph(state),
             h("span", dots.STATE_LABELS[state], cls="state-words"),
-            h("span", cells.LEVEL_NOTES[state], cls="level-note"),
+            h(
+                "span",
+                cells.LEVEL_NOTES[state],
+                f" {cells.SECOND_READING}" if state == "L2" else None,
+                cls="level-note",
+            ),
         )
         for state in LEVELS
     ]

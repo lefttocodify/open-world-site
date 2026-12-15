@@ -10,6 +10,9 @@ keep for made-up files and which puts a banner on every page built from it.
 What is made up: the levels, the flags, the claims, the accounts, the reviews, the
 dates and every count. The account that asked the text mirror for a source's text
 is made up as well, for two sources of each three, and the others name none.
+So is what a level rests on: of the cells at L2, some rest on a cross-read, some
+on a dual-model reading that raises them, and some have both. A cell at L1 with
+the mark `dual-model` has a reading that does not raise it.
 A cell outside Zedland is Zedland's invented cell of the same topic,
 copied under another place's name with the numbers and choices in its answer
 changed, so its rule, its cases and its quotes are still Zedland's invented law.
@@ -69,6 +72,8 @@ NOT_APPLICABLE = "Made up: the text says the institution does not exist here"
 NOT_DONE_FLAGS = frozenset({"partial", "disputed", "under-re-review"})
 REVIEW_NUMBERS = (2, 400)
 """The least and the most a made-up review's number can be."""
+SECOND_READINGS = ("cross-read", "dual-model", "both")
+"""What stands behind a made-up cell at L2: one kind of second reading, or the two."""
 UNREQUESTED = 3
 """Of each this many made-up sources, one names no account that asked for its text."""
 
@@ -182,7 +187,7 @@ def outcome_for(template: Json, answer_type: Json, rng: random.Random) -> Json:
 def trust_for(
     level: str, marks: Sequence[str], settles: bool, when: datetime.date, rng: random.Random
 ) -> Json:
-    """Return a made-up trust record for a cell at a level."""
+    """Return a made-up trust record for a cell at a level, before what the level rests on."""
     flags = []
     if rng.random() < 1 / 14:
         flags.append(rng.choice(("stale", "partial", "disputed", "checklist-behind")))
@@ -202,11 +207,39 @@ def trust_for(
     }
 
 
-def people(level: str, commit: str, when: datetime.date, rng: random.Random) -> list[Json]:
-    """Return the made-up ledger entries behind a cell at a level."""
+def resting(trust: Json, second: str | None) -> Json:
+    """Return a made-up trust record that says what its level rests on.
+
+    `second` is what stands behind a cell at L2, one of `SECOND_READINGS`, and
+    None at any other level. A cell read by a second model carries the mark
+    `dual-model`, and its level rests on that reading where no cross-read stands.
+    """
+    rests_on = {
+        "L1": None,
+        "L2": "dual-model" if second == "dual-model" else "cross-read",
+        "L3": "expert",
+    }
+    read = ["dual-model"] if second in ("dual-model", "both") else []
+    return {
+        **trust,
+        "rests_on": rests_on[trust["level"]],
+        "marks": sorted({*trust["marks"], *read}),
+    }
+
+
+def people(trust: Json, commit: str, when: datetime.date, rng: random.Random) -> list[Json]:
+    """Return the made-up ledger entries behind a cell with a trust record.
+
+    A cell with the mark `dual-model` has a second model's entry, from its
+    author's account. At L2 the second model is another than the author's and
+    the reading raises the revision. At L1 it is the author's own model, so the
+    reading raises nothing. A level that rests on a dual-model reading has no
+    cross-read, so no reviewer.
+    """
+    level = trust["level"]
     names = rng.sample(ACCOUNTS, 3)
     roles = ["author", "reviewer", "expert"][: LEVELS.index(level) + 1]
-    return [
+    entries: list[Json] = [
         {
             "role": role,
             "account": account(name),
@@ -219,27 +252,48 @@ def people(level: str, commit: str, when: datetime.date, rng: random.Random) -> 
         }
         for role, name in zip(roles, names, strict=False)
     ]
+    if trust["rests_on"] == "dual-model":
+        entries = [entry for entry in entries if entry["role"] != "reviewer"]
+    if "dual-model" in trust["marks"]:
+        author = entries[0]
+        raises = level != "L1"
+        other = next(model for model in MODELS if model != author["model"])
+        entries.insert(
+            1,
+            {
+                **author,
+                "role": "second-model",
+                "model": other if raises else author["model"],
+                "raises": raises,
+            },
+        )
+    return entries
 
 
-def reviews_for(cell: Json, level: str, rng: random.Random) -> list[Json]:
-    """Return the reviews of a cell at a level: its own, and a made-up one where it needs one.
+def reviews_for(cell: Json, rng: random.Random, later: random.Random) -> list[Json]:
+    """Return the reviews of a cell with a trust record: its own, and those its record needs.
 
-    The cell's own reviews stay, since its cases name their folders. A cell above
-    L1 has been read by a second account, so it gets a cross-read where it has
-    none, and a cell with the dual-model mark gets a dual-model reading.
+    The cell's own reviews stay, since its cases name their folders. A cell with
+    the mark `dual-model` gets a dual-model reading where it has none, and a cell
+    whose level rests on a cross-read or on an expert's review gets a cross-read.
+
+    `later` is a second run of made-up numbers. The reading that stands beside a
+    cross-read takes its number from there: it is a number the made-up data did
+    not hold before, and so every other made-up value stays what it was.
     """
     reviews: list[Json] = copy.deepcopy(cell["reviews"])
     kinds = {review["kind"] for review in reviews}
-    wanted = []
+    rests_on = cell["trust"]["rests_on"]
+    wanted: list[tuple[str, random.Random]] = []
     if "dual-model" in cell["trust"]["marks"]:
-        wanted.append("dual-model")
-    if level != "L1":
-        wanted.append("cross-read")
+        wanted.append(("dual-model", later if rests_on == "cross-read" else rng))
+    if rests_on in ("cross-read", "expert"):
+        wanted.append(("cross-read", rng))
     taken = {review["number"] for review in reviews}
-    for kind in wanted:
+    for kind, numbers in wanted:
         if kind in kinds:
             continue
-        number = rng.randint(*REVIEW_NUMBERS)
+        number = numbers.randint(*REVIEW_NUMBERS)
         while number in taken:
             number += 1
         taken.add(number)
@@ -283,6 +337,8 @@ class Demo:
     def __init__(self, base: export.Export, places: int, seed: int) -> None:
         """Copy the base export and make up work on some of its places."""
         self.rng = random.Random(seed)  # noqa: S311  (made-up data, nothing secret)
+        # A second run of made-up choices, so that the first makes the ones it always made.
+        self.later = random.Random(f"{seed}: what a level rests on")  # noqa: S311
         self.board: Json = copy.deepcopy(base.board)
         self.cells: dict[str, Json] = copy.deepcopy(base.cells)
         self.matrices = copy.deepcopy(base.matrices)
@@ -293,6 +349,7 @@ class Demo:
         if not self.templates:
             raise DemoError(f"the base export holds no cell of {TEMPLATE} to copy")
         self.board["built_from"]["ledger_commit"] = commit_of("ledger")
+        self._know_the_key()
         self._leave_out_the_real()
         self._level_the_invented()
         self._make_up(places)
@@ -314,14 +371,27 @@ class Demo:
                         return found
         raise DemoError(f"the board has no cell of {topic} in {jurisdiction}")
 
+    def _second(self, cell: Json, level: str) -> str | None:
+        """Choose what stands behind a cell at L2, and nothing for a cell at another level.
+
+        A cell that lists a cross-read of its own does not rest on a dual-model
+        reading alone: it has both.
+        """
+        if level != "L2":
+            return None
+        second = self.later.choice(SECOND_READINGS)
+        cross_read = any(review["kind"] == "cross-read" for review in cell["reviews"])
+        return "both" if second == "dual-model" and cross_read else second
+
     def _record(self, cell: Json, level: str) -> None:
         """Give a cell file a level, and write the same on the board and in the matrix."""
         when = self._when()
         commit = commit_of(cell["cell"])
         settles = bool(cell["trust"].get("settles", True))
-        cell["trust"] = trust_for(level, cell["trust"]["marks"], settles, when, self.rng)
-        cell["contributors"] = people(level, commit, when, self.rng)
-        cell["reviews"] = reviews_for(cell, level, self.rng)
+        trust = trust_for(level, cell["trust"]["marks"], settles, when, self.rng)
+        cell["trust"] = resting(trust, self._second(cell, level))
+        cell["contributors"] = people(cell["trust"], commit, when, self.rng)
+        cell["reviews"] = reviews_for(cell, self.rng, self.later)
         for source in cell["sources"]:
             source.pop("requested_by", None)
             asked = requester(source)
@@ -346,6 +416,7 @@ class Demo:
         entry = self._entry(cell["jurisdiction"], cell["topic"])
         entry.update(
             state=level,
+            rests_on=cell["trust"]["rests_on"],
             done=cell["trust"]["done"],
             since=when.isoformat(),
             flags=cell["trust"]["flags"],
@@ -369,6 +440,15 @@ class Demo:
             [*(r for r in matrix["rows"] if r["cell"] != cell["cell"]), row],
             key=lambda r: r["cell"],
         )
+
+    def _know_the_key(self) -> None:
+        """Say on every cell of the board what its level rests on: nothing, until it has a level.
+
+        An export that knows the key `rests_on` always writes it, on an open cell too.
+        """
+        for place in self.board["jurisdictions"]:
+            for entry in place["cells"]:
+                entry["rests_on"] = None
 
     def _leave_out_the_real(self) -> None:
         """Take out the base's cells of real places, so that no made-up file holds real law.

@@ -433,7 +433,7 @@
       "pattern": "^(?:[A-Z]{2}(?:-[A-Z0-9]{1,3})?(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|INT-[a-z0-9]+(?:-[a-z0-9]+)*)$"
     },
     "level": {
-      "description": "A trust level: L1 drafted, one reading; L2 cross-read, two independent readings; L3 reviewed by a named expert.",
+      "description": "A trust level: L1 drafted, one reading; L2 read a second time: cross-read by an account that did not write the revision, or read by a second model from a maintainer's account, the model differing from every writer's; L3 reviewed by a named expert.",
       "enum": ["L1", "L2", "L3"]
     },
     "licence": {
@@ -457,7 +457,7 @@
       }
     },
     "mark": {
-      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model, a check by a second model and not by a second person.",
+      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model: a second model read the revision the cell stands at, from the account of a writer of the cell. Whether that reading raised the level, rests_on says.",
       "enum": ["provisional", "dual-model"]
     },
     "outcome": {
@@ -885,6 +885,17 @@
             },
             {
               "$ref": "#/$defs/level"
+            }
+          ]
+        },
+        "rests_on": {
+          "description": "What the cell's level rests on: cross-read, a cross-read that stands, by an account that did not write the revision; dual-model, a dual-model reading that raised the revision, from a maintainer's account with a model other than every writer's, where no such cross-read stands; expert, an expert's review, at L3. Null at L1, and while the ledger holds no entry for the cell. Optional; the export always writes it.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": ["cross-read", "dual-model", "expert"]
             }
           ]
         },

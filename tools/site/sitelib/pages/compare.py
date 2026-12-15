@@ -353,7 +353,7 @@ def table(
                 "td",
                 dots.glyph(state),
                 dots.STATE_SHORT[state],
-                dots.badges(row["trust"]["flags"]),
+                dots.badges(row["trust"]["flags"], rests_on=row["trust"].get("rests_on")),
                 cls="read",
                 data_key=str(dots.STATES.index(state)),
             )
