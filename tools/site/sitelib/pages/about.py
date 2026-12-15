@@ -170,7 +170,6 @@ def page(site: Site) -> Page:
             "glyph_merged": dots.glyph("merged"),
             "glyph_l1": dots.glyph("L1"),
             "glyph_l2": dots.glyph("L2"),
-            "glyph_l3": dots.glyph("L3"),
             "shows_question": shows["question"],
             "shows_text": shows["text"],
             "shows_rule": shows["rule"],

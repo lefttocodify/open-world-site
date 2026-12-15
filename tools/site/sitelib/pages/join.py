@@ -101,7 +101,6 @@ def page(site: Site) -> Page:
             "glyph_open": dots.glyph("open"),
             "glyph_l1": dots.glyph("L1"),
             "glyph_l2": dots.glyph("L2"),
-            "glyph_l3": dots.glyph("L3"),
             "repo": source.repo,
             "commit": source.commit[:COMMIT_SHOWN],
             "agents_link": f"{blob}/AGENTS.md",

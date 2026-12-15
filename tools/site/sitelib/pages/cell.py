@@ -19,9 +19,19 @@ LEVEL_NOTES = {
     "merged": "Merged. The ledger that records levels is not kept yet, so this cell has no level.",
     "L1": "Read once. Lean’s kernel checked its cases, and one reader read the text. "
     "Treat it as a draft.",
-    "L2": "Two readers read the text independently, and Lean’s kernel checked its cases.",
-    "L3": "A named expert in this jurisdiction reviewed it, after two independent readings.",
+    "L2": "Two readers read the text independently, and Lean’s kernel checked its cases. "
+    "That makes a cell done.",
+    "L3": "A named expert in this jurisdiction reviewed it. That review is an extra: a cell "
+    "is done at two independent readings.",
 }
+"""What each level means. A cell is done at L2, and nothing waits for an expert's review."""
+HELD_BACK = "This one is not counted as done while it is partial, disputed or under re-review."
+"""What follows the note of a cell at L2 or L3 that the export says is not done.
+
+The words are the contract's: `done` is at L2 or above, and not partial,
+disputed or under re-review. The export's own `done` decides, and no flag is
+read here.
+"""
 BADGE_NOTES = {
     "partial": "Part of the answer is a gap or a missing fact.",
     "stale": "Its review period has run out.",
@@ -120,6 +130,7 @@ def trust(cell: Mapping[str, Any]) -> Markup:
     if record["review_due"] is not None:
         facts.append(("Review due", values.date(record["review_due"])))
     facts.append(("Covers", in_force(cell["covers"])))
+    held_back = state in ("L2", "L3") and not record["done"]
     return h(
         "div",
         h(
@@ -128,7 +139,7 @@ def trust(cell: Mapping[str, Any]) -> Markup:
             h("span", dots.STATE_LABELS[state], cls="state-words"),
             cls=f"trust-level state-{state}",
         ),
-        h("p", LEVEL_NOTES[state]),
+        h("p", LEVEL_NOTES[state], f" {HELD_BACK}" if held_back else None),
         h("ul", notes, cls="badge-notes"),
         h("p", ANY_REVISION, cls="caption") if cell["reviews"] else None,
         h("dl", [h("div", h("dt", name), h("dd", fact)) for name, fact in facts], cls="facts"),
