@@ -748,6 +748,10 @@
               "$ref": "#/$defs/withdrawal"
             }
           ]
+        },
+        "raises": {
+          "description": "Only on a second-model entry: whether the dual-model reading raises its revision to L2. True when its account was a maintainer, named in .github/CODEOWNERS on main before the reading merged, and the model it records differs from the model of every writer of the cell up to that revision, each recorded. The trusted stage decides it when it records the reading. Absent on every other entry, and on a reading the trusted stage has not decided yet, which raises nothing.",
+          "type": "boolean"
         }
       }
     },
@@ -862,7 +866,7 @@
       "pattern": "^(?:[A-Z]{2}(?:-[A-Z0-9]{1,3})?(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|INT-[a-z0-9]+(?:-[a-z0-9]+)*)$"
     },
     "level": {
-      "description": "A trust level: L1 drafted, one reading; L2 cross-read, two independent readings; L3 reviewed by a named expert.",
+      "description": "A trust level: L1 drafted, one reading; L2 read a second time: cross-read by an account that did not write the revision, or read by a second model from a maintainer's account, the model differing from every writer's; L3 reviewed by a named expert.",
       "enum": ["L1", "L2", "L3"]
     },
     "licence": {
@@ -886,7 +890,7 @@
       }
     },
     "mark": {
-      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model, a check by a second model and not by a second person.",
+      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model: a second model read the revision the cell stands at, from the account of a writer of the cell. Whether that reading raised the level, rests_on says.",
       "enum": ["provisional", "dual-model"]
     },
     "outcome": {
@@ -1041,7 +1045,7 @@
       }
     },
     "review": {
-      "description": "One review of the cell on main: a folder under its reviews/, with the number it is named after and the kind of reading its review.toml gives. The level is the ledger's, in trust: a dual-model reading never gives one.",
+      "description": "One review of the cell on main: a folder under its reviews/, with the number it is named after and the kind of reading its review.toml gives. The level is the ledger's, in trust, and what it rests on is trust.rests_on.",
       "type": "object",
       "additionalProperties": false,
       "required": ["number", "kind"],
@@ -1052,7 +1056,7 @@
           "minimum": 1
         },
         "kind": {
-          "description": "The kind of reading, as the review's review.toml gives it: cross-read, by an account that did not write the cell; or dual-model, by a second model run from the author's own account.",
+          "description": "The kind of reading, as the review's review.toml gives it: cross-read, by an account that did not write the cell; or dual-model, by a second model run from the account of a writer of the cell.",
           "enum": ["cross-read", "dual-model"]
         }
       }
@@ -1473,7 +1477,7 @@
           ]
         },
         "first_published": {
-          "description": "Given only as true, for a wording that the text mirror holds as its official gazette first published it, not from a consolidated text; absent for every other source, and in a file written before the field. Such a wording is shown as \"as first published; the publisher's record lists no later change naming the provision\", and never as the wording in force on a day: from the norm's first day until the provision's next version in the mirror, the publisher's record of the norm lists no later change that names the provision, and a change by a norm that does not name it is not shown.",
+          "description": "Given only as true, for a wording that the text mirror holds as its official gazette first published it, not from a consolidated text; absent for every other source, and in a file written before the field. Such a wording is shown as \"as first published; the publisher's record lists no later change naming the provision\", and never as the wording in force on a day: from its version's day until the provision's next version in the mirror, the publisher's record of the norm lists no later change that names the provision, and a change by a norm that does not name it is not shown.",
           "const": true
         },
         "requested_by": {
@@ -1596,6 +1600,17 @@
             },
             {
               "$ref": "#/$defs/level"
+            }
+          ]
+        },
+        "rests_on": {
+          "description": "What the cell's level rests on: cross-read, a cross-read that stands, by an account that did not write the revision; dual-model, a dual-model reading that raised the revision, from a maintainer's account with a model other than every writer's, where no such cross-read stands; expert, an expert's review, at L3. Null at L1, and while the ledger holds no entry for the cell. Optional; the export always writes it.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": ["cross-read", "dual-model", "expert"]
             }
           ]
         },

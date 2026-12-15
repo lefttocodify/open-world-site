@@ -1,8 +1,10 @@
 """Tests of how the site says whether a cell has been reviewed, and how.
 
 A cell file lists its reviews, each with its kind. A kind is a badge and a
-sentence beside the cell's state, and never the state: a level is the ledger's,
-and a dual-model reading gives none.
+sentence beside the cell's state, and never the state: a level is the ledger's.
+The real export in the fixture was written before a dual-model reading could
+give a level, and says of none what a level rests on: its readings are said to
+give no level. `test_rests_on.py` holds the pages to a file that says it.
 """
 
 from __future__ import annotations

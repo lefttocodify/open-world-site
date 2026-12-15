@@ -8,6 +8,7 @@ from typing import Any
 
 from sitelib import dots, join, parts, values
 from sitelib.markup import Markup, fill, h
+from sitelib.pages.cell import SECOND_READING
 from sitelib.shell import Page, Site
 
 KINDS = {
@@ -100,8 +101,10 @@ def action(site: Site, cell: Mapping[str, Any], root: str) -> Markup | None:
 def card(site: Site, cell: Mapping[str, Any], topic: Mapping[str, Any], root: str) -> Markup:
     """Return one topic's card.
 
-    The board says a cell's state, flags and marks. Whether it has been reviewed,
-    and how, is in the cell's own file, which a merged cell has.
+    The board says a cell's state, flags and marks, and what its level rests on.
+    Whether it has been reviewed, and how, is in the cell's own file, which a
+    merged cell has. A board written before `rests_on` has none, and its cards
+    are as they were.
     """
     merged = site.export.cells.get(str(cell["cell"]))
     reviews = merged["reviews"] if merged is not None else ()
@@ -117,7 +120,7 @@ def card(site: Site, cell: Mapping[str, Any], topic: Mapping[str, Any], root: st
         h(
             "div",
             h("span", dots.STATE_LABELS[cell["state"]], cls="state-words"),
-            dots.badges([*cell["flags"], *cell["marks"]], reviews),
+            dots.badges([*cell["flags"], *cell["marks"]], reviews, cell.get("rests_on")),
             cls="card-state",
         ),
         h("div", action(site, cell, root), cls="card-act"),
@@ -210,6 +213,7 @@ def page(site: Site, entry: dict[str, Any]) -> Page:
                 site.base_url, site.export, jurisdiction, picker=False, joining=site.joining
             ),
             "world": world(entry["cells"], titles),
+            "second_reading": SECOND_READING,
             "legend": legend({cell["state"] for cell in entry["cells"]}),
             "guide": guide(site, entry),
             "publishers": publishers(entry) or Markup(""),

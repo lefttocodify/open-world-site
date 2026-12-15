@@ -25,6 +25,25 @@ LEVEL_NOTES = {
     "is done at two independent readings.",
 }
 """What each level means. A cell is done at L2, and nothing waits for an expert's review."""
+SECOND_READING = (
+    "The second reading is by an account that did not write the cell or, from a maintainer’s "
+    "own account, by a model other than the one that wrote it."
+)
+"""Who the second reading of `L2` is by. About and the legend of a place's page say it."""
+READ_TWICE = (
+    "The text was read twice, independently, and Lean’s kernel checked its cases. That makes "
+    "a cell done."
+)
+"""The note of `L2` where the export says that the level rests on a dual-model reading.
+
+It says done in the words of `LEVEL_NOTES`: such a cell is as done as any other.
+"""
+BY_A_MODEL = (
+    "The second reading is by a second model, run from a maintainer’s own account. It is a "
+    "different model from the one that wrote the cell. No reader from another account has "
+    "read this cell yet."
+)
+"""What follows that note: whose the second reading is, and whose it is not yet."""
 HELD_BACK = "This one is not counted as done while it is partial, disputed or under re-review."
 """What follows the note of a cell at L2 or L3 that the export says is not done.
 
@@ -48,7 +67,28 @@ REVIEW_NOTES = {
     "dual-model": "A second model read the cell, run from its author’s own account. That is "
     "not a second reader, and it gives no level.",
 }
-"""What each kind of review is, in the contract's words. Neither is said to give a level."""
+"""What each kind of review is, of a file that does not say what its level rests on.
+
+Such a file was written before a dual-model reading could give a level, and it
+is shown as it was then.
+"""
+MODEL_MARK = "A second model read this revision of the cell."
+"""What the mark `dual-model` means in a file that says what its level rests on."""
+MODEL_READ = "A second model read the cell, run from the account of one of its writers."
+"""What a dual-model reading is, in such a file. What follows it is what the ledger says."""
+RAISED = "This is the reading that raised the cell to L2."
+"""Of the reading the cell's level rests on."""
+COUNTS_TOO = "This reading counts for L2 as well."
+"""Of a reading that raises the revision the cell stands at, where the level rests on another."""
+RAISED_EARLIER = "It raised revision {read} to L2, and the cell has been changed since."
+"""Of a reading that raises a revision the cell no longer stands at."""
+NO_LEVEL = (
+    "It gives no level: that takes a maintainer’s own account and a model other than the one "
+    "that wrote the cell."
+)
+"""Of a reading that the ledger says does not raise its revision."""
+RAISED_ROW = "Raised its revision to L2"
+"""The badge of the ledger's entry for a reading that raises the revision it read."""
 NO_REVIEW = "No review of this cell is merged yet."
 ANY_REVISION = "A review is listed once it is merged, whichever revision of the cell it read."
 FIRST_PUBLISHED = (
@@ -90,34 +130,88 @@ def answer(cell: Mapping[str, Any], context: Context) -> Markup:
     )
 
 
+def reading(cell: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    """Return the ledger's entry for the cell's dual-model reading, where the file says which.
+
+    A review names no entry of the ledger, and an entry names no review. So the
+    two are matched only where no other match can be made: the cell lists one
+    dual-model reading, and one second model's entry stands.
+    """
+    listed = [review for review in cell["reviews"] if review["kind"] == "dual-model"]
+    standing = [
+        entry
+        for entry in cell["contributors"]
+        if entry["role"] == "second-model" and entry["withdrawn"] is None
+    ]
+    if len(listed) != 1 or len(standing) != 1:
+        return None
+    found: Mapping[str, Any] = standing[0]
+    return found
+
+
+def model_read(cell: Mapping[str, Any]) -> str:
+    """Say what a dual-model reading is, and what the ledger says it did for the cell's level.
+
+    Whether a reading raises the revision it read is the ledger's `raises`, and
+    what the level rests on is the export's `rests_on`: nothing is worked out
+    here. Where the ledger has not decided, or the file does not say which
+    entry is the reading's, the line says what the reading is and no more.
+    """
+    entry = reading(cell)
+    raises = entry.get("raises") if entry is not None else None
+    if entry is None or raises is None:
+        return MODEL_READ
+    record = cell["trust"]
+    if not raises:
+        return f"{MODEL_READ} {NO_LEVEL}"
+    if entry["revision"] != record["revision"]:
+        return f"{MODEL_READ} {RAISED_EARLIER.format(read=entry['revision'])}"
+    if record["rests_on"] is None:
+        return MODEL_READ
+    return f"{MODEL_READ} {RAISED if record['rests_on'] == 'dual-model' else COUNTS_TOO}"
+
+
 def reviews(cell: Mapping[str, Any]) -> list[Markup]:
     """Return each review of the cell with what its kind means, or say that it has none.
 
     A review is a badge and a sentence beside the flags and the marks. It is never
-    the cell's state: a level is the ledger's, and a dual-model reading gives none.
+    the cell's state: a level is the ledger's. In a file that says what its level
+    rests on, the line of a dual-model reading says what the ledger says of it.
     """
     if not cell["reviews"]:
         return [h("li", NO_REVIEW)]
+    notes = dict(REVIEW_NOTES)
+    if "rests_on" in cell["trust"]:
+        notes["dual-model"] = model_read(cell)
     return [
         h(
             "li",
             h("span", dots.REVIEW_LABELS[review["kind"]], cls=f"badge review-{review['kind']}"),
-            f" Review {review['number']}. {REVIEW_NOTES[review['kind']]}",
+            f" Review {review['number']}. {notes[review['kind']]}",
         )
         for review in cell["reviews"]
     ]
 
 
 def trust(cell: Mapping[str, Any]) -> Markup:
-    """Return where the cell stands: its level, each flag and mark, and each review."""
+    """Return where the cell stands: its level, each flag and mark, and each review.
+
+    What the level rests on is the export's `rests_on`. At `L2` on a dual-model
+    reading the label is that of `L2`, and the note says done as for any cell at
+    `L2`, then whose the second reading is. A file without the key is shown as
+    it was before the key.
+    """
     record = cell["trust"]
     state = parts.trust_state(record)
+    badge_notes = dict(BADGE_NOTES)
+    if "rests_on" in record:
+        badge_notes["dual-model"] = MODEL_MARK
     notes = [
         h(
             "li",
             h("span", dots.FLAG_LABELS[name], cls=f"badge badge-{name}"),
             " ",
-            BADGE_NOTES[name],
+            badge_notes[name],
         )
         for name in [*record["flags"], *record["marks"]]
     ]
@@ -131,6 +225,7 @@ def trust(cell: Mapping[str, Any]) -> Markup:
         facts.append(("Review due", values.date(record["review_due"])))
     facts.append(("Covers", in_force(cell["covers"])))
     held_back = state in ("L2", "L3") and not record["done"]
+    by_a_model = state == "L2" and record.get("rests_on") == "dual-model"
     return h(
         "div",
         h(
@@ -139,7 +234,12 @@ def trust(cell: Mapping[str, Any]) -> Markup:
             h("span", dots.STATE_LABELS[state], cls="state-words"),
             cls=f"trust-level state-{state}",
         ),
-        h("p", LEVEL_NOTES[state], f" {HELD_BACK}" if held_back else None),
+        h(
+            "p",
+            READ_TWICE if by_a_model else LEVEL_NOTES[state],
+            f" {HELD_BACK}" if held_back else None,
+        ),
+        h("p", BY_A_MODEL) if by_a_model else None,
         h("ul", notes, cls="badge-notes"),
         h("p", ANY_REVISION, cls="caption") if cell["reviews"] else None,
         h("dl", [h("div", h("dt", name), h("dd", fact)) for name, fact in facts], cls="facts"),
@@ -388,7 +488,9 @@ def record(cell: Mapping[str, Any]) -> Markup:
     """Return the ledger's entries for the cell, or say that none is recorded yet.
 
     An entry that was withdrawn, after a maintainer reverted the merge that made
-    it, stays in the list and says so, with the day.
+    it, stays in the list and says so, with the day. The entry of a dual-model
+    reading that stands says so where the ledger's `raises` says that it raises
+    the revision it read.
     """
     if not cell["contributors"]:
         return h(
@@ -404,6 +506,9 @@ def record(cell: Mapping[str, Any]) -> Markup:
                 "td",
                 values.label(entry["role"]),
                 h("span", "Withdrawn", cls="badge") if entry["withdrawn"] else None,
+                h("span", RAISED_ROW, cls="badge")
+                if entry.get("raises") and not entry["withdrawn"]
+                else None,
             ),
             h("td", str(entry["account"]["login"] or "removed account")),
             h("td", " · ".join(str(x) for x in (entry["agent"], entry["model"]) if x) or "—"),

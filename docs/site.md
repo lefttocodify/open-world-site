@@ -119,7 +119,27 @@ A cell is done at `L2`, as the export's `done` says. An expert's review, `L3`, i
 
 `merged` is the state the export gives a merged cell while the ledger holds no level for it. Flags and marks, such as `stale` or `provisional`, are small badges beside the glyph and never a state of their own.
 
-A cell's file also lists its reviews, each with its number and its kind: a cross-read, by an account that did not write the cell, or a dual-model reading, by a second model run from the author's own account. A kind is a badge as well, and never a state: a reviewed cell keeps the glyph and the label of its state. On a place's page the card of a cell carries one badge for each kind of review the cell has. On the cell's page each review is a line beside the flags and marks, with its number and what its kind means, and a cell with no review says so. Neither kind is said to give a level, since a level is the ledger's alone, and a dual-model reading is said to give none. The ledger's mark `dual-model` stands for the same reading, so a card that carries it gets no second badge for that kind.
+A cell's file also lists its reviews, each with its number and its kind: a cross-read, by an account that did not write the cell, or a dual-model reading, by a second model run from the account of a writer of the cell. A kind is a badge as well, and never a state: a reviewed cell keeps the glyph and the label of its state. On a place's page the card of a cell carries one badge for each kind of review the cell has. On the cell's page each review is a line beside the flags and marks, with its number and what its kind means, and a cell with no review says so. The ledger's mark `dual-model` says that a second model read the revision the cell stands at. It stands for the same reading, so a card that carries it gets no second badge for that kind. Whether that reading raised the level is not what the badge says: `rests_on` says it.
+
+### What a level rests on
+
+A level is the ledger's alone, and the site works none out. A second reading takes a revision to `L2`: a cross-read by an account that did not write it, or a dual-model reading from a maintainer's own account, with a model other than every model that wrote the cell. A dual-model reading from any other account gives no level. The export says which, in two keys:
+
+- `rests_on`, in a cell file's `trust`, in a matrix row's `trust` and on each cell of the board: `cross-read`, `dual-model` or `expert`, and null at `L1` or with no level. At `L2` it is `cross-read` where such a cross-read stands, and `dual-model` otherwise.
+- `raises`, on a `second-model` entry of a cell file's `contributors`: whether that reading raises the revision it read.
+
+A cell at `L2` is done on either reading, as the export's `done` says, and no count changes. The label stays "L2 · Kernel-checked, two independent readings", and no mark, colour or glyph is added. What differs is said in words:
+
+| Where | `rests_on` is `dual-model` | `rests_on` is `cross-read` |
+| --- | --- | --- |
+| The cell's page, under the label | The text was read twice and that makes a cell done, in the words of any cell at `L2`. Then: the second reading is by a second model, run from a maintainer's own account, a different model from the one that wrote the cell, and no reader from another account has read the cell yet | The note of `L2`, as before |
+| The card on a place's page, and the row on Compare | The badge "Second reading by a model" beside the level. It stands for the reading, so the card shows neither the mark's badge nor the kind's | No badge for it. A card whose cell was also read by a second model keeps the mark's badge |
+
+About's note of `L2` and the caption over a place's legend say in one sentence who the second reading is by: an account that did not write the cell or, from a maintainer's own account, a model other than the one that wrote it.
+
+On the cell's page the line of a dual-model reading says what the ledger says of it: that it is the reading that raised the cell to `L2`; that it counts for `L2` as well, where the level rests on a cross-read or an expert's review; that it raised an earlier revision, and the cell has been changed since; or that it gives no level. A review names no entry of the ledger, and an entry names no review. So the line says this only where the cell lists one dual-model reading and one `second-model` entry stands, which leaves no other match. With more of either, each line says what a dual-model reading is and no more. The table of the record at the foot of the page says it in every case: the entry of a reading that raises carries the badge "Raised its revision to L2", beside its revision.
+
+A file without `rests_on` was written before a dual-model reading could give a level. Its pages are what they were, word for word: a dual-model reading is said to give no level. The real export in the fixture is such a file.
 
 ## Answers
 

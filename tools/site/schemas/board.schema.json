@@ -190,6 +190,17 @@
             }
           ]
         },
+        "rests_on": {
+          "description": "For a merged cell, what its level rests on, as trust.rests_on in its cell file says: cross-read, dual-model or expert; null otherwise, at L1, and while the ledger holds no entry for the cell. Optional; the export always writes it.",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": ["cross-read", "dual-model", "expert"]
+            }
+          ]
+        },
         "flags": {
           "description": "A merged cell's flags; empty otherwise.",
           "type": "array",
@@ -742,7 +753,7 @@
       }
     },
     "mark": {
-      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model, a check by a second model and not by a second person.",
+      "description": "A mark beside the level: provisional, which belongs to the topic, or dual-model: a second model read the revision the cell stands at, from the account of a writer of the cell. Whether that reading raised the level, rests_on says.",
       "enum": ["provisional", "dual-model"]
     },
     "model_used": {
