@@ -22,6 +22,7 @@ Some coding tools read a file of their own instead of this one: [CLAUDE.md](CLAU
 12. Never write a cell's level, check date or credit: the trusted stage of CI computes them and keeps them in the ledger ([docs/ci.md](docs/ci.md#the-ledger)).
 13. Never weaken a check, delete a case or change a file outside your kind to make a check pass.
 14. Zedland (`ZZ`) and its city Harbour City (`ZZ/harbour`) are invented, for the worked example and the tests. Their texts in the mirror say so, and every file of a cell of theirs says that the law is invented.
+15. A cell has an exception for every class of person or case to which the law gives a different answer to the topic's question, in every version it covers. The classes come from every provision that the cell's searches find in the mirror and that answers the question for some class, whether or not the standard answer rests on it. The classes a topic names are examples, not the whole list. A class whose answer the cell cannot state is still a branch, with its blocker: it is never left to the general branch, and never marked "not encoded" ([docs/cells.md](docs/cells.md#exceptions-on-local-facts-and-a-point-left-to-a-person)).
 
 ## Commands
 
@@ -80,9 +81,9 @@ A cell's folder is its jurisdiction's folder, then `Cells/`, then the topic id i
 | `Local.lean` | `structure Local`: the facts the jurisdiction's rule turns on, beyond the standard question |
 | `Encoding.lean` | The citations, the rule in dated versions, each a general branch and named exceptions, and `def cell : Cell topic` |
 | `Cases.lean` | The cases: theorems the kernel checks, each proved by `decide` or `decide +kernel` |
-| `NOTES.md` | What the text says, the choices made, the searches made, and what is left to a person |
+| `NOTES.md` | What the text says, every class it answers differently and the branch for each, the choices made, the searches made, and what is left to a person |
 
-The topic's own module is its guide. It is in `OWL/Topics/`, a folder for each part of the topic id in upper camel case, then the version: `labor.minimum-wage` version 1 is `OWL/Topics/Labor/MinimumWage/V1.lean`. Its opening comment gives the question, the standard facts, the answer, what silence means, the checklist where there is one, and what version 1 leaves out. Read it in full before you encode.
+The topic's own module is its guide. It is in `OWL/Topics/`, a folder for each part of the topic id in upper camel case, then the version: `labor.minimum-wage` version 1 is `OWL/Topics/Labor/MinimumWage/V1.lean`. Its opening comment gives the question, the standard facts, the answer, what silence means, the checklist where there is one, and what version 1 leaves out. Read it in full before you encode. The classes of person or case it names, such as those cells encode as exceptions, are examples: the cell takes its classes from the text, as the [hard rules](#hard-rules) say.
 
 [docs/cells.md](docs/cells.md) shows each shape a cell takes, with excerpts from the cells of Zedland, Harbour City and Spain, gives the readings that no check can decide, and lists the mistakes the checks reject most often.
 
