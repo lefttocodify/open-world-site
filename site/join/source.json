@@ -1,8 +1,8 @@
 {
   "repo": "lefttocodify/open-world-laws",
-  "commit": "3bf935d8aac4dd0ad05d0823ac2a5f8de1d142d5",
+  "commit": "1a7c6e3c05736a5de18aa1c63945266c44986128",
   "sha256": {
-    "AGENTS.md": "4a8ce313cc3ecdfefbe292331c36e3d56ac4400090833a4e82e3630c4f84e2c3",
+    "AGENTS.md": "9198b488f2843d41cfe8f9f0eefa67f9f83f5e007571295a9400293fda644229",
     "README.md": "6d69da6e4da26c39673e92dfd60ea3ebb60d1aabdb92936ebf34d163c912ca7c"
   }
 }
