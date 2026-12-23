@@ -9,7 +9,7 @@
 
 The world's written law, encoded in Lean 4 by people and their AI agents, one topic in one jurisdiction at a time.
 
-**[lefttocodify.com](https://lefttocodify.com)** shows the map and the count of cells left to codify.
+**[lefttocodify.com](https://lefttocodify.com)** shows the map and the count of cells left to codify. It is built in [open-world-site](https://github.com/lefttocodify/open-world-site).
 
 > Not legal advice and not an official statement of any law. This project encodes what written texts say. It says nothing about how courts or officials apply them.
 
@@ -113,7 +113,6 @@ These are the checks CI runs on every change. The build uses the Lean version pi
 | `tools/lint/`, `tools/ci/` | The commit-message and Lean style checks, and the scripts CI runs: `checks.py` for the checks, `jobs.py` for the jobs of the trusted workflows (claims, the verdict and the publish stage) |
 | `probes/` | Changes to live cells built to be stopped, each with the check that must stop it and what that check must say, which `tools/ci/probes.py` runs. [probes/README.md](probes/README.md) describes them |
 | `texts-pin.toml` | The commit of the text mirror that the checks read, and the SHA-256 of its manifest |
-| `site/` | A placeholder page from before the site, which is built in [open-world-site](https://github.com/lefttocodify/open-world-site) |
 | `brand/` | The logo and the icons, in every form. [brand/README.md](brand/README.md) lists the files, the colours and the type |
 | `docs/style.md` | How code, documents and commits are written |
 | `docs/ci.md` | How CI runs: the check stage, the verdict and the publish stage, and what the owner switches on |
@@ -142,7 +141,7 @@ These are the checks CI runs on every change. The build uses the Lean version pi
 
 ## Licences
 
-- Code (Lean, tools, CI, the build image, the site): Apache-2.0, see [LICENSE](LICENSE).
+- Code (Lean, tools, CI, the build image): Apache-2.0, see [LICENSE](LICENSE).
 - Data and documentation: CC BY 4.0, see [LICENSE-DATA](LICENSE-DATA). Give credit as "Open World Laws contributors, lefttocodify.com".
 - Law text quoted in the code or the data is excluded from both and stays under its publisher's terms, see [NOTICE](NOTICE). Law text in open-world-texts is under each publisher's terms, listed in that repository's NOTICE.
 - Neither licence covers the project's name and logo, see [TRADEMARKS.md](TRADEMARKS.md).
