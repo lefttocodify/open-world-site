@@ -1376,7 +1376,7 @@
           "minLength": 1
         },
         "url": {
-          "description": "The official page the text was taken from.",
+          "description": "The page the text was taken from: the official publisher's, or a secondary publisher's where the official file could not be had.",
           "type": "string",
           "format": "uri",
           "pattern": "^https?://"
@@ -1477,7 +1477,7 @@
           ]
         },
         "first_published": {
-          "description": "Given only as true, for a wording that the text mirror holds as its official gazette first published it, not from a consolidated text; absent for every other source, and in a file written before the field. Such a wording is shown as \"as first published; the publisher's record lists no later change naming the provision\", and never as the wording in force on a day: from its version's day until the provision's next version in the mirror, the publisher's record of the norm lists no later change that names the provision, and a change by a norm that does not name it is not shown.",
+          "description": "Given only as true, for a wording that the text mirror took from its official gazette's first publication, not from a consolidated text: the one the gazette printed, or that one with the replacements its correction of errors prints, which the gazette never printed in one piece; absent for every other source, and in a file written before the field. Either is shown as \"from the gazette's first publication, with any correction of errors; the publisher's record lists no later change naming the provision\", and never as the wording in force on a day: from its version's day until the provision's next version in the mirror, the publisher's record of the norm lists no later change that names the provision, and a change by a norm that does not name it is not shown.",
           "const": true
         },
         "requested_by": {
