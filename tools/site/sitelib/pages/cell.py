@@ -249,10 +249,17 @@ def trust(cell: Mapping[str, Any]) -> Markup:
 
 
 def branch(
-    role: str, item: Mapping[str, Any], fired: bool, precedence: Sequence[Mapping[str, Any]]
+    role: str,
+    item: Mapping[str, Any],
+    fired: bool,
+    precedence: Sequence[Mapping[str, Any]],
+    sources: Sequence[Mapping[str, Any]],
 ) -> Markup:
-    """Return one branch: what it says on the left, and what it rests on on the right."""
-    rests: list[Markup] = [parts.quote(cite) for cite in item["basis"]]
+    """Return one branch: what it says on the left, and what it rests on on the right.
+
+    `sources` are the cell's, which say how each quote's day is captioned.
+    """
+    rests: list[Markup] = [parts.quote(cite, sources) for cite in item["basis"]]
     if item["searched"]:
         rests.append(
             h(
@@ -266,7 +273,7 @@ def branch(
         h(
             "p",
             f"Prevails over “{rule['over']}”, as the text says:",
-            [parts.quote(c) for c in rule["basis"]],
+            [parts.quote(c, sources) for c in rule["basis"]],
         )
         for rule in precedence
         if rule["prevails"] == item["name"]
@@ -295,10 +302,16 @@ def rule(cell: Mapping[str, Any]) -> Markup:
         current = covers(version["in_force"], asked)
         fired = cell["answer"]["branch"] if current else None
         rows = [
-            branch("The general rule", version["general"], fired == version["general"]["name"], [])
+            branch(
+                "The general rule",
+                version["general"],
+                fired == version["general"]["name"],
+                [],
+                cell["sources"],
+            )
         ]
         rows += [
-            branch("Exception", item, fired == item["name"], version["precedence"])
+            branch("Exception", item, fired == item["name"], version["precedence"], cell["sources"])
             for item in version["exceptions"]
         ]
         versions.append(
@@ -329,7 +342,7 @@ def human(cell: Mapping[str, Any]) -> Markup:
             "li",
             h("p", "“", str(point["standard"]), "”", cls="standard"),
             h("p", str(point["note"])),
-            parts.quote(point["cite"]),
+            parts.quote(point["cite"], cell["sources"]),
             h("p", "In the branch ", h("code", str(point["branch"])), cls="caption"),
         )
         for point in points

@@ -1,5 +1,7 @@
 """Tests of how a cell's page shows a source: with a title or without, and from a first publication.
 
+The caption of each quote follows the source it cites, so it is tested here too.
+
 A source may also name the account that asked the text mirror for its text. No page
 shows that account yet, and the tests hold that such a source breaks nothing.
 """
@@ -13,7 +15,8 @@ import unittest
 from typing import Any
 
 import support
-from sitelib import audit, jsonschema, shell, values
+from sitelib import audit, jsonschema, parts, shell, values
+from sitelib.pages import about
 from sitelib.pages import cell as cells
 
 EXAMPLE = "ZZ:labor.minimum-wage"
@@ -127,6 +130,90 @@ class FirstPublished(unittest.TestCase):
         self.assertEqual(held, [])
         for page in sorted((support.real_site() / "cells").rglob("*.html")):
             self.assertNotIn(self.LABEL, page.read_text(encoding="utf-8"), page)
+
+
+def cite_of(source: dict[str, Any], quote: str) -> dict[str, Any]:
+    """Return a citation of a source, with the words given as its quote."""
+    keys = ("jurisdiction", "provision", "version", "language")
+    return {**{key: source[key] for key in keys}, "quote": quote}
+
+
+def captions(page: str) -> dict[str, set[str]]:
+    """Return the caption of each quote of a page, without its provision, by the key cited."""
+    found: dict[str, set[str]] = {}
+    pattern = r'<figure[^>]*data-cite="([^"]*)"[^>]*>.*?</span>([^<]*)</figcaption>'
+    for key, caption in re.findall(pattern, page, re.DOTALL):
+        found.setdefault(key, set()).add(caption)
+    return found
+
+
+class Captions(unittest.TestCase):
+    def test_a_quote_is_captioned_as_its_source_is(self) -> None:
+        """In the branches: "version of" for a first publication, "in force from" for the rest."""
+        cell = first_published()
+        first = parts.cite_key(cell["sources"][0])
+        found = captions(str(cells.rule(cell)))
+        self.assertIn(first, found)
+        self.assertGreater(len(found), 1)
+        for source in cell["sources"]:
+            key = parts.cite_key(source)
+            words = "version of" if key == first else "in force from"
+            if key in found:
+                with self.subTest(key=key):
+                    day = values.date(source["version"])
+                    self.assertEqual(found[key], {f" · {words} {day} · {source['language']}"})
+
+    def test_every_caption_of_a_cell_with_no_such_source_says_in_force_from(self) -> None:
+        cell = support.site(made_up=False).export.cells[EXAMPLE]
+        found = captions(str(cells.rule(cell)))
+        self.assertTrue(found)
+        for texts in found.values():
+            for text in texts:
+                self.assertTrue(text.startswith(" · in force from "), text)
+
+    def test_the_source_is_found_by_its_whole_key(self) -> None:
+        """Another version, language, provision or place of the same text is another source."""
+        source = first_published()["sources"][0]
+        cite = cite_of(source, "words")
+        self.assertEqual(parts.since(cite, [source]), "version of")
+        for key, other in (
+            ("jurisdiction", "ZZ/harbour"),
+            ("provision", "other-act/1"),
+            ("version", "1999-01-01"),
+            ("language", "fr"),
+        ):
+            with self.subTest(key=key):
+                self.assertEqual(parts.since({**cite, key: other}, [source]), "in force from")
+
+    def test_a_point_left_to_a_person_and_a_precedence_are_captioned_alike(self) -> None:
+        cell = first_published()
+        cite = cite_of(cell["sources"][0], "words")
+        cell["human_points"] = [
+            {"standard": "reasonable", "note": "A note.", "cite": cite, "branch": "general"}
+        ]
+        self.assertIn("version of", str(cells.human(cell)))
+        self.assertNotIn("in force from", str(cells.human(cell)))
+        item = {"name": "one", "summary": "One.", "basis": [], "searched": []}
+        wins = [{"prevails": "one", "over": "two", "basis": [cite]}]
+        shown = str(cells.branch("Exception", item, False, wins, cell["sources"]))
+        self.assertIn("version of", shown)
+        self.assertNotIn("in force from", shown)
+
+    def test_about_captions_the_worked_example_as_its_cell_does(self) -> None:
+        site = support.site(made_up=False)
+        cell = copy.deepcopy(site.export.cells[EXAMPLE])
+        for source in cell["sources"]:
+            source["first_published"] = True
+        given = dataclasses.replace(
+            site,
+            export=dataclasses.replace(site.export, cells={**site.export.cells, EXAMPLE: cell}),
+        )
+        plain = "".join(str(shown) for shown in about.exhibits(site, "").values())
+        shown = "".join(str(shown) for shown in about.exhibits(given, "").values())
+        self.assertIn("in force from", plain)
+        self.assertNotIn("version of", plain)
+        self.assertEqual(shown.count("version of"), plain.count("in force from"))
+        self.assertNotIn("in force from", shown)
 
 
 class RequestedBy(unittest.TestCase):
