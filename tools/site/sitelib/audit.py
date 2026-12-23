@@ -16,13 +16,14 @@ from pathlib import Path
 
 PAGE_BUDGET = 300_000
 """The most bytes a page may weigh: its HTML with the styles, scripts and fonts it names."""
-CELL_BUDGET = 900_000
+CELL_BUDGET = 2_900_000
 """The most bytes a cell's page may weigh, counted in the same way.
 
 A cell's page is as long as its law. It shows every dated version of the rule
 beside its quotes, every case and every text the cell cites, and none of that is
-the site's to shorten. The heaviest of Spain's 43 weighs 453 kB, and this is
-twice that. Every other page is the site's own design, and keeps the budget above.
+the site's to shorten. On 23 December 2026 the heaviest of Spain's 43 weighed
+1,457 kB, and this is about twice that. Every other page is the site's own design,
+and keeps the budget above.
 """
 CELLS = "cells/"
 """Where the pages of cells are, in a built site."""
