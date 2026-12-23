@@ -1,4 +1,4 @@
-"""Tests of how a cell's page shows a source: with a title or without, and as first published.
+"""Tests of how a cell's page shows a source: with a title or without, and from a first publication.
 
 A source may also name the account that asked the text mirror for its text. No page
 shows that account yet, and the tests hold that such a source breaks nothing.
@@ -13,7 +13,7 @@ import unittest
 from typing import Any
 
 import support
-from sitelib import audit, jsonschema, shell
+from sitelib import audit, jsonschema, shell, values
 from sitelib.pages import cell as cells
 
 EXAMPLE = "ZZ:labor.minimum-wage"
@@ -29,7 +29,7 @@ def untitled() -> tuple[dict[str, Any], str]:
 
 
 def first_published() -> dict[str, Any]:
-    """Return the worked example with its first source held as its gazette first published it."""
+    """Return the worked example with its first source from its gazette's first publication."""
     cell = copy.deepcopy(support.site(made_up=False).export.cells[EXAMPLE])
     cell["sources"][0]["first_published"] = True
     return cell
@@ -88,7 +88,10 @@ class Untitled(unittest.TestCase):
 
 
 class FirstPublished(unittest.TestCase):
-    LABEL = "As first published; the publisher’s record lists no later change naming the provision."  # noqa: RUF001
+    LABEL = (
+        "From the gazette’s first publication, with any correction of errors; "  # noqa: RUF001
+        "the publisher’s record lists no later change naming the provision."  # noqa: RUF001
+    )
 
     def test_the_contract_takes_the_key_only_as_true(self) -> None:
         cell = first_published()
@@ -103,7 +106,15 @@ class FirstPublished(unittest.TestCase):
         self.assertEqual(shown.count(self.LABEL), 1)
         self.assertIn(self.LABEL, first_source(shown))
         plain = support.site(made_up=False).export.cells[EXAMPLE]
-        self.assertNotIn("first published", str(cells.sources(plain)).lower())
+        self.assertNotIn("first publication", str(cells.sources(plain)).lower())
+
+    def test_such_a_source_is_not_said_to_be_in_force_from_its_day(self) -> None:
+        plain = first_source(str(cells.sources(support.site(made_up=False).export.cells[EXAMPLE])))
+        shown = first_source(str(cells.sources(first_published())))
+        day = values.date(first_published()["sources"][0]["version"])
+        self.assertIn(f"In force from {day}", plain)
+        self.assertNotIn("In force from", shown)
+        self.assertIn(f"Version of {day}", shown)
 
     def test_the_fixture_holds_no_such_source_and_no_page_says_so(self) -> None:
         """The mirror the fixture was read from marks none, so the label is tested above."""
