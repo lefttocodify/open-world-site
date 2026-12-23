@@ -81,7 +81,8 @@ def exhibits(site: Site, root: str) -> dict[str, Markup]:
             h(
                 "p",
                 h("span", str(cite["provision"]), cls="provision"),
-                f" · in force from {values.date(str(cite['version']))} · {cite['language']}",
+                f" · {parts.since(cite, cell['sources'])} "
+                f"{values.date(str(cite['version']))} · {cite['language']}",
                 cls="caption mono",
             ),
         )
@@ -90,7 +91,7 @@ def exhibits(site: Site, root: str) -> dict[str, Markup]:
             "div",
             h("p", f"Left to a person: “{point['standard']}”", cls="label"),
             h("p", str(point["note"])),
-            parts.quote(point["cite"]),
+            parts.quote(point["cite"], cell["sources"]),
             cls="walk-human",
         )
         for point in cell["human_points"][:1]
@@ -101,7 +102,7 @@ def exhibits(site: Site, root: str) -> dict[str, Markup]:
             "div",
             h("p", "The general rule", cls="label"),
             h("p", str(general["summary"]), cls="branch-summary"),
-            parts.quote(cite),
+            parts.quote(cite, cell["sources"]),
             cls="walk-branch",
         ),
         left,

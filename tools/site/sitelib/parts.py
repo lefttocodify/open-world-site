@@ -170,15 +170,26 @@ def trust_state(trust: Mapping[str, Any]) -> str:
     return str(level) if level is not None else "merged"
 
 
-def quote(cite: Mapping[str, Any]) -> Markup:
-    """Return one citation: the words relied on, and where they are."""
+def since(cite: Mapping[str, Any], sources: Sequence[Mapping[str, Any]]) -> str:
+    """Return the words before a citation's day, from the source of its cell that it cites.
+
+    A citation does not say what its source is. The source is found by the snapshot's
+    key, and a wording from a first publication is not said to be in force from its day.
+    """
+    key = cite_key(cite)
+    first = any(item.get("first_published") and cite_key(item) == key for item in sources)
+    return "version of" if first else "in force from"
+
+
+def quote(cite: Mapping[str, Any], sources: Sequence[Mapping[str, Any]]) -> Markup:
+    """Return one citation of a cell with these sources: the words relied on, and where they are."""
     return h(
         "figure",
         h("blockquote", str(cite["quote"]), lang=cite["language"]),
         h(
             "figcaption",
             h("span", str(cite["provision"]), cls="provision"),
-            f" · in force from {values.date(str(cite['version']))} · {cite['language']}",
+            f" · {since(cite, sources)} {values.date(str(cite['version']))} · {cite['language']}",
         ),
         cls="quote",
         data_cite=cite_key(cite),
