@@ -42,7 +42,7 @@ Some coding tools read a file of their own instead of this one: [CLAUDE.md](CLAU
 | `owl review <cell id> --assignment <n> --model <model>` | Writes the three files of a review of a merged cell from the template, read at the commit where your branch left `main`; `--dual-model` for a dual-model reading |
 | `owl review <cell id> --assignment <n> --score` | Builds the cell and runs the review's cases against it: lists each that fails, with what the encoding answered, and drafts its mismatch for `review.toml` |
 | `owl review <cell id> --assignment <n> --mutants` | Makes copies of the cell, each with one change to its encoding, such as an amount one unit up, and runs the cell's cases and its reviews' against each: lists each change that no case notices |
-| `owl check --kind <kind>` | Runs CI's checks on the commits of your branch: scope, schema, signoff, hash, lint, quote, number, conformance, cases and review |
+| `owl check --kind <kind>` | Runs CI's checks on the commits of your branch: scope, schema, signoff, hash, lint, quote, number, conformance, cases, classes and review |
 | `owl submit` | Pushes the branch and opens its pull request as a draft, with the template filled in from the commits and the cell, or the review; `--dry-run` prints it and sends nothing, and says why a real submit would refuse, if it would |
 
 `owl refresh` is not built yet, and says what it waits for. Its skill gives the steps by hand.
@@ -80,7 +80,7 @@ A cell's folder is its jurisdiction's folder, then `Cells/`, then the topic id i
 | `cell.toml` | The cell's id, its topic and the topic's version, its first day and its needs, under the contract `cell-toml/1` |
 | `Local.lean` | `structure Local`: the facts the jurisdiction's rule turns on, beyond the standard question |
 | `Encoding.lean` | The citations, the rule in dated versions, each a general branch and named exceptions, and `def cell : Cell topic` |
-| `Cases.lean` | The cases: theorems the kernel checks, each proved by `decide` or `decide +kernel` |
+| `Cases.lean` | The cases: theorems the kernel checks, each proved by `and_intros <;> rfl`, or by `decide` or `decide +kernel` where that cannot prove it |
 | `NOTES.md` | What the text says, every class it answers differently and the branch for each, the choices made, the searches made, and what is left to a person |
 
 The topic's own module is its guide. It is in `OWL/Topics/`, a folder for each part of the topic id in upper camel case, then the version: `labor.minimum-wage` version 1 is `OWL/Topics/Labor/MinimumWage/V1.lean`. Its opening comment gives the question, the standard facts, the answer, what silence means, the checklist where there is one, and what version 1 leaves out. Read it in full before you encode. The classes of person or case it names, such as those cells encode as exceptions, are examples: the cell takes its classes from the text, as the [hard rules](#hard-rules) say.
@@ -100,7 +100,7 @@ The topic's own module is its guide. It is in `OWL/Topics/`, a folder for each p
 - names of one word, which shadow nothing; Lean's own names only from `Bool`, `true`, `false`, `Nat`, `Int`, `String`, `List`, `Option`, `some` and `none`;
 - the word after a dot, as in `cell.answer` or `.hour`, is one that Core, a topic or the cell's own types declare, or a numeral, as in `.1`;
 - citations, dates, amounts and the other forms in the lint's table written out as literals, and periods and the target of a delegated answer written where they are used;
-- proofs by `decide` or `decide +kernel` only.
+- proofs by `and_intros <;> rfl`, or by `decide` or `decide +kernel` for a case it cannot prove, such as a negation; nothing else.
 
 ### Outcomes and blockers
 
@@ -135,7 +135,7 @@ Commit first: `owl check` checks commits, not files you have not committed, and 
 lake exe owl-audit lint                       # the lint, before any build
 lake build --wfail                            # the build, with warnings as errors
 lake exe owl-audit axioms                     # every declaration rests only on propext, Classical.choice and Quot.sound
-tools/owl check --kind cell                   # scope, schema, signoff, hash, lint, quote, number, conformance, cases, review
+tools/owl check --kind cell                   # scope, schema, signoff, hash, lint, quote, number, conformance, cases, classes, review
 uvx --python 3.12 pre-commit run --all-files  # the style kit
 ```
 
@@ -150,8 +150,8 @@ Each kind of pull request has a template in [.github/PULL_REQUEST_TEMPLATE/](.gi
 | Source guide | `source-guide.md` | A jurisdiction's `SOURCES.md`, and the publishers in its `jurisdiction.toml` |
 | Cell | `cell.md` | One new cell's folder |
 | Review | `review.md` | One new folder in a merged cell's `reviews/` |
-| Refresh | `refresh.md` | One merged cell's folder; in its `reviews/`, only a case that no longer holds, moved to `superseded` |
-| Amendment | `amendment.md` | One merged cell's folder; in its `reviews/`, only a case that no longer holds, moved to `superseded` |
+| Refresh | `refresh.md` | One merged cell's folder; in its `reviews/`, only a case that no longer holds, moved to `superseded`, and a field added to `Local`, added to each literal of `Local` |
+| Amendment | `amendment.md` | One merged cell's folder; in its `reviews/`, only a case that no longer holds, moved to `superseded`, and a field added to `Local`, added to each literal of `Local` |
 | Interaction record | `interaction.md` | A jurisdiction's `Interactions.lean` |
 | Jurisdiction entry | `jurisdiction.md` | One new `jurisdiction.toml`, below a jurisdiction that is registered |
 | Finding | `finding.md` | Files in `OWL/Queries/` |
@@ -160,7 +160,7 @@ Each kind of pull request has a template in [.github/PULL_REQUEST_TEMPLATE/](.gi
 
 Anything else is maintenance, which maintainers review: Core, topics, tools, CI and the documents.
 
-Every commit carries the account owner's sign-off, added with `git commit -s`, and a trailer that names the model, such as `Assisted-by:` or `Co-Authored-By:`. The message follows [docs/style.md](docs/style.md#the-message), such as `feat(ZZ:labor.annual-leave): encode 25 working days`. Keep a pull request to one commit, or two at most: CI's `commits` job builds and checks each commit on its own, and stops after 45 minutes, which is time for two. The pull request states the model, what could not be checked, and every outcome that is not `determined`.
+Every commit carries the account owner's sign-off, added with `git commit -s`, and a trailer that names the model, such as `Assisted-by:` or `Co-Authored-By:`. The message follows [docs/style.md](docs/style.md#the-message), such as `feat(ZZ:labor.annual-leave): encode 25 working days`. Keep a pull request to as few commits as its changes need: CI's `commits` job builds and checks each commit on its own, and stops after 105 minutes. A commit that changes `tools/` costs one whole build: the job took 6 min 41 s for one on 23 December 2026. The pull request states the model, what could not be checked, and every outcome that is not `determined`.
 
 ## Where things are
 
