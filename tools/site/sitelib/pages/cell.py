@@ -92,12 +92,14 @@ RAISED_ROW = "Raised its revision to L2"
 NO_REVIEW = "No review of this cell is merged yet."
 ANY_REVISION = "A review is listed once it is merged, whichever revision of the cell it read."
 FIRST_PUBLISHED = (
-    "As first published; the publisher’s record lists no later change naming the provision."
+    "From the gazette’s first publication, with any correction of errors; "
+    "the publisher’s record lists no later change naming the provision."
 )
-"""The label of a wording that the text mirror holds as its gazette first published it.
+"""The label of a wording that the text mirror took from its gazette's first publication.
 
-The words are the contract's. Such a wording is not said to be the one in force
-on a day: a change by a norm that does not name the provision is not shown.
+The words are the contract's, and are true of a wording as the gazette printed it and
+of one put together with a correction of errors. Such a wording is not said to be the
+one in force on a day: a change by a norm that does not name the provision is not shown.
 """
 TIERS = {
     "official": "Official text",
@@ -405,8 +407,11 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
 
     A provision may have no title, as an article of a constitution has none. It is
     then headed by its id, which is not said a second time under the heading. A
-    wording held as first published carries its label under where it came from.
+    wording from the gazette's first publication carries its label under where it came
+    from, and gives the day of its version without saying that it was in force from it.
     """
+    first = bool(item.get("first_published"))
+    since = "Version of" if first else "In force from"
     provision = h("span", str(item["provision"]), cls="provision")
     titled = item["title"] is not None
     facts = [
@@ -431,13 +436,11 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
         h(
             "p",
             [provision, " · "] if titled else None,
-            f"In force from {values.date(item['version'])} · {item['language']} · ",
+            f"{since} {values.date(item['version'])} · {item['language']} · ",
             str(item["publisher"]),
             cls="source-where",
         ),
-        h("p", FIRST_PUBLISHED, cls="caption first-published")
-        if item.get("first_published")
-        else None,
+        h("p", FIRST_PUBLISHED, cls="caption first-published") if first else None,
         h("p", " · ".join(facts), cls="caption"),
         h("p", web_link("The official page", item["url"], cls="more", rel="noopener")),
         body,

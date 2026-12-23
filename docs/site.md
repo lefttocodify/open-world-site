@@ -151,7 +151,7 @@ On Compare, a part of an answer that is an amount is drawn as dots along one axi
 
 A count of days is shown with its kind. Calendar days are "days", working days say how many make a week, and days that the text counts without saying which kind are "days" with a note that the text does not say calendar or working days. On Compare each kind has an axis of its own, since none converts into another.
 
-A source is headed by its provision's title. A provision without one, such as an article of a constitution, is headed by its id. A wording that the text mirror holds as its official gazette first published it carries the label "As first published; the publisher's record lists no later change naming the provision", which are the contract's words. It is not said to be the wording in force on a day.
+A source is headed by its provision's title. A provision without one, such as an article of a constitution, is headed by its id. A wording that the text mirror took from its official gazette's first publication carries the label "From the gazette's first publication, with any correction of errors; the publisher's record lists no later change naming the provision", which are the contract's words. It is not said to be the wording in force on a day: its entry says "Version of" and its day, where another's says "In force from".
 
 A source may name the account that asked the text mirror for its text, in `requested_by`. No page shows that account. The cell's data file under `data/` carries it, as the export wrote it.
 
