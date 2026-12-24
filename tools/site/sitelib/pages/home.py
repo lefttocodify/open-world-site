@@ -1,4 +1,4 @@
-"""The home page: the count, the line for an agent and the world of dots."""
+"""The home page: the count, the line for an agent, the world of dots and the audits."""
 
 # The pages' words use the typographic apostrophe, which this rule takes for a slip.
 # ruff: noqa: RUF001
@@ -8,8 +8,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from sitelib import dots, join, parts, values
+from sitelib import checking, dots, join, parts, values
+from sitelib.health import CANDIDATE, CONFIRMED, WITHDRAWN, Audit
 from sitelib.markup import Markup, fill, h
+from sitelib.pages import statutes
 from sitelib.shell import Page, Site
 
 MARK_VIEW = "30 30 452 452"
@@ -167,6 +169,79 @@ def example(site: Site, root: str) -> Markup:
     )
 
 
+def audited(site: Site, audit: Audit, root: str) -> Markup:
+    """Return the section that shows one audit and invites a visitor to check its findings.
+
+    Every number is one the audit's summary gives. A finding is called what it is,
+    something a program read, and an unchecked one is called unchecked.
+    """
+    place = audit.tag.place
+    name = site.export.jurisdiction(place)["name"]
+    collection, found = audit.summary["collection"], audit.summary["findings"]
+    by_state = found["by_state"]
+    title = f"audit-{place.replace('/', '-').lower()}"
+    says = " ".join(statutes.CHECKS[c["check"]][1] for c in statutes.published(found["by_check"]))
+    rest = [f"{values.number(by_state[s])} {statutes.STATES[s][0]}" for s in (CONFIRMED, WITHDRAWN)]
+    return h(
+        "section",
+        h(
+            "div",
+            h(
+                "h2",
+                f"A program read {name}’s laws. ",
+                h("em", "It needs readers." if by_state[CANDIDATE] else "Readers checked it."),
+                id=title,
+                cls="display",
+            ),
+            h(
+                "div",
+                h(
+                    "p",
+                    f"It read {values.number(collection['norms_parsed'])} of the "
+                    f"{values.number(collection['norms'])} laws in the collection, and wrote down "
+                    f"what it found. Each finding says one thing. {says}",
+                ),
+                h(
+                    "p",
+                    "A program can misread, so each one waits for a reader. A finding is not a "
+                    "mistake in the law, and never says that a law is invalid.",
+                ),
+                cls="audit-says",
+            ),
+            cls="audit-head",
+        ),
+        statutes.field(by_state, found["total"]),
+        h(
+            "div",
+            h("p", values.number(by_state[CANDIDATE]), cls="tally-number"),
+            h(
+                "div",
+                h("p", "findings not checked yet", cls="tally-label"),
+                h("p", " · ".join(rest), cls="tally-sub"),
+            ),
+            h(
+                "div",
+                h("p", statutes.key(statutes.scale(found["total"])), cls="caption"),
+                h("a", "Open the findings", cls="more", href=root + statutes.path_of(place)),
+                cls="audit-more",
+            ),
+            cls="audit-count",
+        ),
+        checking.invitation(audit, site.checking),
+        h(
+            "p",
+            f"A batch of checked findings {checking.EARNS[site.checking]} points, "
+            "fewer than a cell, on ",
+            h("a", "the same leaderboard", href=f"{root}leaderboard/"),
+            ". ",
+            str(audit.summary["notice"]),
+            cls="caption audit-notice",
+        ),
+        cls="audit health",
+        aria_labelledby=title,
+    )
+
+
 def topics(site: Site, root: str) -> Markup:
     """Return a few topics as links to their comparisons."""
     items = [
@@ -225,6 +300,7 @@ def page(site: Site) -> Page:
             "world": dots.world_map(on_map(site), site.tiles, root, "map"),
             "scale": scale(),
             "stage_count": stage_count(totals["jurisdictions"]),
+            "audits": [audited(site, audit, root) for audit in site.audits.values()],
             "mark": live_mark(done, cells),
             "numbers": numbers(totals),
             "unknown_note": unknown_note(totals, site.joining),
@@ -243,6 +319,6 @@ def page(site: Site) -> Page:
             "jurisdiction at a time, each rule beside the words it rests on."
         ),
         content=content,
-        scripts=("world.js",),
+        scripts=("world.js", "statutes.js") if site.audits else ("world.js",),
         body_class=f"home joining-{site.joining}",
     )

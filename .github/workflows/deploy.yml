@@ -26,7 +26,9 @@
 #   from made-up data. The repository
 #   variable SITE_JOINING says whether a visitor can join: "closed", "invited"
 #   or "open". While it is not set the site is built closed, and a value that is
-#   none of the three fails the build.
+#   none of the three fails the build. SITE_CHECKING says in the same way whether
+#   a visitor can check the findings of an audit: "closed", also while it is not
+#   set, or "open".
 # - deploy runs in the protected environment "deploy", which only main can use
 #   and which holds the two secrets. It builds nothing and installs nothing: it
 #   fetches the folder that build made and runs tools/site/deploy_site.py, which
@@ -99,10 +101,11 @@ jobs:
         if: steps.look.outputs.behind != 'false'
         env:
           JOINING: ${{ vars.SITE_JOINING || 'closed' }}
+          CHECKING: ${{ vars.SITE_CHECKING || 'closed' }}
         run: |
           python3 tools/site/build_site.py --data "$RUNNER_TEMP/export" --out "$RUNNER_TEMP/site" \
             --base-url "$SITE_URL" --joining "$JOINING" --commit "$GITHUB_SHA" \
-            --audits "$RUNNER_TEMP/audits"
+            --audits "$RUNNER_TEMP/audits" --checking "$CHECKING"
           python3 tools/site/check_site.py "$RUNNER_TEMP/site"
           python3 tools/site/deploy_site.py --site "$RUNNER_TEMP/site" --project "$PAGES_PROJECT" --dry-run
           tar -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/site.tar" .

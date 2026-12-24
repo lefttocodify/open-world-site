@@ -1,7 +1,7 @@
 """Build the Open World Laws website from a folder of exported data files.
 
     python3 tools/site/build_site.py --data EXPORT --out OUT [--base-url URL] [--joining STATE]
-        [--commit SHA] [--audits AUDITS]
+        [--commit SHA] [--audits AUDITS] [--checking STATE]
 
 EXPORT is a folder that holds `board.json`, `cells/` and `matrix/`, as the export
 of lefttocodify/open-world-laws writes them. OUT is the folder to write the site
@@ -17,7 +17,8 @@ SHA is the commit of this repository the build runs on. With it, the site holds
 can read from the live site which commit it was built from.
 
 AUDITS is a folder of audits, as `fetch_audits.py` writes it. The page of each place
-in it gets a tab that shows its audit. Without it, no page has one.
+in it gets a tab that shows its audit. Without it, no page has one. `--checking` says
+whether a visitor can check its findings, `closed` or `open`, and is closed unless given.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from sitelib import build, join
+from sitelib import build, checking, join
 
 SOURCE = Path(__file__).resolve().parents[2] / "site"
 BASE_URL = "https://lefttocodify.com"
@@ -49,6 +50,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--commit", help="the commit of this repository the build runs on")
     parser.add_argument("--audits", type=Path, help="a folder of audits, one for each place")
+    parser.add_argument(
+        "--checking",
+        choices=checking.CHECKING,
+        default=checking.CLOSED,
+        help="whether a visitor can check findings: closed unless given",
+    )
     arguments = parser.parse_args(argv)
     try:
         built = build.build(
@@ -59,13 +66,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             arguments.joining,
             arguments.commit,
             arguments.audits,
+            arguments.checking,
         )
     except build.BuildError as error:
         print(f"build_site.py: {error}", file=sys.stderr)
         return 1
     print(
         f"{built.pages} pages, {built.files} files in all, written to {arguments.out}, "
-        f"with joining {built.joining}"
+        f"with joining {built.joining} and checking {built.checking}"
     )
     return 0
 

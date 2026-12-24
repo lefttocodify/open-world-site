@@ -70,12 +70,12 @@ jobs:
           python3 tools/site/build_site.py --data "$RUNNER_TEMP/real-export" --out "$RUNNER_TEMP/real-site" \
             --commit "$GITHUB_SHA" --audits tools/site/fixtures/audits
           python3 tools/site/check_site.py "$RUNNER_TEMP/real-site"
-      - name: Build it in the other two states of joining, and check each
+      - name: Build it in the other two states of joining, with checking open, and check each
         run: |
           for joining in invited open; do
             python3 tools/site/build_site.py --data "$RUNNER_TEMP/real-export" \
               --out "$RUNNER_TEMP/real-site-$joining" --joining "$joining" \
-              --audits tools/site/fixtures/audits
+              --audits tools/site/fixtures/audits --checking open
             python3 tools/site/check_site.py "$RUNNER_TEMP/real-site-$joining"
           done
       - name: Say what a deploy of it would send, and send nothing
