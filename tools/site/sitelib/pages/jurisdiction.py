@@ -8,6 +8,7 @@ from typing import Any
 
 from sitelib import dots, join, parts, values
 from sitelib.markup import Markup, fill, h
+from sitelib.pages import statutes
 from sitelib.pages.cell import SECOND_READING
 from sitelib.shell import Page, Site
 
@@ -173,6 +174,19 @@ def publishers(entry: Mapping[str, Any]) -> Markup | None:
     return h("ul", items, cls="publishers")
 
 
+def heading(entry: Mapping[str, Any]) -> tuple[Markup, str]:
+    """Return a place's name with its own names for itself, and the ids it goes by."""
+    native = [
+        [" ", h("bdi", name["name"], lang=name["language"], cls="native")]
+        for name in entry["native_names"]
+        if name["name"] != entry["name"]
+    ]
+    ids = [str(entry["jurisdiction"]), KINDS[entry["kind"]]]
+    if entry["wikidata"]:
+        ids.append(f"Wikidata {entry['wikidata']}")
+    return h("h1", str(entry["name"]), native, cls="display"), " · ".join(ids)
+
+
 def page(site: Site, entry: dict[str, Any]) -> Page:
     """Return the page of one jurisdiction."""
     jurisdiction = str(entry["jurisdiction"])
@@ -180,14 +194,7 @@ def page(site: Site, entry: dict[str, Any]) -> Page:
     root = "../" * path.count("/")
     progress = entry["progress"]
     titles = {topic["topic"]: str(topic["title"]) for topic in site.export.board["topics"]}
-    native = [
-        [" ", h("bdi", name["name"], lang=name["language"], cls="native")]
-        for name in entry["native_names"]
-        if name["name"] != entry["name"]
-    ]
-    ids = [jurisdiction, KINDS[entry["kind"]]]
-    if entry["wikidata"]:
-        ids.append(f"Wikidata {entry['wikidata']}")
+    name, ids = heading(entry)
     invented = None
     if entry["invented"]:
         invented = h(
@@ -204,9 +211,9 @@ def page(site: Site, entry: dict[str, Any]) -> Page:
             "root": root,
             "invented": invented or Markup(""),
             "dot": place_dot(site, entry),
-            "name": entry["name"],
-            "native": native,
-            "ids": " · ".join(ids),
+            "name": name,
+            "ids": ids,
+            "tabs": statutes.tabs(site, jurisdiction, root, health_page=False),
             "done": values.number(progress["count"]),
             "of": values.number(progress["of"]),
             "prompt": parts.prompt(
@@ -240,7 +247,11 @@ def page(site: Site, entry: dict[str, Any]) -> Page:
 
 
 def pages(site: Site) -> Iterator[Page]:
-    """Yield the page of every jurisdiction with law of its own."""
+    """Yield the page of each jurisdiction with law of its own, and its audit's if it has one."""
     for entry in site.export.board["jurisdictions"]:
         if entry["own_law"]:
             yield page(site, entry)
+            audit = site.audits.get(entry["jurisdiction"])
+            if audit is not None:
+                yield statutes.page(site, audit, place_dot(site, entry), *heading(entry))
+                yield from statutes.checked_pages(site, audit)

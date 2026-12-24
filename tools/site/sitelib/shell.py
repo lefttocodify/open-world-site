@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 
 from sitelib import dots, values
 from sitelib.export import Export
+from sitelib.health import Audit
 from sitelib.join import Source
 from sitelib.markup import Markup, fill, h
 from sitelib.tilemap import Tiles
@@ -53,6 +54,8 @@ class Site:
     """The laws repository's prompt and AGENTS.md, which `/join.txt` is written from."""
     joining: str
     """Whether a visitor can join: `closed`, `invited` or `open`, as `sitelib.join` names them."""
+    audits: Mapping[str, Audit] = field(default_factory=dict)
+    """The audit of each place whose whole collection was read, by the place's id."""
     sections: frozenset[str] = frozenset(target for _, target in MENU)
     """The menu items that have a page. Another would be shown, and would not be a link."""
 

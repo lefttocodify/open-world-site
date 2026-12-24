@@ -14,7 +14,9 @@ Three rules follow from that, and the tests hold the site to them:
 - A jurisdiction without a merged cell for a topic has no answer. It is drawn as an unlit dot and never as "no".
 - Zedland and Harbour City are invented. They are on no map and in no count, and every page of theirs says so.
 
-The site also serves the folder itself, under `data/`, and each page that shows data links to the file behind it with the licence and the credit line.
+Beside the export, the site reads the audits of whole law collections, which are releases of [lefttocodify/open-world-audits](https://github.com/lefttocodify/open-world-audits). [Statute health](#statute-health) says what it shows of them.
+
+The site also serves the folder of the export itself, under `data/`, and each page that shows data links to the file behind it with the licence and the credit line.
 
 ## How it is built
 
@@ -24,6 +26,8 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | --- | --- | --- |
 | Reading the data | `sitelib/export.py` | Loads the folder and refuses one whose files disagree with its board |
 | Fetching the data | `sitelib/fetch.py`, `sitelib/contracts.py`, `fetch_export.py` | Reads an export from its public address, and refuses one that breaks a contract or is not whole |
+| Reading the audits | `sitelib/health.py`, `sitelib/tuples.py` | Reads each audit and refuses one whose files break a contract or disagree |
+| Fetching the audits | `sitelib/releases.py`, `fetch_audits.py` | Finds the newest release for each audited place and downloads two files of it |
 | Writing HTML | `sitelib/markup.py` | `h()` builds elements and escapes every string from the data; `fill()` fills a template; `web_link()` writes a link whose target comes from the data |
 | Words for values | `sitelib/values.py`, `sitelib/show.py` | Show a value by its shape: an amount, a duration, a choice, an outcome |
 | Parts of an answer | `sitelib/facets.py` | Finds the parts of a topic's answer that can be compared |
@@ -34,9 +38,9 @@ The site also serves the folder itself, under `data/`, and each page that shows 
 | Checking the result | `sitelib/audit.py`, `check_site.py` | Broken links, pages over the size budget, broken HTML |
 | What the host sends | `sitelib/headers.py` | Writes `_headers`: the content security policy, and long caching for the versioned folders |
 | Deploying | `sitelib/upload.py`, `sitelib/blake3.py`, `deploy_site.py` | Uploads a built folder to Cloudflare Pages and reads it back |
-| Whether to deploy | `sitelib/live.py`, `check_live.py` | Asks whether the live site was built from this commit and serves the newest board |
+| Whether to deploy | `sitelib/live.py`, `check_live.py` | Asks whether the live site was built from this commit, serves the newest board and shows the newest audits |
 
-The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages, `home.css`, `pages.css` and `more.css`. The scripts in `site/assets/js/` are plain modules, served as they are. In the built folder the stylesheet, the scripts and the land are under `assets/<version>/`, and the fonts under `fonts/<version>/`. Each version is a hash of what the folder holds, so a file at such an address never changes: a build with other content has another address, and a browser can keep the file for a year. No library is used, and nothing is fetched from another site when a page loads.
+The styles in `site/assets/css/` are joined into one file in a fixed order: `tokens.css`, `base.css`, `dots.css`, then the pages, `home.css`, `pages.css`, `more.css` and `health.css`. The scripts in `site/assets/js/` are plain modules, served as they are. In the built folder the stylesheet, the scripts and the land are under `assets/<version>/`, and the fonts under `fonts/<version>/`. Each version is a hash of what the folder holds, so a file at such an address never changes: a build with other content has another address, and a browser can keep the file for a year. No library is used, and nothing is fetched from another site when a page loads.
 
 Every page is whole without its scripts: the counts, the map, the tables and the quotes are in the HTML. The scripts add motion, the copy button, the search for a place, and the sorting and linking on Compare.
 
@@ -77,6 +81,20 @@ The page ends with what the project is not: the export's notice, the limits, and
 The footer of every page gives the same address in the same words, the page for an address with no page among them. The address is written once, as `CONTACT` in `sitelib/shell.py`, and the footer and About both take it from `contact()` there: to change it, change that line.
 
 At `lefttocodify.com` the address is not served as the build wrote it. The Cloudflare zone of that domain has the setting Email Address Obfuscation on, which rewrites the address on the way out: the link leads to `/cdn-cgi/l/email-protection`, its text is "[email protected]", and the page gains one script from `/cdn-cgi/`. In a browser that runs scripts, that script puts the address and the `mailto:` link back. A visitor without scripts gets the rewritten link, and the page it opens asks for scripts and gives no address. So what the custom domain serves differs from the build in that one link and that one added script, as read on 11 December 2026. The deploy's read-back does not see it: it reads each deployment at its own address under `pages.dev`, where the setting does not apply. The setting is the zone's, and nothing in this repository changes it.
+
+## Statute health
+
+An audit is a program that read every law of a country's collection. A place with a published audit has two tabs, "Topics", which is its page, and "Statute health", which is a page of its own at `jurisdictions/<place>/statute-health/`. A place without one has no tab, and nothing says so. The invented places have none: an audit of one is refused.
+
+The tab shows what the program read, the findings by state, how they split by whether they hold on the day of the run, the first eight in the file that no one has checked and that hold that day, every checked finding with who checked it and what they wrote, the checks that are held back with the release's own reason, and the run with its day, its commits and its files. The newest 20 checked findings are on the tab. When there are more, all of them are on pages of 60 under `checked/`, so that no page passes its budget.
+
+Three rules hold there:
+
+- **Every number is one the summary wrote.** The site counts the findings only to refuse a summary that counts others, and shows no count of its own. The summary does not cross the states with the day of the run, so the tab does not say how many findings of today's law are unchecked.
+- **A finding is what a program read.** The page never calls one a mistake, and says "not checked yet" of each that no one has read. It carries the release's own notice, and on each finding the note that the texts are consolidated ones.
+- **The file of findings is not served.** It is about 30 MB. The page links to the release's files, with their licence and the credit line.
+
+A field of dots draws the findings, one dot for 1, 10, 100 or more of them, so that it has 400 at most. A dot lights, on the one gradient, as its findings are confirmed, and is struck through for those withdrawn. The findings by the day of the run are drawn in ink, since that is what the texts say and not progress.
 
 ## The Leaderboard and the feed
 
@@ -172,6 +190,7 @@ Things that move travel on a spring, and only opacity fades on a plain curve. Th
 | The digits of the headline roll from the total down to what is left | What is left is the total less what is done |
 | On Compare, the dots come down from the map into the chart | Each mark in the chart is one of those places |
 | The lit dot of the copy button floods the button | The line is copied |
+| The dots of an audit's findings arrive one after another, in reading order | A program read the laws one after another |
 
 Nothing loops. A visitor who asks for reduced motion gets every page at rest, with the same content. What travels is animated with `transform` alone, and what appears with `opacity`. The only other transitions are the colour of a link or a control under the pointer.
 
@@ -187,7 +206,7 @@ A page may weigh 300 kB, counted as its HTML with the styles, scripts and fonts 
 
 A deploy uploads the whole built folder: the pages, one stylesheet, the scripts, the fonts, and the copy of the export under `data/`, which the pages link to and which a researcher can download. Nothing is left out, and nothing is built at the host.
 
-The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export in the fixture, with Zedland's 47 cells and Spain's 43, builds to 554 files and about 31 MB, of which `data/` is 12 MB. A deploy's build holds one file more, `built.json`, which names the commit it was built from. Made-up data with about 940 cells builds to about 2,300 files and 81 MB, of which `data/` is 46 MB.
+The build prints how many pages and files it wrote, and `deploy_site.py --dry-run` says how many files and bytes a deploy would send. The export in the fixture, with Zedland's 47 cells and Spain's 43, builds to 554 files and about 31 MB, of which `data/` is 12 MB. A deploy's build holds one file more, `built.json`, which names the commit and the audits it was built from. Made-up data with about 940 cells builds to about 2,300 files and 81 MB, of which `data/` is 46 MB.
 
 The largest file is `data/board.json`, at 4.6 MB. Each merged cell adds two files, its page and its data file, and about 60 kB between them in the made-up build. If every one of the 10,535 cells were merged at that size, the folder would hold about 21,500 files and about 700 MB. That is an estimate from made-up cells, which are copies of Zedland's. Real cells are larger: Spain's 43 add about 190 kB each, which for every cell would be about 2 GB.
 
@@ -233,19 +252,28 @@ A cell's page over its budget fails the deploy too, as it fails the check of a p
 
 The fetch asks for one file at a time, each over a connection of its own. Run by hand on 11 December 2026, it took 42 seconds for the 134 files of that day's export. For all 10,535 cells that would be the better part of an hour, so it has to ask for several files at once well before then.
 
+### The audits
+
+`tools/site/fetch_audits.py --repo OWNER/NAME --out OUT` fetches the audits. It reads the public feed of the repository's releases to its end and takes, for each place, the release whose tag ends in the highest run number. The feed also lists tags that have no release: the audits repository tags its commit when a run starts, and the release comes when the run ends, or never when it fails. So for each place the fetch goes through the tags from the highest run number down and takes the first whose `audit-summary.json` is there. The status 404 means a tag with no release, and any other failure is an error. A place none of whose tags has a release counts as not audited. `check_live.py` makes its choice with the same function, so the two never disagree.
+
+The fetch downloads `audit-summary.json` and `faults.jsonl` of each, with no credential, and follows a redirect only to the host GitHub serves the files of releases from. It passes over a tag of another form, and an audit of the invented country.
+
+An audit is refused, and nothing is written, when a file is missing or over its size, when it breaks its contract, when a finding's id is not the one its texts give, when the findings are out of order, when the tag names another place or day than the summary, or when any count of the summary is not that of the findings. A refused audit fails the run, as a refused export does.
+
 ## How it is deployed
 
 The workflow `.github/workflows/deploy.yml` runs on each push to `main`, by hand, and every 15 minutes. It has two jobs, and the split between them is the point:
 
-- `build` holds no secret. It fetches the export, or takes the fixture's while `SITE_DATA_URL` is not set, and builds the site from it, in the state of joining that the repository variable `SITE_JOINING` names and with the commit it runs on. It runs `check_site.py` on the folder and keeps it as an artifact. It never builds from made-up data, which the fetch refuses.
+- `build` holds no secret. It fetches the export, or takes the fixture's while `SITE_DATA_URL` is not set, and the newest audits of the repository that the workflow names in `AUDITS_REPO`. It builds the site from them, in the state of joining that the repository variable `SITE_JOINING` names and with the commit it runs on. It runs `check_site.py` on the folder and keeps it as an artifact. It never builds from made-up data, which the fetch refuses.
 - `deploy` runs in the protected environment `deploy`, which only `main` can use and which holds the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It builds nothing and installs nothing. It fetches the folder that `build` made and runs `tools/site/deploy_site.py`, which is Python's standard library only, so no other code runs beside the token.
 
-A push and a run by hand always build and deploy. A scheduled run first asks whether the live site is behind, with `tools/site/check_live.py`, and ends there when it is not, having built nothing. The site is behind when either of two things holds:
+A push and a run by hand always build and deploy. A scheduled run first asks whether the live site is behind, with `tools/site/check_live.py`, and ends there when it is not, having built nothing. The site is behind when any of three things holds:
 
-- Its `built.json` does not name the commit the run is on. The deploy's build writes that file at the root of the site, with the commit of this repository it was built from.
+- Its `built.json` does not name the commit the run is on. The deploy's build writes that file at the root of the site, with the commit of this repository it was built from and the release of each audit.
 - The board it serves at `data/board.json` is not, byte for byte, the board at the data's address. Each export writes a new board, so new data is a new board.
+- The audits that its `built.json` names are not the newest releases for each place. So a new audit is shown without a change here.
 
-The schedule is the only tie between the two repositories. Nothing is sent from one to the other, and neither holds a token for the other. So the site shows a merge in the laws repository once that repository has uploaded its export, within about 15 minutes and the few minutes a deploy takes. GitHub may start a scheduled run late, and it stops the schedules of a public repository that has seen no activity for 60 days.
+The schedule is the only tie between the repositories. Nothing is sent from one to another, and none holds a token for another. So the site shows a merge in the laws repository once that repository has uploaded its export, within about 15 minutes and the few minutes a deploy takes. GitHub may start a scheduled run late, and it stops the schedules of a public repository that has seen no activity for 60 days.
 
 One run goes at a time, and of the runs that wait only the newest is kept. A scheduled run can so take the place of a push's run that was waiting. That is why a scheduled run compares the commit as well as the board: it then deploys the push itself.
 

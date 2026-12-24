@@ -30,3 +30,16 @@ python tools/site/build_site.py --data /tmp/demo-export --out /tmp/demo-site
 ```
 
 Every file it writes says in its field `fixture` that it is made up, and every page built from it carries a banner that says so. The levels, flags, claims, accounts, dates and counts are invented. So is the account that asked the text mirror for a source's text: two sources of each three name one, in `requested_by`, and the others name none. So is what a level rests on, in `rests_on`. Of the cells at L2, about a third rest on a cross-read, a third on a dual-model reading that raises them, and a third have both, and then rest on the cross-read. About one cell at L1 in six has a dual-model reading that does not raise it, since it is by the author's own model. A cell outside Zedland is Zedland's invented cell copied under another place's name with the numbers and choices in its answer changed, so no page built from it says what any law says. A cell of a real place that the real export holds is left out of the made-up one, and its place is as any other: no real law stands under a made-up level or a made-up account.
+
+## `audits/`
+
+A small audit of Spain, cut from the release [`ES-2026-12-24-9`](https://github.com/lefttocodify/open-world-audits/releases/tag/ES-2026-12-24-9) of lefttocodify/open-world-audits. It holds the first eight findings of each kind, by what a finding rests on and by how it stands on the day of the run, and each is the release's own line. The summary is the release's own, with its counts of findings changed to those of the 40 that are kept. The tests and the checks of a pull request read it. A deploy never does: it fetches the newest release.
+
+To cut it again from a newer release, fetch the audits and run the cut, then change the tag above. A test fails while it differs.
+
+```sh
+python tools/site/fetch_audits.py --repo lefttocodify/open-world-audits --out /tmp/audits
+python tools/site/fixtures/audit.py cut --audit /tmp/audits/ES
+```
+
+No finding of that release is checked. `python tools/site/fixtures/audit.py made-up --out /tmp/made-up-audits` writes an audit of invented laws with invented readings of them, for `build_site.py --audits` beside the made-up export: no real law stands under an invented reading.

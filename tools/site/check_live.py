@@ -1,13 +1,14 @@
 """Say whether the live site is behind what a deploy would put there now.
 
     python3 tools/site/check_live.py --site URL --commit SHA [--data URL]
-        [--result FILE] [--summary FILE]
+        [--audits OWNER/NAME] [--result FILE] [--summary FILE]
 
 The site at `--site` is behind when its `built.json` does not name the commit
-SHA of this repository, or when the board it serves is not the board at the
-address `--data`, which is where the export is served: `sitelib/live.py` says
-why those two. Without `--data`, or with an empty one, only the commit is
-compared.
+SHA of this repository, when the board it serves is not the board at the
+address `--data`, which is where the export is served, or when the audits it
+shows are not the newest that the repository `--audits` has released:
+`sitelib/live.py` says why those three. Without `--data` or `--audits`, or with an
+empty one, that part is not compared.
 
 The command says what it found and ends with 0 either way. With `--result`, it
 adds the line `behind=true` or `behind=false` to FILE, which is how a step of a
@@ -40,14 +41,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--site", required=True, help="where the live site is served")
     parser.add_argument("--commit", required=True, help="the commit a deploy would build from")
     parser.add_argument("--data", help="where the export is served, when it is")
+    parser.add_argument("--audits", help="the repository that releases the audits, as owner/name")
     parser.add_argument("--result", type=Path, help="a file to add behind=true or false to")
     parser.add_argument("--summary", type=Path, help="a file to add what was found to")
     arguments = parser.parse_args(argv)
-    why = live.behind(arguments.site, arguments.commit, arguments.data or None)
+    why = live.behind(
+        arguments.site, arguments.commit, arguments.data or None, audits=arguments.audits or None
+    )
     if why is None:
         said = (
             f"Nothing to deploy: {arguments.site} was built from the commit {arguments.commit}"
-            + (f", and serves the board that is at {arguments.data}." if arguments.data else ".")
+            + (f", serves the board that is at {arguments.data}" if arguments.data else "")
+            + (f", shows the newest audits of {arguments.audits}" if arguments.audits else "")
+            + "."
         )
     else:
         said = f"The live site is behind: {why}."

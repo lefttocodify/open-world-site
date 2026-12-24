@@ -2,7 +2,7 @@
 
 The deploy runs on a schedule as well as on each push. A scheduled run that
 finds nothing new builds nothing and deploys nothing, and this is how it finds
-out. The live site is behind when either of two things holds:
+out. The live site is behind when any of three things holds:
 
 - It was not built from the commit of this repository that the run is on. A
   deployed site names its commit in `built.json`, which the build writes. A
@@ -11,6 +11,8 @@ out. The live site is behind when either of two things holds:
 - The board at the address of the data is not, byte for byte, the board the
   live site serves under `data/`. The laws repository writes a new board with
   each export, so a new export is a new board.
+- The newest audits among the public releases are not the ones that `built.json`
+  names. Each run of an audit is a release with a tag of its own.
 
 A file that cannot be read counts as behind: the build that follows reads the
 same files, and says what is wrong with them.
@@ -20,11 +22,11 @@ from __future__ import annotations
 
 import json
 
-from sitelib import build, fetch
+from sitelib import build, fetch, releases
 from sitelib import export as exports
 
 SMALL = 10_000
-"""The most bytes that are read of `built.json`, which holds one line."""
+"""The most bytes that are read of `built.json`, which holds one short line."""
 
 
 def body_of(url: str, get: fetch.Get, most: int) -> tuple[bytes | None, str]:
@@ -67,17 +69,41 @@ def other_board(site: str, data: str, get: fetch.Get) -> str | None:
     return None
 
 
-def behind(
-    site: str, commit: str, data: str | None = None, get: fetch.Get = fetch.get
+def other_audits(site: str, repo: str, get: fetch.Get, feed: fetch.Get) -> str | None:
+    """Return why the site is not known to show the newest audits, or None when it does."""
+    stamp, why = body_of(f"{site}/{build.BUILT}", get, SMALL)
+    if stamp is None:
+        return why
+    try:
+        theirs = {place: tag.name for place, tag in releases.newest(repo, feed).items()}
+    except fetch.FetchError as error:
+        return str(error)
+    ours = json.loads(stamp).get("audits")
+    if ours != theirs:
+        return f"{site} shows the audits {ours}, and the newest of {repo} are {theirs}"
+    return None
+
+
+def behind(  # noqa: PLR0913, PLR0917  (what a deploy would build from, and what a test replaces)
+    site: str,
+    commit: str,
+    data: str | None = None,
+    get: fetch.Get = fetch.get,
+    audits: str | None = None,
+    feed: fetch.Get = releases.get,
 ) -> str | None:
     """Return why the live site at `site` is behind, or None when it is not.
 
-    `commit` is the commit of this repository a deploy would build from, and
-    `data` the address a deploy would fetch the export from, when it has one.
-    The boards are compared only when the commit is the same.
+    `commit` is the commit of this repository a deploy would build from, `data`
+    the address a deploy would fetch the export from, when it has one, and
+    `audits` the repository it would fetch the audits from. The boards are
+    compared only when the commit is the same, and the audits only when the
+    boards are too.
     """
     site = site.rstrip("/")
     why = other_commit(site, commit, get)
     if why is None and data:
         why = other_board(site, data.rstrip("/"), get)
+    if why is None and audits:
+        why = other_audits(site, audits, get, feed)
     return why

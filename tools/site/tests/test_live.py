@@ -48,7 +48,7 @@ def with_file(name: str, text: str) -> Path:
 class Stamp(unittest.TestCase):
     def test_a_site_built_at_a_commit_names_it(self) -> None:
         stamp = support.read(support.real_site() / build.BUILT)
-        self.assertEqual(stamp, {"commit": support.COMMIT})
+        self.assertEqual(stamp["commit"], support.COMMIT)
 
     def test_a_site_built_without_one_holds_no_such_file(self) -> None:
         self.assertFalse((support.demo_site() / build.BUILT).exists())
@@ -57,7 +57,7 @@ class Stamp(unittest.TestCase):
     def test_what_is_not_a_commit_s_hash_is_refused(self) -> None:
         for commit in ("main", "", support.COMMIT[:7], support.COMMIT.upper(), f"{OTHER}\n"):
             with self.subTest(commit=commit), self.assertRaises(build.BuildError):
-                build.built_from(commit)
+                build.built_from(commit, {})
 
 
 class Behind(unittest.TestCase):

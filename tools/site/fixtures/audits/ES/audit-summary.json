@@ -1,0 +1,99 @@
+{
+  "schema": "audit-summary/2",
+  "notice": "Not legal advice, no warranty, and not an official publication. These files describe the structure of published texts as a parser read them. A finding is a structural observation, never a statement that a law is invalid.",
+  "jurisdiction": "ES",
+  "run": {
+    "date": "2026-12-24",
+    "audit_commit": "8d6415becadd4e3b34154c313e1b1d36e0573795",
+    "model_version": "0.1.0",
+    "parser": {
+      "name": "es-boe-consolidada",
+      "version": "0.1.0"
+    },
+    "texts": {
+      "repo": "lefttocodify/open-world-texts",
+      "commit": "aa9c918f5d1905b6befb6a5b9518e9891d185aef",
+      "manifest_sha256": "ac13b4f0e3df5ba2180980983256b57d011d147c986543323ec4806968765411"
+    }
+  },
+  "collection": {
+    "description": "Consolidated legislation of Spain, from the collection of the Agencia Estatal Boletín Oficial del Estado: consolidated texts of a merely informative character, not the texts published in the gazette. Basado en datos de la Agencia Estatal Boletín Oficial del Estado (https://www.boe.es).",
+    "authentic": false,
+    "norms": 12511,
+    "norms_parsed": 12507,
+    "provisions_parsed": 445120
+  },
+  "findings": {
+    "file": "faults.jsonl",
+    "schema": "finding/2",
+    "total": 40,
+    "by_state": {
+      "candidate": 40,
+      "confirmed": 0,
+      "withdrawn": 0
+    },
+    "by_check": [
+      {
+        "check": "reference-to-repealed",
+        "candidate": 40,
+        "confirmed": 0,
+        "withdrawn": 0,
+        "on_run_date": {
+          "current": 16,
+          "past": 16,
+          "future": 8
+        },
+        "held_back": null
+      },
+      {
+        "check": "reference-to-nothing",
+        "candidate": 0,
+        "confirmed": 0,
+        "withdrawn": 0,
+        "on_run_date": null,
+        "held_back": {
+          "reason": "Its findings rest on the parser's reading of references in the text, and no sample read by hand has yet shown that they hold for this collection.",
+          "candidate": 10369,
+          "confirmed": 0,
+          "withdrawn": 0,
+          "on_run_date": null
+        }
+      },
+      {
+        "check": "impossible-dates",
+        "candidate": 0,
+        "confirmed": 0,
+        "withdrawn": 0,
+        "on_run_date": null,
+        "held_back": {
+          "reason": "Of 30 findings drawn at random from a run of the whole collection and read against the texts they name, 14 hold. Most of the others are true and show nothing wrong: the state gazette published many regional laws late and out of order, so a norm that amends or repeals another can be published before it.",
+          "candidate": 81,
+          "confirmed": 0,
+          "withdrawn": 0,
+          "on_run_date": null
+        }
+      },
+      {
+        "check": "duplicate-numbering",
+        "candidate": 0,
+        "confirmed": 0,
+        "withdrawn": 0,
+        "on_run_date": null,
+        "held_back": {
+          "reason": "Of 30 findings drawn at random from a run of the whole collection and read against the texts they name, 21 hold. In the others the parser reads a number short, or does not tell the parts of a norm apart, or the publisher shows one article in two blocks.",
+          "candidate": 129,
+          "confirmed": 0,
+          "withdrawn": 0,
+          "on_run_date": null
+        }
+      }
+    ]
+  },
+  "measures": {
+    "file": "complexity.json",
+    "schema": "complexity/1",
+    "checks": [
+      "reference-chain-depth"
+    ]
+  }
+}

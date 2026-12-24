@@ -11,7 +11,8 @@ it for as long as it likes: a build with other content has another address.
 
 A build that is told the commit of this repository it runs on writes it to
 `built.json` at the root. The deploy builds so, and a later run reads the file
-from the live site to see whether the site is behind this repository.
+from the live site to see whether the site is behind this repository. The file
+also names the release of each audit the site was built from.
 """
 
 from __future__ import annotations
@@ -20,22 +21,31 @@ import hashlib
 import json
 import re
 import shutil
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 from sitelib import export as exports
-from sitelib import headers, landmap, shell, tilemap
+from sitelib import headers, health, landmap, shell, tilemap
 from sitelib import join as joins
-from sitelib.pages import about, cell, compare, home, join, jurisdiction, leaderboard, missing
+from sitelib.pages import (
+    about,
+    cell,
+    compare,
+    home,
+    join,
+    jurisdiction,
+    leaderboard,
+    missing,
+)
 
-STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css", "more.css")
+STYLES = ("tokens.css", "base.css", "dots.css", "home.css", "pages.css", "more.css", "health.css")
 """The style sheets, in the order they are joined into one file."""
 VERSION_LENGTH = 10
 FONTS_FROM_STYLES = 'url("../fonts/'
 """How a style sheet in `site/assets/css/` names a font, beside it in `site/fonts/`."""
 BUILT = "built.json"
-"""The file that names the commit of this repository a site was built from."""
+"""The file that names the commit and the audits a site was built from."""
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
@@ -119,15 +129,30 @@ def joining_for(export: exports.Export, joining: str | None) -> str:
     return joining
 
 
-def built_from(commit: str) -> str:
-    """Return what `built.json` holds for a site built from a commit of this repository.
+def built_from(commit: str, audits: Mapping[str, health.Audit]) -> str:
+    """Return what `built.json` holds for a site built from a commit and these audits.
 
     Raises:
         BuildError: it is not the 40 hexadecimal digits of a commit.
     """
     if not COMMIT.fullmatch(commit):
         raise BuildError(f"{commit!r} is not the 40 hexadecimal digits of a commit")
-    return json.dumps({"commit": commit}) + "\n"
+    return json.dumps({"commit": commit, "audits": health.tags(audits)}) + "\n"
+
+
+def audits_for(export: exports.Export, folder: Path | None) -> dict[str, health.Audit]:
+    """Return the audits in a folder, each of a place that has a page and is not invented.
+
+    Raises:
+        BuildError: an audit is of a place that the board does not list, that is
+            invented, or that has no law of its own.
+    """
+    audits = health.load(folder) if folder is not None else {}
+    for place in audits:
+        entry = export.jurisdiction(place)
+        if entry["invented"] or not entry["own_law"]:
+            raise BuildError(f"there is an audit of {place}, which has no page to show it on")
+    return audits
 
 
 def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what the site says)
@@ -137,23 +162,27 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
     base_url: str,
     joining: str | None = None,
     commit: str | None = None,
+    audits: Path | None = None,
 ) -> Built:
     """Write the site built from the export in `data` and the files in `source` to `out`.
 
     `joining` is `closed`, `invited` or `open`: see `joining_for` for what a build
     without it shows. `commit` is the commit of this repository the build runs
     on, which is written to `built.json`; without it, no such file is written.
+    `audits` is a folder of audits as `fetch_audits.py` writes it; without it, no
+    place shows one.
 
     Raises:
         BuildError: `out` holds files already, the export or the tile map cannot
             be used, `joining` is not one of the three states, or `commit` is
-            not a commit's hash.
+            not a commit's hash, or an audit cannot be used.
     """
     if out.exists() and any(out.iterdir()):
         raise BuildError(f"{out} is not empty")
-    stamp = built_from(commit) if commit is not None else None
     try:
         export = exports.load(data)
+        audited = audits_for(export, audits)
+        stamp = built_from(commit, audited) if commit is not None else None
         tiles = tilemap.read(source / "map" / "tiles.json")
         land = landmap.read(source / "map" / "land.json")
         if (land.columns, land.rows) != (tiles.columns * land.fine, tiles.rows * land.fine):
@@ -167,6 +196,7 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
             base_url=base_url.rstrip("/"),
             join=joins.read(source / "join"),
             joining=joining_for(export, joining),
+            audits=audited,
         )
         join_text = joins.text(site.join, site.joining)
         written = 0
@@ -175,7 +205,13 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(shell.render(site, page), encoding="utf-8")
             written += 1
-    except (exports.ExportError, tilemap.TileError, landmap.LandError, joins.JoinError) as error:
+    except (
+        exports.ExportError,
+        health.AuditError,
+        tilemap.TileError,
+        landmap.LandError,
+        joins.JoinError,
+    ) as error:
         raise BuildError(str(error)) from error
     assets = out / "assets" / site.version
     files = copy_tree(source / "static", out)

@@ -1,0 +1,40 @@
+<article class="health">
+  <header class="place-head">
+    <a class="back" href="{{ root }}">The map</a>
+    <div class="place-name">
+      {{ dot }}
+      {{ name }}
+    </div>
+    <p class="eyebrow">{{ ids }}</p>
+    {{ tabs }}
+    <div class="health-lead">
+      <div class="tally">
+        <p class="tally-number">{{ total }}</p>
+        <p class="tally-label">findings published</p>
+      </div>
+      <div class="health-says">
+        <p class="health-read">A program read {{ read }} of the {{ norms }} laws in this country’s collection, {{ provisions }} provisions in all.</p>
+        <p>It wrote down each place where the texts seem not to fit together. Each note is a finding: what a program read, and not a mistake in the law.</p>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="states-title">
+    <h2 id="states-title" class="sr">How many are checked</h2>
+    {{ field }}
+    <p class="caption field-key">{{ key }} A dot lights when its findings are confirmed.</p>
+    {{ states }}
+    <p class="health-notice">{{ notice }}</p>
+  </section>
+
+  <section aria-labelledby="says-title">
+    <h2 id="says-title" class="headline">What a finding says, and when it held.</h2>
+    {{ says }}
+    <p class="caption">As the program read the texts, on {{ date }}. A finding that no one has checked may be a misreading.</p>
+  </section>
+
+  {{ to_read }}
+  {{ readings }}
+  {{ held_back }}
+  {{ run }}
+</article>
