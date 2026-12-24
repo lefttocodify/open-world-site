@@ -14,18 +14,19 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.75rem 3rem;
+  gap: 1rem 3rem;
 }
 
+/* The words stand beside the count, or below it where the window is narrow: the
+   gap between the rows is what keeps them clear of its comma. */
+
 .hero .tally {
+  --figure: clamp(4.5rem, 9vw, 8.25rem);
+
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.5rem 1.25rem;
-}
-
-.hero .tally-number {
-  font-size: clamp(4.5rem, 9vw, 8.25rem);
+  gap: calc(0.5rem + 0.1 * var(--figure)) 1.25rem;
 }
 
 .hero .tally-words {
