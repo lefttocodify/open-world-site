@@ -9,7 +9,7 @@ import unittest
 from typing import Any
 
 import support
-from sitelib import dots, jsonschema
+from sitelib import contracts, dots, jsonschema
 from sitelib.pages import cell as cells
 from sitelib.pages import home, leaderboard
 from sitelib.shell import MENU, Site
@@ -120,6 +120,17 @@ class Leaderboard(unittest.TestCase):
         self.assertIn(leaderboard.NO_POINTS, said)
         self.assertNotIn(leaderboard.NO_CREDIT, said)
         self.assertNotIn("lead-list", said)
+
+    def test_a_board_may_pay_for_findings_checked(self) -> None:
+        board = copy.deepcopy(support.read(support.demo_export() / "board.json"))
+        rules = board["contributors"][0]["rules"]
+        rules += [
+            {"rule": "finding_check", "paid": 1, "pending": 0},
+            {"rule": "misreading", "paid": 3, "pending": 0},
+        ]
+        self.assertEqual(contracts.errors("board", board), [])
+        rules.append({"rule": "finding", "paid": 1, "pending": 0})
+        self.assertNotEqual(contracts.errors("board", board), [])
 
     def test_people_shows_a_removed_account_and_no_more_rows_than_it_may(self) -> None:
         site = support.site(made_up=True)
