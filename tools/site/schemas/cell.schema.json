@@ -1487,7 +1487,7 @@
       }
     },
     "source_tier": {
-      "description": "How the text was obtained: official, machine-readable official text; official-transcribed, official scans typed out and read again by a second person; secondary, a recognised database that is not the publisher.",
+      "description": "How the text was obtained: official, machine-readable official text; official-transcribed, official scans typed out and read a second time, by a reading that did not see the first; secondary, a recognised database that is not the publisher.",
       "enum": ["official", "official-transcribed", "secondary"]
     },
     "target": {
