@@ -325,6 +325,33 @@
   grid-template-columns: 2rem minmax(0, 1fr) auto;
 }
 
+/* What an account's points are for, under its name. */
+
+.lead-rules {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 0.1rem 1.25rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.lead-accounts .lead-rules li {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.lead-rules b {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lead-people .caption {
+  margin-top: 1rem;
+}
+
 .lead-rank,
 .lead-count {
   font-family: var(--mono);

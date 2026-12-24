@@ -27,7 +27,7 @@ class Menu(unittest.TestCase):
 
 PERSON = re.compile(
     r'<li><span class="lead-rank">([^<]*)</span><span class="lead-name">([^<]*)</span>'
-    r'<span class="lead-count">([^<]*)</span></li>'
+    r'<span class="lead-count">([^<]*)</span>'
 )
 """A row of People: the rank, the account and its points."""
 
@@ -129,8 +129,22 @@ class Leaderboard(unittest.TestCase):
             {"rule": "misreading", "paid": 3, "pending": 0},
         ]
         self.assertEqual(contracts.errors("board", board), [])
+        site = with_board(support.site(made_up=True), board)
+        said = str(leaderboard.people(site, "../"))
+        self.assertIn("<li><b>1</b> for findings checked</li>", said)
+        self.assertIn("<li><b>3</b> for misreadings found</li>", said)
+        self.assertEqual(said.count("<ol"), 1)
         rules.append({"rule": "finding", "paid": 1, "pending": 0})
         self.assertNotEqual(contracts.errors("board", board), [])
+
+    def test_each_rule_of_the_contract_has_words_of_its_own(self) -> None:
+        schema = support.read(support.SCHEMAS / "board.schema.json")
+        self.assertEqual(set(leaderboard.RULE_WORDS), set(schema["$defs"]["rule"]["enum"]))
+
+    def test_a_row_shows_the_points_of_each_rule_as_the_board_gives_them(self) -> None:
+        said = leaderboard.earned([{"rule": "cell", "paid": 1200, "pending": 7}])
+        self.assertIn("<li><b>1,200</b> (+ 7 pending) for cells</li>", str(said))
+        self.assertIsNone(leaderboard.earned([]))
 
     def test_people_shows_a_removed_account_and_no_more_rows_than_it_may(self) -> None:
         site = support.site(made_up=True)
