@@ -873,7 +873,9 @@
         "dispute",
         "source_guide",
         "interaction_record",
-        "importer"
+        "importer",
+        "finding_check",
+        "misreading"
       ]
     },
     "rule_points": {
