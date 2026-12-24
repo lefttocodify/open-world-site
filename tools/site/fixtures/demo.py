@@ -97,6 +97,21 @@ def account(name: str) -> Json:
     return {"account_id": 900000 + ACCOUNTS.index(name), "login": f"made-up-{name}"}
 
 
+def split_points(paid: int, pending: int, index: int) -> list[Json]:
+    """Return an account's made-up points by rule: for cells, and for some findings checked."""
+    batches, misread = (index + 4, 3) if paid and index % 3 != 1 else (0, 0)
+    rules = [
+        ("cell", paid - batches - misread, pending),
+        ("finding_check", batches, 0),
+        ("misreading", misread, 0),
+    ]
+    return [
+        {"rule": rule, "paid": points, "pending": waiting}
+        for rule, points, waiting in rules
+        if points or waiting
+    ]
+
+
 def commit_of(text: str) -> str:
     """Return 40 hexadecimal characters that stand for a commit and name none."""
     return hashlib.sha256(f"made up: {text}".encode()).hexdigest()[:40]
@@ -629,7 +644,7 @@ class Demo:
                         if points
                         else None
                     ),
-                    "rules": [{"rule": "cell", "paid": points, "pending": pending}],
+                    "rules": split_points(points, pending, index),
                     "firsts": [],
                     "models": [],
                 }

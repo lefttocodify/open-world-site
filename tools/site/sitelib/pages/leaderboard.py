@@ -12,7 +12,7 @@ feed lists the ledger's entries that the cell files carry.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from sitelib import dots, parts, values
@@ -41,6 +41,22 @@ NO_CREDIT = "Credit is not recorded yet."
 """What People says while the board carries no points."""
 NO_POINTS = "No account has points yet."
 """What People says of a board whose points were computed, and are nobody's."""
+RULE_WORDS = {
+    "cell": "cells",
+    "cross_read": "cells read again",
+    "refresh": "refreshes",
+    "amendment": "amendments",
+    "scan": "texts typed out from scans",
+    "first_done": "first cells of a place",
+    "provision": "provisions brought in",
+    "dispute": "disputes upheld",
+    "source_guide": "source guides",
+    "interaction_record": "interaction records",
+    "importer": "importers",
+    "finding_check": "findings checked",
+    "misreading": "misreadings found",
+}
+"""What each rule of the points pays for, as a row of People names it."""
 REMOVED = "removed account"
 """What stands for an account whose owner asked for its login to be removed."""
 
@@ -130,6 +146,18 @@ def places(site: Site, root: str) -> Markup:
     return Markup((said or "") + h("ol", rows, cls="lead-list") + (more or ""))
 
 
+def earned(rules: Sequence[Mapping[str, Any]]) -> Markup | None:
+    """Return each rule an account has points under, with those points as the board gives them."""
+    if not rules:
+        return None
+    items = []
+    for rule in rules:
+        pending = f" (+ {values.number(rule['pending'])} pending)" if rule["pending"] else None
+        words = RULE_WORDS.get(rule["rule"], values.words(rule["rule"]))
+        items.append(h("li", h("b", values.number(rule["paid"])), pending, f" for {words}"))
+    return h("ul", items, cls="lead-rules", aria_label="Points for")
+
+
 def people(site: Site, root: str) -> Markup:
     """Return each account with its points paid and pending, as the board gives them.
 
@@ -165,6 +193,7 @@ def people(site: Site, root: str) -> Markup:
                 f"{values.number(entry['pending'])} pending",
                 cls="lead-count",
             ),
+            earned(entry["rules"]),
         )
         for entry in listed[:PEOPLE_SHOWN]
     ]
@@ -174,7 +203,13 @@ def people(site: Site, root: str) -> Markup:
             "p",
             h("a", "Every account, in the board’s data", cls="more", href=f"{root}data/board.json"),
         )
-    return Markup(h("ol", rows, cls="lead-list lead-accounts") + (more or ""))
+    said = h(
+        "p",
+        "Cells, second readings and checked findings count in one total. Under each account are "
+        "the points for each kind of work.",
+        cls="caption",
+    )
+    return Markup(said + h("ol", rows, cls="lead-list lead-accounts") + (more or ""))
 
 
 def feed(site: Site, root: str) -> Markup:
