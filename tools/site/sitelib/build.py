@@ -25,6 +25,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from sitelib import checking as checks
 from sitelib import export as exports
 from sitelib import headers, health, landmap, shell, tilemap
 from sitelib import join as joins
@@ -61,6 +62,8 @@ class Built:
     files: int
     joining: str
     """The state of joining the site was built in."""
+    checking: str
+    """Whether the site says that findings can be checked."""
 
 
 def read_templates(folder: Path) -> dict[str, str]:
@@ -163,6 +166,7 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
     joining: str | None = None,
     commit: str | None = None,
     audits: Path | None = None,
+    checking: str = checks.CLOSED,
 ) -> Built:
     """Write the site built from the export in `data` and the files in `source` to `out`.
 
@@ -170,15 +174,20 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
     without it shows. `commit` is the commit of this repository the build runs
     on, which is written to `built.json`; without it, no such file is written.
     `audits` is a folder of audits as `fetch_audits.py` writes it; without it, no
-    place shows one.
+    place shows one. `checking` is `closed` or `open`, and says whether a visitor
+    can check findings.
 
     Raises:
         BuildError: `out` holds files already, the export or the tile map cannot
-            be used, `joining` is not one of the three states, or `commit` is
+            be used, `joining` or `checking` is not one of its states, or `commit` is
             not a commit's hash, or an audit cannot be used.
     """
     if out.exists() and any(out.iterdir()):
         raise BuildError(f"{out} is not empty")
+    if checking not in checks.CHECKING:
+        raise BuildError(
+            f"checking is {checking!r}, and must be one of {', '.join(checks.CHECKING)}"
+        )
     try:
         export = exports.load(data)
         audited = audits_for(export, audits)
@@ -197,6 +206,7 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
             join=joins.read(source / "join"),
             joining=joining_for(export, joining),
             audits=audited,
+            checking=checking,
         )
         join_text = joins.text(site.join, site.joining)
         written = 0
@@ -227,4 +237,4 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
     if stamp is not None:
         (out / BUILT).write_text(stamp, encoding="utf-8")
         files += 1
-    return Built(written, written + files, site.joining)
+    return Built(written, written + files, site.joining, site.checking)

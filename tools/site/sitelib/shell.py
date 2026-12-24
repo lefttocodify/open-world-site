@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from sitelib import dots, values
+from sitelib import checking, dots, values
 from sitelib.export import Export
 from sitelib.health import Audit
 from sitelib.join import Source
@@ -56,6 +56,8 @@ class Site:
     """Whether a visitor can join: `closed`, `invited` or `open`, as `sitelib.join` names them."""
     audits: Mapping[str, Audit] = field(default_factory=dict)
     """The audit of each place whose whole collection was read, by the place's id."""
+    checking: str = checking.CLOSED
+    """Whether a visitor can check findings: `closed` or `open`, as `sitelib.checking` has it."""
     sections: frozenset[str] = frozenset(target for _, target in MENU)
     """The menu items that have a page. Another would be shown, and would not be a link."""
 

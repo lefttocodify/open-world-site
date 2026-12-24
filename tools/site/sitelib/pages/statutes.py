@@ -19,7 +19,7 @@ import urllib.parse
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
-from sitelib import dots, health, values
+from sitelib import checking, dots, health, values
 from sitelib.health import CANDIDATE, CONFIRMED, WITHDRAWN, Audit
 from sitelib.markup import Markup, fill, h, web_link
 from sitelib.shell import Page, Site, root_of
@@ -288,8 +288,8 @@ def checked(audit: Audit) -> list[health.Json]:
     return sorted(read, key=lambda f: (f["review"]["at"], f["id"]), reverse=True)
 
 
-def to_read(audit: Audit) -> Markup:
-    """Return the section with a few unchecked findings, or nothing when none is left."""
+def to_read(audit: Audit, state: str) -> Markup:
+    """Return the section with a few unchecked findings and how to check them, while any is left."""
     shown = sample(audit)
     if not shown:
         return Markup("")
@@ -304,6 +304,7 @@ def to_read(audit: Audit) -> Markup:
             cls="lede",
         ),
         h("ul", [entry(f, opened=not i) for i, f in enumerate(shown)], cls="findings"),
+        checking.invitation(audit, state),
         aria_labelledby="read-title",
     )
 
@@ -454,7 +455,7 @@ def page(site: Site, audit: Audit, dot: Markup, title: Markup, ids: str) -> Page
             "key": key(scale(found["total"])),
             "states": states(found["by_state"]),
             "says": what_it_says(audit),
-            "to_read": to_read(audit),
+            "to_read": to_read(audit, site.checking),
             "readings": readings(audit, root),
             "held_back": held_back(found["by_check"]),
             "run": the_run(site, audit),

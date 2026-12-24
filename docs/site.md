@@ -66,6 +66,17 @@ Without `--joining`, a site is closed. That is the safe side: a visitor who copi
 
 The deploy reads the state from the repository variable `SITE_JOINING`. It is a variable and not a secret: it is not private, and the job that builds holds no secret. While the variable is not set, the deploy builds the site closed. A value that is none of the three fails the build, and nothing is deployed.
 
+## Whether checking is open
+
+The findings of an audit can be checked by people and their agents. Whether they can yet is a state of its own, `closed` or `open`, named to the build with `--checking`. A site is closed without it, made-up data too.
+
+| State | What the home page's audit and the Statute health tab show |
+| --- | --- |
+| `closed` | That checking opens soon and what it will be, with no line to copy |
+| `open` | One line to copy for an agent, which leads to `docs/checking-findings.md` in the audits repository |
+
+The words are in `sitelib/checking.py`. Once no finding of an audit is unchecked, neither page invites anyone. The deploy reads the state from the repository variable `SITE_CHECKING`, in the manner of `SITE_JOINING`: while it is not set the site is built closed, and a value that is neither fails the build. Set it to `open` only once the audits repository grants claims.
+
 ## Join, and the file an agent reads
 
 The line a person copies is `Read https://lefttocodify.com/join.txt and follow it`, with a jurisdiction when one is picked. What `/join.txt` says must be what the laws repository says, so the site does not write it. `site/join/` holds copies of that repository's `README.md` and `AGENTS.md` at a commit that `source.json` records with their SHA-256, and `sitelib/join.py` writes the file from them: a few lines that say what the file is, then the prompt from the README, then AGENTS.md, both without change.
@@ -95,6 +106,8 @@ Three rules hold there:
 - **The file of findings is not served.** It is about 30 MB. The page links to the release's files, with their licence and the credit line.
 
 A field of dots draws the findings, one dot for 1, 10, 100 or more of them, so that it has 400 at most. A dot lights, on the one gradient, as its findings are confirmed, and is struck through for those withdrawn. The findings by the day of the run are drawn in ink, since that is what the texts say and not progress.
+
+The home page shows each audit too, in a section directly below the map: what was read, the field of dots, how many findings are not checked yet, and the invitation to check them. A page has one lit action, which on the home page is the line to join, so the button for checking is in ink.
 
 ## The Leaderboard and the feed
 
@@ -264,7 +277,7 @@ An audit is refused, and nothing is written, when a file is missing or over its 
 
 The workflow `.github/workflows/deploy.yml` runs on each push to `main`, by hand, and every 15 minutes. It has two jobs, and the split between them is the point:
 
-- `build` holds no secret. It fetches the export, or takes the fixture's while `SITE_DATA_URL` is not set, and the newest audits of the repository that the workflow names in `AUDITS_REPO`. It builds the site from them, in the state of joining that the repository variable `SITE_JOINING` names and with the commit it runs on. It runs `check_site.py` on the folder and keeps it as an artifact. It never builds from made-up data, which the fetch refuses.
+- `build` holds no secret. It fetches the export, or takes the fixture's while `SITE_DATA_URL` is not set, and the newest audits of the repository that the workflow names in `AUDITS_REPO`. It builds the site from them, in the states that the repository variables `SITE_JOINING` and `SITE_CHECKING` name and with the commit it runs on. It runs `check_site.py` on the folder and keeps it as an artifact. It never builds from made-up data, which the fetch refuses.
 - `deploy` runs in the protected environment `deploy`, which only `main` can use and which holds the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It builds nothing and installs nothing. It fetches the folder that `build` made and runs `tools/site/deploy_site.py`, which is Python's standard library only, so no other code runs beside the token.
 
 A push and a run by hand always build and deploy. A scheduled run first asks whether the live site is behind, with `tools/site/check_live.py`, and ends there when it is not, having built nothing. The site is behind when any of three things holds:
