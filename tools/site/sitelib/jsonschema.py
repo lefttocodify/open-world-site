@@ -40,6 +40,9 @@ KEYWORDS = frozenset(
         "minItems",
         "maxItems",
         "uniqueItems",
+        "contains",
+        "minContains",
+        "maxContains",
         "$ref",
         "allOf",
         "anyOf",
@@ -316,6 +319,14 @@ class Validator:
             _equal(item, other) for index, item in enumerate(value) for other in value[:index]
         ):
             found.append(f"{label}: holds the same item twice")
+        wanted = schema.get("contains")
+        if isinstance(wanted, Mapping):
+            held = sum(not self._errors(item, wanted, "") for item in value)
+            low, high = schema.get("minContains", 1), schema.get("maxContains")
+            if isinstance(low, int) and held < low:
+                found.append(f"{label}: must hold at least {low} items of one form, not {held}")
+            if isinstance(high, int) and held > high:
+                found.append(f"{label}: must hold at most {high} items of one form, not {held}")
         items = schema.get("items")
         if isinstance(items, Mapping):
             for index, item in enumerate(value):
@@ -355,7 +366,7 @@ def _subschemas(key: str, value: object, where: str) -> list[tuple[str, object]]
         if not isinstance(value, Mapping):
             raise SchemaError(f"{where}/{key}: must be an object")
         return [(str(name), sub) for name, sub in value.items()]
-    if key in ("items", "if", "then", "else", "propertyNames"):
+    if key in ("items", "contains", "if", "then", "else", "propertyNames"):
         return [("", value)]
     if key == "additionalProperties" and isinstance(value, Mapping):
         return [("", value)]
