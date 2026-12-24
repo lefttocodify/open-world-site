@@ -5,3 +5,9 @@
 The tests check the fixture and the made-up export against these copies, and a deploy holds every file it fetches to them. When a contract changes, copy the new files here, name the new commit above, and replace the fixture: the tests then show what the site must change.
 
 `tools/site/sitelib/jsonschema.py`, the validator the tests and the fetch use, is a copy of `tools/owllib/jsonschema.py` at the same commit.
+
+## The audits
+
+`audit-summary.schema.json` and `finding.schema.json` are copies of the files of the same names in `schemas/` of [lefttocodify/open-world-audits](https://github.com/lefttocodify/open-world-audits), at its commit `7c2226019f21d71ee25313cd67838f3e303ef3e2`. That repository's `schemas/README.md` explains every field. They fix the two files of an audit that the site reads, and the tests and the deploy hold those files to them in the same way.
+
+They use two keywords that the validator above does not have, `prefixItems` and `not`. `tools/site/sitelib/tuples.py` adds them beside it, so that the copy stays a copy.

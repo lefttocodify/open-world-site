@@ -23,6 +23,7 @@ TOOLS = Path(__file__).resolve().parents[1]
 ROOT = TOOLS.parents[1]
 SOURCE = ROOT / "site"
 SCHEMAS = TOOLS / "schemas"
+AUDITS = TOOLS / "fixtures" / "audits"
 BASE_URL = "https://site.example"
 PLACES = 12
 """How many places the tests' made-up export gives cells: enough for every kind of page."""
@@ -52,7 +53,7 @@ def demo_export() -> Path:
 @functools.cache
 def real_site() -> Path:
     out = scratch() / "real-site"
-    build.build(real_export(), SOURCE, out, BASE_URL, commit=COMMIT)
+    build.build(real_export(), SOURCE, out, BASE_URL, commit=COMMIT, audits=AUDITS)
     return out
 
 
@@ -60,7 +61,7 @@ def real_site() -> Path:
 def real_site_with(joining: str) -> Path:
     """Return the site built from the real export in a state of joining that is named."""
     out = scratch() / f"real-site-{joining}"
-    build.build(real_export(), SOURCE, out, BASE_URL, joining)
+    build.build(real_export(), SOURCE, out, BASE_URL, joining, audits=AUDITS)
     return out
 
 

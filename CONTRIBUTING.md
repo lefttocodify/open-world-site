@@ -30,11 +30,11 @@ The generator needs Python 3.12 and nothing else. It reads a folder of exported 
 
 ```sh
 python tools/site/fixtures/pack.py unpack /tmp/real-export
-python tools/site/build_site.py --data /tmp/real-export --out /tmp/site
+python tools/site/build_site.py --data /tmp/real-export --out /tmp/site --audits tools/site/fixtures/audits
 python -m http.server --directory /tmp/site
 ```
 
-That builds the site from the fixture, which is the real export at one commit: it holds the cells of one real place, Spain. To see the pages with data in them, build from made-up data, which every page then says it is: [tools/site/fixtures/README.md](tools/site/fixtures/README.md) gives the commands. [docs/site.md](docs/site.md) says how the site is put together and what its design rests on.
+That builds the site from the fixture, which is the real export at one commit: it holds the cells of one real place, Spain, and a small part of its audit. To see the pages with data in them, build from made-up data, which every page then says it is: [tools/site/fixtures/README.md](tools/site/fixtures/README.md) gives the commands. [docs/site.md](docs/site.md) says how the site is put together and what its design rests on.
 
 ## What the site may say
 

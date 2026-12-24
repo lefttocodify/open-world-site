@@ -3,10 +3,11 @@
 # It runs on each push to main, by hand, and every 15 minutes. A push and a run
 # by hand always build and deploy. A scheduled run first asks whether the live
 # site is behind, and ends there when it is not: the site is behind when it was
-# not built from this commit, or when the board it serves is not the board at
+# not built from this commit, when the board it serves is not the board at
 # the address of the data, which the laws repository fills after each merge to
-# its main. The schedule is the only tie between the two repositories: nothing
-# is sent from one to the other, and neither holds a token for the other.
+# its main, or when the audits repository has released a newer audit. The
+# schedule is the only tie between the repositories: nothing is sent from one to
+# another, and none holds a token for another.
 #
 # One run at a time, and a run that waits gives way to a newer one. A scheduled
 # run can so take the place of a push's run. That is why it compares the
@@ -17,7 +18,10 @@
 #   it whole when a file breaks its contract, is over the size, or is of another
 #   export than the board: the run fails, and the live site keeps what it has.
 #   While the variable is not set, it takes the real export kept in
-#   tools/site/fixtures/ instead. It builds the site with Python's standard
+#   tools/site/fixtures/ instead. It also fetches the newest audit of each audited
+#   country from the public releases of the audits repository, with no credential,
+#   and refuses one whose files break a contract or disagree: the run fails then
+#   too. It builds the site with Python's standard
 #   library, checks the folder, and keeps it for the next job. It never builds
 #   from made-up data. The repository
 #   variable SITE_JOINING says whether a visitor can join: "closed", "invited"
@@ -49,6 +53,7 @@ concurrency:
 env:
   PAGES_PROJECT: open-world-laws
   SITE_URL: https://lefttocodify.com
+  AUDITS_REPO: lefttocodify/open-world-audits
 
 jobs:
   build:
@@ -72,7 +77,7 @@ jobs:
           DATA_URL: ${{ vars.SITE_DATA_URL }}
         run: >-
           python3 tools/site/check_live.py --site "$SITE_URL" --commit "$GITHUB_SHA"
-          --data "$DATA_URL" --result "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+          --data "$DATA_URL" --audits "$AUDITS_REPO" --result "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
       - name: Fetch the export, or take the fixture's while no address is set
         if: steps.look.outputs.behind != 'false'
         env:
@@ -85,13 +90,19 @@ jobs:
             python3 tools/site/fixtures/pack.py unpack "$RUNNER_TEMP/export"
             echo "Built from the export in the fixture: SITE_DATA_URL is not set." >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Build the site from it, and check it
+      - name: Fetch the newest audit of each audited country
+        if: steps.look.outputs.behind != 'false'
+        run: >-
+          python3 tools/site/fetch_audits.py --repo "$AUDITS_REPO" --out "$RUNNER_TEMP/audits"
+          --summary "$GITHUB_STEP_SUMMARY"
+      - name: Build the site from them, and check it
         if: steps.look.outputs.behind != 'false'
         env:
           JOINING: ${{ vars.SITE_JOINING || 'closed' }}
         run: |
           python3 tools/site/build_site.py --data "$RUNNER_TEMP/export" --out "$RUNNER_TEMP/site" \
-            --base-url "$SITE_URL" --joining "$JOINING" --commit "$GITHUB_SHA"
+            --base-url "$SITE_URL" --joining "$JOINING" --commit "$GITHUB_SHA" \
+            --audits "$RUNNER_TEMP/audits"
           python3 tools/site/check_site.py "$RUNNER_TEMP/site"
           python3 tools/site/deploy_site.py --site "$RUNNER_TEMP/site" --project "$PAGES_PROJECT" --dry-run
           tar -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/site.tar" .

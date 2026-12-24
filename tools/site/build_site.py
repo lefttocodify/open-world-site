@@ -1,7 +1,7 @@
 """Build the Open World Laws website from a folder of exported data files.
 
     python3 tools/site/build_site.py --data EXPORT --out OUT [--base-url URL] [--joining STATE]
-        [--commit SHA]
+        [--commit SHA] [--audits AUDITS]
 
 EXPORT is a folder that holds `board.json`, `cells/` and `matrix/`, as the export
 of lefttocodify/open-world-laws writes them. OUT is the folder to write the site
@@ -15,6 +15,9 @@ pilot. A site built from made-up data shows the open state unless told otherwise
 SHA is the commit of this repository the build runs on. With it, the site holds
 `built.json`, which names the commit. The deploy gives it, so that a later run
 can read from the live site which commit it was built from.
+
+AUDITS is a folder of audits, as `fetch_audits.py` writes it. The page of each place
+in it gets a tab that shows its audit. Without it, no page has one.
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="whether a visitor can join: closed unless given, or open for made-up data",
     )
     parser.add_argument("--commit", help="the commit of this repository the build runs on")
+    parser.add_argument("--audits", type=Path, help="a folder of audits, one for each place")
     arguments = parser.parse_args(argv)
     try:
         built = build.build(
@@ -54,6 +58,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             arguments.base_url,
             arguments.joining,
             arguments.commit,
+            arguments.audits,
         )
     except build.BuildError as error:
         print(f"build_site.py: {error}", file=sys.stderr)

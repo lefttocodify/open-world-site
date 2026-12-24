@@ -1,0 +1,402 @@
+/* Statute health: the audit of a place's whole law collection. */
+
+/* The two views of a place. The dot under the one shown is the menu's. */
+
+.tabs {
+  display: flex;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: 1.75rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.tabs a {
+  position: relative;
+  padding: 0.5rem 0 0.9rem;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  color: var(--ink-3);
+  text-decoration: none;
+}
+
+.tabs a:hover,
+.tabs [aria-current] {
+  color: var(--ink);
+}
+
+.tabs a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.4rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.375rem;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform var(--spring-bouncy-time) var(--spring-bouncy);
+}
+
+.tabs a:hover::after {
+  transform: scale(0.6);
+}
+
+.tabs [aria-current]::after {
+  transform: scale(1);
+}
+
+.health-lead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  margin-top: 2.5rem;
+}
+
+.health-says {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 42rem;
+  color: var(--ink-2);
+}
+
+.health-read {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 2.6vw, 2.35rem);
+  line-height: 1.1;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.health .lede {
+  margin-top: 1rem;
+}
+
+.health-notice {
+  max-width: 52rem;
+  margin-top: 2rem;
+  color: var(--ink-2);
+}
+
+/* The field: every finding of the audit, a dot for so many of them. */
+
+.field,
+.split-dots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(1.1rem, 2.1vw, 1.9rem), 1fr));
+}
+
+.field i,
+.split-dots i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+.field i::before,
+.split-dots i::before {
+  content: "";
+  width: calc(var(--rad, 0.24) * 200%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--unlit);
+}
+
+.field .on::before {
+  background: linear-gradient(to top right, var(--c0), var(--c1));
+}
+
+.field .struck::before,
+.mark-withdrawn {
+  border: 1.5px solid var(--ink-3);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.8px),
+    var(--ink-3) calc(50% - 0.8px) calc(50% + 0.8px),
+    transparent calc(50% + 0.8px)
+  );
+}
+
+.field .struck::before {
+  width: 56%;
+}
+
+.is-waiting i {
+  opacity: 0;
+}
+
+.field-key {
+  margin-top: 0.75rem;
+}
+
+/* The small mark of a finding's state, beside words. */
+
+.mark {
+  display: inline-block;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+
+.mark-candidate {
+  background: var(--unlit);
+}
+
+.mark-confirmed {
+  background: var(--lit);
+}
+
+.health-states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem clamp(1.5rem, 4vw, 4rem);
+  margin-top: 2.5rem;
+}
+
+.health-states > div {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding-top: 0.9rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.health-states dt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+.health-states dd:not(.state-means) {
+  font-family: var(--serif);
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.state-means {
+  max-width: 20rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+/* The findings by how they stand on the day of the run. These marks say what the
+   texts say, which is not progress, so they are in ink. */
+
+.split {
+  display: grid;
+  margin-top: 2.5rem;
+}
+
+.split li {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: 0.4rem clamp(1.5rem, 4vw, 4rem);
+  padding: 1.5rem 0;
+  border-top: 1.5px solid var(--ink);
+}
+
+.split-number {
+  font-family: var(--serif);
+  font-size: clamp(2.75rem, 5.2vw, 4.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.split-words {
+  grid-column: 1;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.split-words strong {
+  display: block;
+  font-size: 1.0625rem;
+  color: var(--ink);
+}
+
+.split-dots {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-content: start;
+}
+
+.split-dots i::before {
+  background: var(--ink);
+}
+
+.split-past i::before {
+  border: 1.5px solid var(--ink);
+  background: none;
+}
+
+.split-future i::before {
+  width: 56%;
+  border: 1.5px dashed var(--ink);
+  background: none;
+}
+
+/* A finding: a line that opens to its statement and its official texts. */
+
+.findings {
+  margin-top: 2rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.findings-more {
+  margin-top: 1.5rem;
+}
+
+.finding {
+  border-bottom: 1px solid var(--line);
+}
+
+.finding summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  padding: 0.95rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.finding summary::-webkit-details-marker {
+  display: none;
+}
+
+.finding summary .mark {
+  transition: transform var(--spring-bouncy-time) var(--spring-bouncy);
+}
+
+.finding summary:hover .mark,
+.finding [open] .mark {
+  transform: scale(1.5);
+}
+
+.text-name {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.finding-state,
+.finding-id,
+.text-day {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.finding-body {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0.25rem 0 2rem 1.7rem;
+}
+
+.statement {
+  max-width: 60rem;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.finding-texts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.finding-texts li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.3rem;
+}
+
+.verdict {
+  max-width: 52rem;
+}
+
+.turns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 2rem;
+  font-family: var(--mono);
+}
+
+.turns [aria-current] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The checks held back. */
+
+.held {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  margin-top: 2.5rem;
+}
+
+.held li {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px dashed var(--ink);
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.held h3 {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.held-number {
+  font-family: var(--serif);
+  font-size: clamp(2.75rem, 5.2vw, 4.25rem);
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+@media (width <= 56rem) {
+  .health-lead,
+  .split li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split-dots {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0.5rem;
+  }
+}
+
+@media (width <= 40rem) {
+  .health-states {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finding summary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .finding-state {
+    grid-column: 2;
+  }
+
+  .finding-body {
+    padding-left: 0;
+  }
+}
