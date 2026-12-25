@@ -1,0 +1,57 @@
+# Cuba: how the deputies of the National Assembly are elected.
+# docs/site.md, "The summary of a country", says what this file may hold.
+title = "How the deputies of the National Assembly are elected"
+closing = "This shows what the law says, not what happens in practice."
+
+[[steps]]
+text = "The Constitution names one party, the Communist Party of Cuba, and says that it is the only one. It calls the party the superior leading political force of society and of the State."
+
+[[steps.links]]
+topic = "gov.parties.pluralism"
+articles = { "goc-2019-406-ex5/articulo-5@2019-04-10" = "Constitution, article 5" }
+
+[[steps]]
+text = "Candidacy commissions propose the candidates for deputy. They are made up of representatives of six mass organisations, named by the leadership of each: the Workers’ Central Union of Cuba, the Committees for the Defence of the Revolution, the Federation of Cuban Women, the National Association of Small Farmers, the Federation of University Students and the Federation of Secondary School Students."
+
+[[steps.links]]
+topic = "civic.candidacy.independent"
+articles = { "goc-2019-735-o60/articulo-153@2019-07-13" = "Electoral Law 127/2019, article 153", "goc-2019-735-o60/articulo-166@2019-07-13" = "article 166" }
+
+[[steps]]
+text = "The National Candidacy Commission prepares the list from proposals by the leadership of the mass organisations and by the municipal and provincial commissions, from the current deputies, and from people it selects itself. It approves the list and sends it to the National Electoral Council, which checks that each person meets the legal requirements."
+
+[[steps.links]]
+topic = "civic.candidacy.independent"
+articles = { "goc-2019-735-o60/articulo-183@2019-07-13" = "Electoral Law 127/2019, article 183", "goc-2019-735-o60/articulo-185@2019-07-13" = "article 185" }
+
+[[steps]]
+text = "The delegates of each municipal assembly vote by show of hands on each person put to them, and those who get more than half of the votes of the delegates present become the candidates. Rejecting someone also takes more than half of those votes, and the candidacy commission then puts forward another person from its reserve."
+
+[[steps.links]]
+topic = "civic.candidacy.independent"
+articles = { "goc-2019-735-o60/articulo-191@2019-07-13" = "Electoral Law 127/2019, article 191", "goc-2019-735-o60/articulo-196@2019-07-13" = "article 196" }
+
+[[steps]]
+text = "The delegates nominate as many candidates as the municipality has deputies to elect, so there is one candidate for each seat."
+
+[[steps.links]]
+topic = "gov.elections.electoral-system"
+articles = { "goc-2019-735-o60/articulo-192@2019-07-13" = "Electoral Law 127/2019, article 192" }
+
+[[steps]]
+text = "The voters elect the deputies by free, equal, direct and secret vote. A candidate is elected with more than half of the valid votes cast in the municipality or electoral district."
+
+[[steps.links]]
+topic = "gov.legislature.selection"
+articles = { "goc-2019-735-o60/articulo-21@2019-07-13" = "Electoral Law 127/2019, article 21" }
+
+[[steps.links]]
+topic = "gov.elections.electoral-system"
+articles = { "goc-2019-406-ex5/articulo-210@2019-04-10" = "Constitution, article 210", "goc-2019-735-o60/articulo-208@2019-07-13" = "Electoral Law 127/2019, article 208" }
+
+[[steps]]
+text = "If a seat stays vacant after the vote, the Council of State may leave it vacant until the next elections of deputies, have the municipal delegates elect the deputy, or call new elections. How many votes a candidate needs when the delegates elect is a point the topic leaves open."
+
+[[steps.links]]
+topic = "gov.elections.electoral-system"
+articles = { "goc-2019-735-o60/articulo-211@2019-07-13" = "Electoral Law 127/2019, article 211" }

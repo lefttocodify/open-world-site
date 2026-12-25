@@ -191,6 +191,7 @@ class Shown(Written):
 class Repository(unittest.TestCase):
     def test_each_file_of_the_repository_has_the_form_of_a_summary(self) -> None:
         files = sorted((support.SOURCE / "summaries").glob("*.toml"))
+        self.assertIn("CU", [path.stem for path in files])
         for path in files:
             with self.subTest(path.name):
                 self.assertTrue(summaries.read(path).steps)
