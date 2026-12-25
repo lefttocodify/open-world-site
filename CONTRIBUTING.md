@@ -39,5 +39,6 @@ That builds the site from the fixture, which is the real export at one commit: i
 ## What the site may say
 
 - Every number and every answer comes from the exported data. Do not compute or write one by hand.
-- Do not write prose about what a law says. A cell's page shows the rule as the data gives it, beside its quote.
+- Do not write prose about what a law says, except in the summary of a country. A cell's page shows the rule as the data gives it, beside its quote.
+- A summary, in `site/summaries/`, says only what the articles it links to say, in plain words and with no opinion. Where a topic leaves a point open, the summary says that it is open. [docs/site.md](docs/site.md#the-summary-of-a-country) gives its form.
 - Every page carries the notice in [DISCLAIMER.md](DISCLAIMER.md).

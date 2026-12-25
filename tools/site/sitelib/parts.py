@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -199,6 +200,16 @@ def quote(cite: Mapping[str, Any], sources: Sequence[Mapping[str, Any]]) -> Mark
 def cite_key(cite: Mapping[str, Any]) -> str:
     """Return the key of the snapshot a citation points at."""
     return f"{cite['jurisdiction']}|{cite['provision']}|{cite['version']}|{cite['language']}"
+
+
+def source_id(cite: Mapping[str, Any]) -> str:
+    """Return the id that the snapshot a citation points at has on its cell's page."""
+    return "source-" + re.sub(r"[^A-Za-z0-9]+", "-", cite_key(cite))
+
+
+def covers(period: Mapping[str, Any], day: str) -> bool:
+    """Say whether a period of dates holds a day."""
+    return bool(period["start"] <= day and (period["stop"] is None or day <= period["stop"]))
 
 
 def cite(export: Export, what: str) -> str:

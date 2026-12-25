@@ -19,6 +19,9 @@ can read from the live site which commit it was built from.
 AUDITS is a folder of audits, as `fetch_audits.py` writes it. The page of each place
 in it gets a tab that shows its audit. Without it, no page has one. `--checking` says
 whether a visitor can check its findings, `closed` or `open`, and is closed unless given.
+
+A country's summary with a broken link is left out, and a line says so in the form that
+GitHub Actions shows as a warning on the run.
 """
 
 from __future__ import annotations
@@ -71,6 +74,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except build.BuildError as error:
         print(f"build_site.py: {error}", file=sys.stderr)
         return 1
+    for warning in built.warnings:
+        print(warning.annotation())
     print(
         f"{built.pages} pages, {built.files} files in all, written to {arguments.out}, "
         f"with joining {built.joining} and checking {built.checking}"

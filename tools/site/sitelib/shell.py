@@ -19,6 +19,7 @@ from sitelib.export import Export
 from sitelib.health import Audit
 from sitelib.join import Source
 from sitelib.markup import Markup, fill, h
+from sitelib.summaries import Summary
 from sitelib.tilemap import Tiles
 
 MENU = (
@@ -58,6 +59,8 @@ class Site:
     """The audit of each place whose whole collection was read, by the place's id."""
     checking: str = checking.CLOSED
     """Whether a visitor can check findings: `closed` or `open`, as `sitelib.checking` has it."""
+    summaries: Mapping[str, Summary] = field(default_factory=dict)
+    """The plain-language summary of each place that has one, by the place's id."""
     sections: frozenset[str] = frozenset(target for _, target in MENU)
     """The menu items that have a page. Another would be shown, and would not be a link."""
 

@@ -28,6 +28,7 @@ The site also serves the folder of the export itself, under `data/`, and each pa
 | Fetching the data | `sitelib/fetch.py`, `sitelib/contracts.py`, `fetch_export.py` | Reads an export from its public address, and refuses one that breaks a contract or is not whole |
 | Reading the audits | `sitelib/health.py`, `sitelib/tuples.py` | Reads each audit and refuses one whose files break a contract or disagree |
 | Fetching the audits | `sitelib/releases.py`, `fetch_audits.py` | Finds the newest release for each audited place and downloads two files of it |
+| Reading the summaries | `sitelib/summaries.py` | Reads the plain-language summary of each country that has one, and leaves out one with a broken link |
 | Writing HTML | `sitelib/markup.py` | `h()` builds elements and escapes every string from the data; `fill()` fills a template; `web_link()` writes a link whose target comes from the data |
 | Words for values | `sitelib/values.py`, `sitelib/show.py` | Show a value by its shape: an amount, a duration, a choice, an outcome |
 | Parts of an answer | `sitelib/facets.py` | Finds the parts of a topic's answer that can be compared |
@@ -108,6 +109,35 @@ Three rules hold there:
 A field of dots draws the findings, one dot for 1, 10, 100 or more of them, so that it has 400 at most. A dot lights, on the one gradient, as its findings are confirmed, and is struck through for those withdrawn. The findings by the day of the run are drawn in ink, since that is what the texts say and not progress.
 
 The home page shows each audit too, in a section directly below the map: what was read, the field of dots, how many findings are not checked yet, and the invitation to check them. A page has one lit action, which on the home page is the line to join, so the button for checking is in ink.
+
+## The summary of a country
+
+A country's page may carry a short summary in plain language, between its head and its topics: a title, a few ordered steps and a closing note. It is written by hand, in one file for each country, `site/summaries/<place>.toml`. A country without a file shows nothing. `sitelib/summaries.py` reads the files and `sitelib/pages/jurisdiction.py` shows them.
+
+```toml
+title = "How the deputies are elected"
+closing = "This shows what the law says, not what happens in practice."
+
+[[steps]]
+text = "One or two plain sentences."
+
+[[steps.links]]
+topic = "gov.elections.electoral-system"
+articles = { "goc-2019-735-o60/articulo-192@2019-07-13" = "Electoral Law 127/2019, article 192" }
+```
+
+An article is named by its provision and the day of its wording, as the text mirror names it, with the words the page shows for it. Its link leads to its text on the topic's page.
+
+The build checks every link against the export. The topic must be merged for that country, and its rule in force on the day of its answer must cite the article in the wording named. A summary with a link that does not hold is left out whole, and the rest of the site is built as ever: a change in one country's law must not stop the deploys of every country. The build prints a warning for each such link, which names the file, the step and the link, and which GitHub Actions shows as an annotation on the run. So when a topic takes up a new wording, or no longer cites an article, the country's page shows no summary until a person has read the step again and changed the file. A summary of a place that has no page is left out in the same way. A file that does not have the form above fails the build. The export lists only the articles that topics cite, so a summary cannot link to another article that the text mirror holds.
+
+The links are not checked where the data has nothing to check them against. Made-up data shows no summary. An export with no merged topic of the country shows none for it either, and the one in the fixture has real cells of Spain alone: there the checks of a pull request hold a summary of another country to its form, and not to its links. Before you send such a change, build the site from the published data:
+
+```sh
+python tools/site/fetch_export.py --url https://data.lefttocodify.com --out /tmp/export
+python tools/site/build_site.py --data /tmp/export --out /tmp/site
+```
+
+A line that begins with `::warning` names a link to mend.
 
 ## The Leaderboard and the feed
 

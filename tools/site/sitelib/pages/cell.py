@@ -116,11 +116,6 @@ def in_force(period: Mapping[str, Any]) -> str:
     return f"from {start} to {values.date(period['stop'])}"
 
 
-def covers(period: Mapping[str, Any], day: str) -> bool:
-    """Say whether a period of dates holds a day."""
-    return bool(period["start"] <= day and (period["stop"] is None or day <= period["stop"]))
-
-
 def answer(cell: Mapping[str, Any], context: Context) -> Markup:
     """Return the cell's answer to the standard question."""
     given = cell["answer"]
@@ -299,7 +294,7 @@ def rule(cell: Mapping[str, Any]) -> Markup:
     asked = cell["answer"]["as_of"]
     versions = []
     for version in cell["rule"]:
-        current = covers(version["in_force"], asked)
+        current = parts.covers(version["in_force"], asked)
         fired = cell["answer"]["branch"] if current else None
         rows = [
             branch(
@@ -458,7 +453,7 @@ def source(item: Mapping[str, Any], quotes: Sequence[str]) -> Markup:
         h("p", web_link("The official page", item["url"], cls="more", rel="noopener")),
         body,
         cls="source",
-        id="source-" + re.sub(r"[^A-Za-z0-9]+", "-", parts.cite_key(item)),
+        id=parts.source_id(item),
     )
 
 

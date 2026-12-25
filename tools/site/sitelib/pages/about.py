@@ -38,7 +38,7 @@ def shown(title: str, *content: object, link: str | None = None) -> Markup:
 def in_force_then(cell: Mapping[str, Any]) -> Mapping[str, Any] | None:
     """Return the version of the rule that was in force on the day of the cell's answer."""
     for version in cell["rule"]:
-        if cells.covers(version["in_force"], cell["answer"]["as_of"]):
+        if parts.covers(version["in_force"], cell["answer"]["as_of"]):
             return dict(version)
     return None
 
