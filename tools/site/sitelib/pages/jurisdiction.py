@@ -11,6 +11,7 @@ from sitelib.markup import Markup, fill, h
 from sitelib.pages import statutes
 from sitelib.pages.cell import SECOND_READING
 from sitelib.shell import Page, Site
+from sitelib.summaries import Link, cited
 
 KINDS = {
     "iso-3166-1": "ISO 3166-1",
@@ -187,6 +188,52 @@ def heading(entry: Mapping[str, Any]) -> tuple[Markup, str]:
     return h("h1", str(entry["name"]), native, cls="display"), " · ".join(ids)
 
 
+def rests_on(site: Site, place: str, link: Link, root: str) -> Markup:
+    """Return one line under a step: the topic it comes from, and the articles that say it.
+
+    An article's link leads to its text on the topic's page.
+    """
+    cell = site.export.cells[f"{place}:{link.topic}"]
+    page_of = f"{root}cells/{place}/{link.topic}/"
+    cites = cited(cell)
+    articles = [
+        [
+            ", " if number else None,
+            h(
+                "a",
+                article.label,
+                href=f"{page_of}#{parts.source_id(cites[article.provision, article.version])}",
+            ),
+        ]
+        for number, article in enumerate(link.articles)
+    ]
+    return h("p", h("a", str(cell["title"]), href=page_of), ": ", articles, cls="caption")
+
+
+def summary(site: Site, place: str, root: str) -> Markup:
+    """Return the place's plain-language summary, or nothing where it has none."""
+    given = site.summaries.get(place)
+    if given is None:
+        return Markup("")
+    steps = [
+        h(
+            "li",
+            h("span", str(number), cls="label", aria_hidden="true"),
+            h("p", step.text),
+            [rests_on(site, place, link, root) for link in step.links],
+        )
+        for number, step in enumerate(given.steps, start=1)
+    ]
+    return h(
+        "section",
+        h("h2", given.title, cls="headline", id="summary-title"),
+        h("ol", steps, cls="steps-list"),
+        h("p", given.closing, cls="lede"),
+        cls="summary",
+        aria_labelledby="summary-title",
+    )
+
+
 def page(site: Site, entry: dict[str, Any]) -> Page:
     """Return the page of one jurisdiction."""
     jurisdiction = str(entry["jurisdiction"])
@@ -219,6 +266,7 @@ def page(site: Site, entry: dict[str, Any]) -> Page:
             "prompt": parts.prompt(
                 site.base_url, site.export, jurisdiction, picker=False, joining=site.joining
             ),
+            "summary": summary(site, jurisdiction, root),
             "world": world(entry["cells"], titles),
             "second_reading": SECOND_READING,
             "legend": legend({cell["state"] for cell in entry["cells"]}),

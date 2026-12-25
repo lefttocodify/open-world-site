@@ -27,7 +27,7 @@ from pathlib import Path
 
 from sitelib import checking as checks
 from sitelib import export as exports
-from sitelib import headers, health, landmap, shell, tilemap
+from sitelib import headers, health, landmap, shell, summaries, tilemap
 from sitelib import join as joins
 from sitelib.pages import (
     about,
@@ -64,6 +64,8 @@ class Built:
     """The state of joining the site was built in."""
     checking: str
     """Whether the site says that findings can be checked."""
+    warnings: tuple[summaries.Warned, ...] = ()
+    """Why each summary that was left out was left out."""
 
 
 def read_templates(folder: Path) -> dict[str, str]:
@@ -180,7 +182,8 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
     Raises:
         BuildError: `out` holds files already, the export or the tile map cannot
             be used, `joining` or `checking` is not one of its states, or `commit` is
-            not a commit's hash, or an audit cannot be used.
+            not a commit's hash, an audit cannot be used, or a summary does not
+            have the form of one.
     """
     if out.exists() and any(out.iterdir()):
         raise BuildError(f"{out} is not empty")
@@ -196,6 +199,7 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
         land = landmap.read(source / "map" / "land.json")
         if (land.columns, land.rows) != (tiles.columns * land.fine, tiles.rows * land.fine):
             raise BuildError("land.json is not on the grid of tiles.json: run make_land.py")
+        summed, warnings = summaries.load(source / "summaries", export)
         site = shell.Site(
             export=export,
             tiles=tiles,
@@ -207,6 +211,7 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
             joining=joining_for(export, joining),
             audits=audited,
             checking=checking,
+            summaries=summed,
         )
         join_text = joins.text(site.join, site.joining)
         written = 0
@@ -221,6 +226,7 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
         tilemap.TileError,
         landmap.LandError,
         joins.JoinError,
+        summaries.SummaryError,
     ) as error:
         raise BuildError(str(error)) from error
     assets = out / "assets" / site.version
@@ -237,4 +243,4 @@ def build(  # noqa: PLR0913, PLR0917  (what to read, where to write, and what th
     if stamp is not None:
         (out / BUILT).write_text(stamp, encoding="utf-8")
         files += 1
-    return Built(written, written + files, site.joining, site.checking)
+    return Built(written, written + files, site.joining, site.checking, tuple(warnings))
